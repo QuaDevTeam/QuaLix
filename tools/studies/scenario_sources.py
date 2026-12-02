@@ -1,4 +1,4 @@
-"""Extended scenario dataset definitions and sparse fetchers for QLX v7 evaluation."""
+"""Extended scenario dataset definitions and sparse fetchers for QLX evaluation."""
 
 import json
 import math

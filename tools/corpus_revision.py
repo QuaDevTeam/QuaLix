@@ -262,8 +262,8 @@ def plot(report, dest, baseline_label="v6"):
     }
     ax.set_yticks(range(len(names)), [labels[n] for n in names])
     ax.invert_yaxis()
-    ax.set_title(f"v7 vs {baseline_label}", loc="left")
-    bx.set_title("v7 VBR vs industry encoders", loc="left")
+    ax.set_title("QLX vs development baseline", loc="left")
+    bx.set_title("QLX VBR vs industry encoders", loc="left")
     for axis in (ax, bx):
         axis.set_xlabel("Difference in complete-file bitrate (%)")
     fig.suptitle(
@@ -272,7 +272,7 @@ def plot(report, dest, baseline_label="v6"):
     fig.text(
         0.15,
         0.925,
-        "Six held-out sources below the dashed line. Negative values favour QuaLix v7.",
+        "Six held-out sources below the dashed line. Negative values favour QuaLix.",
         fontsize=10,
     )
     fig.subplots_adjust(top=0.86, bottom=0.13, left=0.15, right=0.98, wspace=0.13)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Extended game, native 4:4:4, straight-alpha, and 10-bit HDR scenario evaluation for QLX v7."""
+"""Extended game, native 4:4:4, straight-alpha, and 10-bit HDR scenario evaluation for QLX."""
 
 import argparse
 import hashlib
@@ -87,7 +87,7 @@ def _slug(family):
 def _verify_qlx_v7(clip, mode, bps, frames, fps, raw_sha):
     with clip.open("rb") as f:
         if f.read(4) != b"QLX\x07":
-            raise ValueError(f"expected current v7 bitstream signature in {clip}")
+            raise ValueError(f"expected QLX bitstream signature in {clip}")
     sizes, _ = packets(clip, frames)
     if mode in ("vbr", "cbr"):
         budget = bps * frames // (fps * 8)
@@ -605,7 +605,7 @@ def score_straight_alpha(raw, dec, w, h, fps):
 
 
 def _encode_qlx_or_floor(raw, clip, w, h, fps, color, frames, raw_sha, mode, bps, opts, skipped_floor, tag):
-    """Encode one QLX v7 point or record a clean below-exact-alpha-floor skip."""
+    """Encode one QLX point or record a clean below-exact-alpha-floor skip."""
     try:
         enc_cost, _ = timed_encode(
             [QLX, "encode-raw", raw, clip, w, h, fps, color, "--key-interval", GOP, "--profile", "compact", *opts]
@@ -702,7 +702,7 @@ def run_alpha_scenario(work, name, rad_exe, wine_cmd, bottle_path, peer_cache=No
             flush=True,
         )
 
-    # 1. QLX v7: lossless, perceptual, VBR (0.5/1/2/4/8 Mb/s), CBR (1/2/4/8 Mb/s)
+    # 1. QLX: lossless, perceptual, VBR (0.5/1/2/4/8 Mb/s), CBR (1/2/4/8 Mb/s)
     skipped_floor = []
     qlx_jobs = [
         ("QLX lossless", "lossless", "lossless", None, []),
@@ -853,7 +853,7 @@ def run_hdr_scenario(work, name, peer_cache=None):
             "alpha_peak_error": seq["alpha_peak_error"],
         }
 
-    # 1. QLX v7: lossless, perceptual, VBR (1/2/4M), CBR (2M)
+    # 1. QLX: lossless, perceptual, VBR (1/2/4M), CBR (2M)
     skipped_floor = []
     qlx_jobs = [
         ("QLX lossless", "lossless", "lossless", None, []),
@@ -1047,7 +1047,7 @@ def plot_scenarios(report, dest):
     ax_twitch.grid(axis="x", color="#e9ecef", lw=0.8)
     ax_twitch.set_axisbelow(True)
     ax_twitch.spines[["top", "right", "left"]].set_visible(False)
-    ax_twitch.set_xlabel("Complete-file BD-rate (%) at equal RGB PSNR (negative = QLX v7 smaller)")
+    ax_twitch.set_xlabel("Complete-file BD-rate (%) at equal RGB PSNR (negative = QLX smaller)")
     ax_twitch.set_title("A. All 10 Twitch Games (3 blind below dashed line)", loc="left", fontweight="bold", fontsize=11)
     ax_twitch.legend(loc="lower left", frameon=True, framealpha=0.92, fontsize=8.5)
     hs_idx = next((i for i, g in enumerate(games_10) if g["id"] == "hearthstone"), None)
@@ -1171,7 +1171,7 @@ def plot_scenarios(report, dest):
     ax_hdr.legend(loc="upper right", frameon=True, framealpha=0.92, fontsize=7.6)
 
     fig.suptitle(
-        "QuaLix v7 Extended Game, Native 4:4:4, Alpha & 10-bit HDR Scenarios",
+        "QuaLix Extended Game, Native 4:4:4, Alpha & 10-bit HDR Scenarios",
         x=0.05,
         ha="left",
         fontsize=15.5,
@@ -1308,7 +1308,7 @@ def main():
     }
     hdr_cases = {n: run_hdr_scenario(work, n, peer_cache) for n in hdr_names}
 
-    # Build combined 10-game Twitch summary & diag/444 summary using published corpus v7.
+    # Build combined 10-game Twitch summary & diag/444 summary using the published corpus measurements.
     corpus = json.loads(args.corpus_report.read_text())
     existing_games = [
         ("csgo", "CS:GO"),

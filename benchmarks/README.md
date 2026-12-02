@@ -1,18 +1,22 @@
 # QuaLix 在游戏素材上的实测
 
-QLX v7 以完整文件的实际码率比较了 22 个独立片源及七款（与扩展 10 款 Twitch）游戏视频。相对 v6，同 RGB PSNR 下 VBR 平均节省 0.06%（同 SSIM 节省 0.62%，13/22 胜出），严格 CBR 平均节省 5.7%（19/22 胜出；同 SSIM 节省 6.4%，20/22 胜出）。同 RGB PSNR 与 SSIM 下 VBR 均优于 AV1 RGB（分别小 12.9% 与 11.5%），软件解码均值 1.02 ms/帧（CBR 1.00 ms/帧，峰值 RSS 3.82 MiB）；七款游戏对比 Bink 2 取得 RGB PSNR、均值 SSIM、VMAF NEG、ΔE00 P95 全部 7/7 胜出（`euro-truck-640` L0–L4 全五档反超 Bink 2，L2 均值 SSIM 从 0.8659 升至 0.8748 vs Bink 2 的 0.8723，最差帧 SSIM 6/7 胜出），扩展 10 款 Twitch 游戏对 Bink 2 全线胜出。[当前报告](corpus-v7.md) · [逐点数据](corpus-v7-points.csv) · [逐片源码率差](corpus-v7-bitrate.png) · [扩展场景专题报告](game-scenarios-v7.md) · [扩展场景数据](m5-max-scenarios-v7.json)
+在 Apple M5 Max 上，22 段片源的完整 QLX 文件比 AV1 RGB 平均小 12.9%（同 RGB PSNR）或 11.5%（同 SSIM）。QLX VBR 软件解码平均耗时 1.02 ms/帧，峰值 RSS 为 3.82 MiB。七款游戏录屏在中档码率下的 RGB PSNR、均值 SSIM、VMAF NEG 与最差帧 ΔE00 P95 均优于 Bink 2。
 
-QLX v6 以完整文件的实际码率比较了 22 个独立片源及七款游戏视频。相对 v5，同 RGB PSNR 下 VBR 平均节省 34.4%（22/22 全胜），严格 CBR 节省 25.8%。同 RGB PSNR 与 SSIM 下 VBR 均优于 AV1 RGB（分别小 13.1% 与 11.1%），软件解码均值降至 0.90 ms/帧，七款游戏全面优于 Bink 2。[v6 报告](corpus-v6.md) · [逐点数据](corpus-v6-points.csv) · [逐片源码率差](corpus-v6-bitrate.png) · [扩展场景专题报告](game-scenarios-v6.md) · [扩展场景数据](m5-max-scenarios-v6.json)
+[主语料报告](corpus-v7.md) · [逐点数据](corpus-v7-points.csv) · [逐片源码率差](corpus-v7-bitrate.png) · [扩展场景报告](game-scenarios-v7.md) · [扩展场景数据](m5-max-scenarios-v7.json)
 
-QLX v5 以完整文件的实际码率比较了 22 个独立片源。相对 v4，同 RGB PSNR 下 VBR 平均节省 21.3%，严格 CBR 节省 15.0%。[v5 报告](corpus-v5.md) · [v5 逐点数据](corpus-v5-points.csv)
+## 开发期实验记录
 
-QLX v4 已在 16 个独立片源上复测等画质文件大小。覆盖五款游戏实录、六段实拍、两部动画、三段桌面录屏，含 RGB、4:2:0、Bink 2、不同 CBR 缓冲及默认无损对照。[跨片源报告](corpus-v4.md) · [逐片源码率差](corpus-v4-bitrate.png) · [逐点数据](corpus-v4-points.csv)
+实验构建 6 以完整文件的实际码率比较了 22 个独立片源及七款游戏视频。相对实验构建 5，同 RGB PSNR 下 VBR 平均节省 34.4%（22/22 全胜），严格 CBR 节省 25.8%。同 RGB PSNR 与 SSIM 下 VBR 均优于 AV1 RGB（分别小 13.1% 与 11.1%），软件解码均值降至 0.90 ms/帧，七款游戏全面优于 Bink 2。[实验构建 6 报告](corpus-v6.md) · [逐点数据](corpus-v6-points.csv) · [逐片源码率差](corpus-v6-bitrate.png) · [扩展场景专题报告](game-scenarios-v6.md) · [扩展场景数据](m5-max-scenarios-v6.json)
 
-QLX v4 的有损实测覆盖实际码率匹配的行业对照、VBR 和 CBR 画质、逐包预算、编解码 CPU、内存和本地设备解码时间。[有损画质实测](lossy-quality.md) · [v3 基线](rate-control.md)
+实验构建 5 以完整文件的实际码率比较了 22 个独立片源。相对实验构建 4，同 RGB PSNR 下 VBR 平均节省 21.3%，严格 CBR 节省 15.0%。[实验构建 5 报告](corpus-v5.md) · [实验构建 5 逐点数据](corpus-v5-points.csv)
+
+实验构建 4 已在 16 个独立片源上复测等画质文件大小。覆盖五款游戏实录、六段实拍、两部动画、三段桌面录屏，含 RGB、4:2:0、Bink 2、不同 CBR 缓冲及默认无损对照。[跨片源报告](corpus-v4.md) · [逐片源码率差](corpus-v4-bitrate.png) · [逐点数据](corpus-v4-points.csv)
+
+实验构建 4 的有损实测覆盖实际码率匹配的行业对照、VBR 和 CBR 画质、逐包预算、编解码 CPU、内存和本地设备解码时间。[有损画质实测](lossy-quality.md) · [实验构建 3 基线](rate-control.md)
 
 此前的固定质量码流已与 AVC、HEVC、VP9、AV1、FFV1 和 ProRes 做同源对照，覆盖编码与解码 CPU、内存、压缩倍数、原片画质、VideoToolbox 显示表面、两种移动模拟器以及浏览器文件读取。[解码成本与行业对照](resources.md)
 
-## 码流版本 2 的回归
+## 开发期码流回归
 
 2026-12-01 在 M5 Max 上重新构建改动前后的 CLI，用相同原片、帧率和关键帧间隔比较完整文件。九段素材在每个档位均逐帧解码。q0 与原片逐字节一致，q2 与独立计算的量化像素一致，含 alpha。PQ 与 HLG 渐变使用相同的打包样本和各自的传递函数标记。[输入散列、逐片结果和资源测量](m5-max-bitstream-v2.json)
 
@@ -29,9 +33,9 @@ QLX v4 的有损实测覆盖实际码率匹配的行业对照、VBR 和 CBR 画�
 
 ## 历史横测
 
-历史 QLX2 的同源横测覆盖静态与动态素材、各档画质和软件解码资源。[QLX2 与成熟编码器实测](activity.md)
+历史实验构建 2 的同源横测覆盖静态与动态素材、各档画质和软件解码资源。[实验构建 2 与成熟编码器实测](activity.md)
 
-下表保存 QLX1 初版基线。运动语料另有逐档率失真曲线和最差帧记录。最近的颜色实验增加了高密度无损搜索、自动有损选档、独立颜色向量和黑白底 GPU 回读。[连续运动与回放画质](motion-quality.md) · [色彩一致性与有损母版](colour-mastering.md)
+下表保存实验构建 1 初版基线。运动语料另有逐档率失真曲线和最差帧记录。最近的颜色实验增加了高密度无损搜索、自动有损选档、独立颜色向量和黑白底 GPU 回读。[连续运动与回放画质](motion-quality.md) · [色彩一致性与有损母版](colour-mastering.md)
 
 2026-11-30，Apple M5 Max，macOS 27.2.1，Rust 1.100.0，FFmpeg 9.0.2。比较组使用相同原始像素、相同帧率和关键帧上限。无损结果均已把全片解码并核对 SHA-256。原始报告保留输入散列、体积、每次耗时和内存数据。初版实现和测量程序的散列单独存档。[初版源码指纹](source-sha256.txt) · [比较及复现规范](../docs/content/docs/benchmarks.md)
 

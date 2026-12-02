@@ -295,7 +295,7 @@ def measure(work, raw, info, family, level):
     else:
         with clip.open("rb") as f:
             if f.read(4) != b"QLX\x07":
-                raise ValueError("the study requires the current v7 bitstream")
+                raise ValueError("the study requires a QLX bitstream with the standard signature")
     decoded = work / "decoded.rgba"
     # Time the same decode process that produces the bytes subsequently scored.
     if qlx:
