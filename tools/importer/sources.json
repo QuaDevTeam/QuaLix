@@ -1,0 +1,30 @@
+{
+  "ffmpeg": {
+    "version": "9.1",
+    "archive": "ffmpeg-9.1.tar.xz",
+    "url": "https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz",
+    "sha256": "1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433",
+    "notices": ["COPYING.LGPLv2.1", "LICENSE.md"]
+  },
+  "libvpx": {
+    "version": "1.17.0",
+    "archive": "libvpx-1.17.0.tar.gz",
+    "url": "https://github.com/webmproject/libvpx/archive/refs/tags/v1.17.0.tar.gz",
+    "sha256": "1020f184046187baa2985dbde38e0691f49c44088bca7a1842b0236c6081dc0a",
+    "notices": ["LICENSE", "PATENTS"]
+  },
+  "dav1d": {
+    "version": "1.5.5",
+    "archive": "dav1d-1.5.5.tar.bz2",
+    "url": "https://code.videolan.org/videolan/dav1d/-/archive/1.5.5/dav1d-1.5.5.tar.bz2",
+    "sha256": "afc5378daba30eafd11d7b4f0ec863270d7b175f38393a2e1e0ff76f3a45c8b9",
+    "notices": ["COPYING"]
+  },
+  "zlib": {
+    "version": "1.4",
+    "archive": "zlib-1.4.tar.gz",
+    "url": "https://zlib.net/zlib-1.4.tar.gz",
+    "sha256": "02dd159783677a749c04adbdd02b55b8a2bcc7e054f51b76b549199a916ad584",
+    "notices": ["LICENSE"]
+  }
+}

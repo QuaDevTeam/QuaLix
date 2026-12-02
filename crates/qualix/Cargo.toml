@@ -1,0 +1,17 @@
+[package]
+name = "qualix"
+description = "QuaLix game video bitstream and portable software decoder"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish.workspace = true
+
+[features]
+default = ["encode"]
+encode = ["lz4_flex/safe-encode"]
+
+[dependencies]
+lz4_flex = { version = "0.14", default-features = false, features = ["std", "safe-decode", "checked-decode"] }

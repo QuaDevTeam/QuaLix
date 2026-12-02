@@ -1,0 +1,3582 @@
+{
+  "protocol": "QuaLix motion study 1",
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "cpu": "Apple M5 Max",
+  "ffmpeg": "ffmpeg version 9.0.2 Copyright (c) 2000-2026 the FFmpeg developers",
+  "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09) (Homebrew)",
+  "gop": 24,
+  "cli_sha256": "c6e8343eb4c3e0944b2357166bd5218664cc07fe5a27756a88b38eec2473c8db",
+  "legacy_cli_sha256": "2d248c529bcea65ba22e8a9b6843e3a241f1ccaf40e7b20e5dce1f3d0c9d3681",
+  "cases": {
+    "engine-motion": {
+      "usage": "tuning",
+      "source": {
+        "kind": "QuaEngine demo",
+        "asset": "video/qa-media/motion.mp4",
+        "sha256": "272293f64c4cca6fab8665fc58a04919f8abf66fc64bb982eb00242f826fef74"
+      },
+      "raw_sha256": "62e564546c7a68ba06d1e7cfd49afacba4a2e7411581013f55f76bd12c2b53c5",
+      "raw_bytes": 66355200,
+      "width": 640,
+      "height": 360,
+      "fps": "24",
+      "color": "srgb8",
+      "qlx": {
+        "0": {
+          "profiles": {
+            "fast": {
+              "encode_s": [
+                0.11407533299643546,
+                0.11655554198659956,
+                0.11332737497286871
+              ],
+              "bytes": 6618279,
+              "encoded_sha256": "2e3c85218335d69762aaac931595dc9e280c3ba3f3b95366abd28c03650b4fa1",
+              "core": {
+                "samples": 360,
+                "open_ns": 96792,
+                "first_frame_ns": 245208,
+                "p50_ns": 116708,
+                "p95_ns": 145000,
+                "p99_ns": 297708,
+                "max_ns": 302416,
+                "decode_sum_ns": 44259129,
+                "deadline_ns": 41666666,
+                "late_decodes": 0,
+                "seek_p95_ns": 2803917,
+                "surface_bytes": 921600,
+                "key_index_bytes": 24,
+                "scratch_bytes": 32768,
+                "reader_bytes": 65536,
+                "gpu_utilization_pct": null
+              }
+            },
+            "compact": {
+              "encode_s": [
+                0.36655387497739866,
+                0.3681109160534106,
+                0.3684038750361651
+              ],
+              "bytes": 5255561,
+              "encoded_sha256": "6ff70219cdcbcbb21eb640b76b03627b208ea40d088c706e6f516843328b994c",
+              "core": {
+                "samples": 360,
+                "open_ns": 114209,
+                "first_frame_ns": 259125,
+                "p50_ns": 105458,
+                "p95_ns": 152542,
+                "p99_ns": 178292,
+                "max_ns": 309000,
+                "decode_sum_ns": 39545206,
+                "deadline_ns": 41666666,
+                "late_decodes": 0,
+                "seek_p95_ns": 2444833,
+                "surface_bytes": 921600,
+                "key_index_bytes": 24,
+                "scratch_bytes": 32768,
+                "reader_bytes": 65536,
+                "gpu_utilization_pct": null
+              }
+            }
+          },
+          "decoded_sha256": "62e564546c7a68ba06d1e7cfd49afacba4a2e7411581013f55f76bd12c2b53c5",
+          "quality": {
+            "protocol": "QuaLix playback quality 1",
+            "width": 640,
+            "height": 360,
+            "fps": "24",
+            "color": "srgb8",
+            "clip_frames": 72,
+            "scored_slots": 72,
+            "timing": null,
+            "display": {
+              "black_nits": 0,
+              "sdr_white_nits": 100,
+              "hdr_matte_white_nits": 203.0,
+              "hlg_peak_nits": 1000.0,
+              "hlg_system_gamma": 1.2
+            },
+            "views": {
+              "black": {
+                "ssim_mean": 1.0,
+                "ssim_frame_p05": 1.0,
+                "ssim_worst": 1.0,
+                "ssim_worst_slot": 0,
+                "temporal_error_rms": 0.0,
+                "temporal_worst_rms": 0.0,
+                "temporal_worst_slot": 1,
+                "transitions": 71
+              },
+              "white": {
+                "ssim_mean": 1.0,
+                "ssim_frame_p05": 1.0,
+                "ssim_worst": 1.0,
+                "ssim_worst_slot": 0,
+                "temporal_error_rms": 0.0,
+                "temporal_worst_rms": 0.0,
+                "temporal_worst_slot": 1,
+                "transitions": 71
+              }
+            },
+            "numpy": "2.5.5",
+            "scipy": "1.18.1",
+            "stage": "packed_pixels",
+            "rgb_psnr_db": null,
+            "bit_exact_on_scored_slots": true,
+            "rgb_peak_error": 0,
+            "alpha_peak_error": 0,
+            "vmaf_1080p": {
+              "model": "vmaf_v0.6.1neg",
+              "libvmaf": "3.2.0",
+              "frames": 72,
+              "view": "1080p SDR at 3H",
+              "mean": 99.96424969444445,
+              "frame_p05": 100.0,
+              "worst": 97.425978,
+              "worst_frame": 0
+            }
+          },
+          "metal": {
+            "rgba16f_sha256": "ad34339c6a27607fc9e95bbe5eec20f5f4104b24c039578c04f5818cc4ffd33c",
+            "shader_output": {
+              "protocol": "QuaLix playback quality 1",
+              "width": 640,
+              "height": 360,
+              "fps": "24",
+              "color": "srgb8",
+              "clip_frames": 72,
+              "scored_slots": 72,
+              "timing": null,
+              "display": {
+                "black_nits": 0,
+                "sdr_white_nits": 100,
+                "hdr_matte_white_nits": 203.0,
+                "hlg_peak_nits": 1000.0,
+                "hlg_system_gamma": 1.2
+              },
+              "views": {
+                "black": {
+                  "ssim_mean": 0.9999963039862774,
+                  "ssim_frame_p05": 0.9999956209196503,
+                  "ssim_worst": 0.9999952816697367,
+                  "ssim_worst_slot": 2,
+                  "temporal_error_rms": 0.00012170360650644383,
+                  "temporal_worst_rms": 0.00013911683164289466,
+                  "temporal_worst_slot": 1,
+                  "transitions": 71,
+                  "linear_rgb_rmse": 0.00016669799194627088,
+                  "linear_rgb_peak_error": 0.0005291929831998665
+                }
+              },
+              "numpy": "2.5.5",
+              "scipy": "1.18.1",
+              "stage": "metal_linear_readback",
+              "output_alpha_peak_error": 0.0,
+              "linear_units": "relative to SDR white"
+            },
+            "player": {
+              "timeline_wall_s": 3.0417098333127797,
+              "device": "Apple M5 Max",
+              "source_texture_bytes": 933888,
+              "screen_refresh_hz": 144,
+              "submitted": 72,
+              "cpu_upload_s": 0,
+              "drawable_height": 2160,
+              "device_allocated_bytes_peak_sample": 135610368,
+              "presentation_trace": {
+                "schema": 1,
+                "height": 360,
+                "color": 1,
+                "events": [],
+                "width": 640,
+                "clip_frames": 72,
+                "fps_num": 24,
+                "timeline_frames": 72,
+                "fps_den": 1,
+                "encoded_sha256": "6ff70219cdcbcbb21eb640b76b03627b208ea40d088c706e6f516843328b994c"
+              },
+              "decode_s": 0.008514375251252204,
+              "gpu_commands_s": 0.014940374647267163,
+              "frames_in_timeline": 72,
+              "unsubmitted_frames": 0,
+              "uploaded_bytes": 0,
+              "color_profile": 1,
+              "shared_decoder_texture": 1,
+              "drawable_width": 3840,
+              "present_lag_over_one_frame": 0,
+              "max_present_lag_ms_from_first": 0,
+              "view_requested_hz": 24,
+              "present_callbacks": 0,
+              "screen_edr_headroom": 1,
+              "process_wall_s": 3.3929032910382375,
+              "process_peak_rss_bytes": 68009984,
+              "process_cpu_pct_one_core": 4.179842094957069,
+              "agx_device_pct_samples": [
+                5,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "agx_device_pct_mean": 0.3333333333333333
+            },
+            "clock_aligned_shader_output": null
+          }
+        },
+        "1": {
+          "profiles": {
+            "fast": {
+              "encode_s": [
+                0.12695041595725343
+              ],
+              "bytes": 6362941,
+              "encoded_sha256": "47d62deaaad70b9804905c373bf419e84a6affc3375a3629b7b9c588c6de7844"
+            },
+            "compact": {
+              "encode_s": [
+                0.37847350002266467
+              ],
+              "bytes": 4902430,
+              "encoded_sha256": "6d309a8d4097e98079e1d0bdaabc1a707839aef8e878560f95a78cb050d4d2b1"
+            }
+          },
+          "decoded_sha256": "6eb33ca3cddde385d1d747dff7d952a4f6ff13629a6bfee03e17e265059b1039",
+          "quality": {
+            "protocol": "QuaLix playback quality 1",
+            "width": 640,
+            "height": 360,
+            "fps": "24",
+            "color": "srgb8",
+            "clip_frames": 72,
+            "scored_slots": 72,
+            "timing": null,
+            "display": {
+              "black_nits": 0,
+              "sdr_white_nits": 100,
+              "hdr_matte_white_nits": 203.0,
+              "hlg_peak_nits": 1000.0,
+              "hlg_system_gamma": 1.2
+            },
+            "views": {
+              "black": {
+                "ssim_mean": 0.9998933443655716,
+                "ssim_frame_p05": 0.9998811586850276,
+                "ssim_worst": 0.9998771775466297,
+                "ssim_worst_slot": 61,
+                "temporal_error_rms": 0.000661346673226598,
+                "temporal_worst_rms": 0.0007068406783391985,
+                "temporal_worst_slot": 69,
+                "transitions": 71
+              },
+              "white": {
+                "ssim_mean": 0.9998933443655716,
+                "ssim_frame_p05": 0.9998811586850276,
+                "ssim_worst": 0.9998771775466297,
+                "ssim_worst_slot": 61,
+                "temporal_error_rms": 0.000661346673226598,
+                "temporal_worst_rms": 0.0007068406783391985,
+                "temporal_worst_slot": 69,
+                "transitions": 71
+              }
+            },
+            "numpy": "2.5.5",
+            "scipy": "1.18.1",
+            "stage": "packed_pixels",
+            "rgb_psnr_db": 55.46114394535039,
+            "bit_exact_on_scored_slots": false,
+            "rgb_peak_error": 1,
+            "alpha_peak_error": 0,
+            "vmaf_1080p": {
+              "model": "vmaf_v0.6.1neg",
+              "libvmaf": "3.2.0",
+              "frames": 72,
+              "view": "1080p SDR at 3H",
+              "mean": 99.95021970833334,
+              "frame_p05": 100.0,
+              "worst": 96.415819,
+              "worst_frame": 0
+            }
+          }
+        },
+        "2": {
+          "profiles": {
+            "fast": {
+              "encode_s": [
+                0.11492133303545415
+              ],
+              "bytes": 5767716,
+              "encoded_sha256": "bd7bdd5a3168ee70f7d2ee31cdf3e536c23bed782648600326855c53c5ad411a"
+            },
+            "compact": {
+              "encode_s": [
+                0.36633245897246525
+              ],
+              "bytes": 4311979,
+              "encoded_sha256": "5ff464c44d27890b63e69e2fd465df2e895269d930fe675fb843aacda6ae22b3"
+            }
+          },
+          "decoded_sha256": "a1190137ef9fc926c6ad593bbe5ebb75261083b836143e8a40c1428b86c98aac",
+          "quality": {
+            "protocol": "QuaLix playback quality 1",
+            "width": 640,
+            "height": 360,
+            "fps": "24",
+            "color": "srgb8",
+            "clip_frames": 72,
+            "scored_slots": 72,
+            "timing": null,
+            "display": {
+              "black_nits": 0,
+              "sdr_white_nits": 100,
+              "hdr_matte_white_nits": 203.0,
+              "hlg_peak_nits": 1000.0,
+              "hlg_system_gamma": 1.2
+            },
+            "views": {
+              "black": {
+                "ssim_mean": 0.9996609740893262,
+                "ssim_frame_p05": 0.9996132965701782,
+                "ssim_worst": 0.9996034621539888,
+                "ssim_worst_slot": 61,
+                "temporal_error_rms": 0.0013198890300673285,
+                "temporal_worst_rms": 0.0013942165187986132,
+                "temporal_worst_slot": 69,
+                "transitions": 71
+              },
+              "white": {
+                "ssim_mean": 0.9996609740893262,
+                "ssim_frame_p05": 0.9996132965701782,
+                "ssim_worst": 0.9996034621539888,
+                "ssim_worst_slot": 61,
+                "temporal_error_rms": 0.0013198890300673285,
+                "temporal_worst_rms": 0.0013942165187986132,
+                "temporal_worst_slot": 69,
+                "transitions": 71
+              }
+            },
+            "numpy": "2.5.5",
+            "scipy": "1.18.1",
+            "stage": "packed_pixels",
+            "rgb_psnr_db": 49.36055599366362,
+            "bit_exact_on_scored_slots": false,
+            "rgb_peak_error": 2,
+            "alpha_peak_error": 0,
+            "vmaf_1080p": {
+              "model": "vmaf_v0.6.1neg",
+              "libvmaf": "3.2.0",
+              "frames": 72,
+              "view": "1080p SDR at 3H",
+              "mean": 99.12868916666667,
+              "frame_p05": 98.8387529,
+              "worst": 94.764769,
+              "worst_frame": 0
+            }
+          }
+        },
+        "3": {
+          "profiles": {
+            "fast": {
+              "encode_s": [
+                0.1131997499614954
+              ],
+              "bytes": 4861946,
+              "encoded_sha256": "9b0bd161db6c0c6549cbd59fd0e691ac8095a813f1866007cc6d59ad6a129f12"
+            },
+            "compact": {
+              "encode_s": [
+                0.32120137504534796
+              ],
+              "bytes": 3557171,
+              "encoded_sha256": "72e4c7b66d7526ef1ba98c66206f320d07e271b705f6e03b2c1a7057124ecdba"
+            }
+          },
+          "decoded_sha256": "e7b4db5a3129039a14ed096916556fdab3fa97cf8358b975ac3437a3226c2fd9",
+          "quality": {
+            "protocol": "QuaLix playback quality 1",
+            "width": 640,
+            "height": 360,
+            "fps": "24",
+            "color": "srgb8",
+            "clip_frames": 72,
+            "scored_slots": 72,
+            "timing": null,
+            "display": {
+              "black_nits": 0,
+              "sdr_white_nits": 100,
+              "hdr_matte_white_nits": 203.0,
+              "hlg_peak_nits": 1000.0,
+              "hlg_system_gamma": 1.2
+            },
+            "views": {
+              "black": {
+                "ssim_mean": 0.9991152936857463,
+                "ssim_frame_p05": 0.9989405001695487,
+                "ssim_worst": 0.9988881685871575,
+                "ssim_worst_slot": 68,
+                "temporal_error_rms": 0.0024682136346003167,
+                "temporal_worst_rms": 0.0025707833768578653,
+                "temporal_worst_slot": 69,
+                "transitions": 71
+              },
+              "white": {
+                "ssim_mean": 0.9991152936857463,
+                "ssim_frame_p05": 0.9989405001695487,
+                "ssim_worst": 0.9988881685871575,
+                "ssim_worst_slot": 68,
+                "temporal_error_rms": 0.0024682136346003167,
+                "temporal_worst_rms": 0.0025707833768578653,
+                "temporal_worst_slot": 69,
+                "transitions": 71
+              }
+            },
+            "numpy": "2.5.5",
+            "scipy": "1.18.1",
+            "stage": "packed_pixels",
+            "rgb_psnr_db": 46.6478767632337,
+            "bit_exact_on_scored_slots": false,
+            "rgb_peak_error": 4,
+            "alpha_peak_error": 0,
+            "vmaf_1080p": {
+              "model": "vmaf_v0.6.1neg",
+              "libvmaf": "3.2.0",
+              "frames": 72,
+              "view": "1080p SDR at 3H",
+              "mean": 97.11679070833333,
+              "frame_p05": 96.78894650000001,
+              "worst": 92.902819,
+              "worst_frame": 0
+            }
+          }
+        },
+        "4": {
+          "profiles": {
+            "fast": {
+              "encode_s": [
+                0.09510916599538177
+              ],
+              "bytes": 3876723,
+              "encoded_sha256": "ba07bcffdb3ae8a4e2049ecd3ecffc6399cc3e11717991e80cfaf2d38a39bef7"
+            },
+            "compact": {
+              "encode_s": [
+                0.24339733400847763
+              ],
+              "bytes": 2781221,
+              "encoded_sha256": "6b65ebd0482ff023299a74d1bc87a2a1ac75f7624cfb68769eb262bc09d22e12"
+            }
+          },
+          "decoded_sha256": "b3cac88df026c07d64bb41849aff0c142f75a9acd0ef77f602b6acf194f94ddb",
+          "quality": {
+            "protocol": "QuaLix playback quality 1",
+            "width": 640,
+            "height": 360,
+            "fps": "24",
+            "color": "srgb8",
+            "clip_frames": 72,
+            "scored_slots": 72,
+            "timing": null,
+            "display": {
+              "black_nits": 0,
+              "sdr_white_nits": 100,
+              "hdr_matte_white_nits": 203.0,
+              "hlg_peak_nits": 1000.0,
+              "hlg_system_gamma": 1.2
+            },
+            "views": {
+              "black": {
+                "ssim_mean": 0.9980202832160521,
+                "ssim_frame_p05": 0.9975763942051783,
+                "ssim_worst": 0.9974890023692183,
+                "ssim_worst_slot": 65,
+                "temporal_error_rms": 0.0044551512603107695,
+                "temporal_worst_rms": 0.004692691378146617,
+                "temporal_worst_slot": 70,
+                "transitions": 71
+              },
+              "white": {
+                "ssim_mean": 0.9980202832160521,
+                "ssim_frame_p05": 0.9975763942051783,
+                "ssim_worst": 0.9974890023692183,
+                "ssim_worst_slot": 65,
+                "temporal_error_rms": 0.0044551512603107695,
+                "temporal_worst_rms": 0.004692691378146617,
+                "temporal_worst_slot": 70,
+                "transitions": 71
+              }
+            },
+            "numpy": "2.5.5",
+            "scipy": "1.18.1",
+            "stage": "packed_pixels",
+            "rgb_psnr_db": 44.048114792289596,
+            "bit_exact_on_scored_slots": false,
+            "rgb_peak_error": 8,
+            "alpha_peak_error": 0,
+            "vmaf_1080p": {
+              "model": "vmaf_v0.6.1neg",
+              "libvmaf": "3.2.0",
+              "frames": 72,
+              "view": "1080p SDR at 3H",
+              "mean": 94.65401477777777,
+              "frame_p05": 94.18259265,
+              "worst": 90.61585,
+              "worst_frame": 0
+            }
+          }
+        }
+      },
+      "x264rgb": {
+        "0": {
+          "bytes": 2809457,
+          "decoded_sha256": "62e564546c7a68ba06d1e7cfd49afacba4a2e7411581013f55f76bd12c2b53c5",
+          "quality": {
+            "protocol": "QuaLix playback quality 1",
+            "width": 640,
+            "height": 360,
+            "fps": "24",
+            "color": "srgb8",
+            "clip_frames": 72,
+            "scored_slots": 72,
+            "timing": null,
+            "display": {
+              "black_nits": 0,
+              "sdr_white_nits": 100,
+              "hdr_matte_white_nits": 203.0,
+              "hlg_peak_nits": 1000.0,
+              "hlg_system_gamma": 1.2
+            },
+            "views": {
+              "black": {
+                "ssim_mean": 1.0,
+                "ssim_frame_p05": 1.0,
+                "ssim_worst": 1.0,
+                "ssim_worst_slot": 0,
+                "temporal_error_rms": 0.0,
+                "temporal_worst_rms": 0.0,
+                "temporal_worst_slot": 1,
+                "transitions": 71
+              },
+              "white": {
+                "ssim_mean": 1.0,
+                "ssim_frame_p05": 1.0,
+                "ssim_worst": 1.0,
+                "ssim_worst_slot": 0,
+                "temporal_error_rms": 0.0,
+                "temporal_worst_rms": 0.0,
+                "temporal_worst_slot": 1,
+                "transitions": 71
+              }
+            },
+            "numpy": "2.5.5",
+            "scipy": "1.18.1",
+            "stage": "packed_pixels",
+            "rgb_psnr_db": null,
+            "bit_exact_on_scored_slots": true,
+            "rgb_peak_error": 0,
+            "alpha_peak_error": 0,
+            "vmaf_1080p": {
+              "model": "vmaf_v0.6.1neg",
+              "libvmaf": "3.2.0",
+              "frames": 72,
+              "view": "1080p SDR at 3H",
+              "mean": 99.96424969444445,
+              "frame_p05": 100.0,
+              "worst": 97.425978,
+              "worst_frame": 0
+            }
+          }
+        },
+        "6": {
+          "bytes": 1682747,
+          "decoded_sha256": "5b106722964f1855250e9e49b3a93a654affeede1875b093cb0a18451e316948",
+          "quality": {
+            "protocol": "QuaLix playback quality 1",
+            "width": 640,
+            "height": 360,
+            "fps": "24",
+            "color": "srgb8",
+            "clip_frames": 72,
+            "scored_slots": 72,
+            "timing": null,
+            "display": {
+              "black_nits": 0,
+              "sdr_white_nits": 100,
+              "hdr_matte_white_nits": 203.0,
+              "hlg_peak_nits": 1000.0,
+              "hlg_system_gamma": 1.2
+            },
+            "views": {
+              "black": {
+                "ssim_mean": 0.9996785484277998,
+                "ssim_frame_p05": 0.9995596910885736,
+                "ssim_worst": 0.9994753142663408,
+                "ssim_worst_slot": 71,
+                "temporal_error_rms": 0.0014348175606962946,
+                "temporal_worst_rms": 0.001729385262519723,
+                "temporal_worst_slot": 71,
+                "transitions": 71
+              },
+              "white": {
+                "ssim_mean": 0.9996785484277998,
+                "ssim_frame_p05": 0.9995596910885736,
+                "ssim_worst": 0.9994753142663408,
+                "ssim_worst_slot": 71,
+                "temporal_error_rms": 0.0014348175606962946,
+                "temporal_worst_rms": 0.001729385262519723,
+                "temporal_worst_slot": 71,
+                "transitions": 71
+              }
+            },
+            "numpy": "2.5.5",
+            "scipy": "1.18.1",
+            "stage": "packed_pixels",
+            "rgb_psnr_db": 57.535673946686494,
+            "bit_exact_on_scored_slots": false,
+            "rgb_peak_error": 13,
+            "alpha_peak_error": 0,
+            "vmaf_1080p": {
+              "model": "vmaf_v0.6.1neg",
+              "libvmaf": "3.2.0",
+              "frames": 72,
+              "view": "1080p SDR at 3H",
+              "mean": 98.49284452777778,
+              "frame_p05": 98.2229877,
+              "worst": 94.68089,
+              "worst_frame": 0
+            }
+          }
+        },
+        "12": {
+          "bytes": 1231449,
+          "decoded_sha256": "c543d72a6287cc135c1d1e8cf74aec4eb6c653c76cbff95dffec4314aaa7f137",
+          "quality": {
+            "protocol": "QuaLix playback quality 1",
+            "width": 640,
+            "height": 360,
+            "fps": "24",
+            "color": "srgb8",
+            "clip_frames": 72,
+            "scored_slots": 72,
+            "timing": null,
+            "display": {
+              "black_nits": 0,
+              "sdr_white_nits": 100,
+              "hdr_matte_white_nits": 203.0,
+              "hlg_peak_nits": 1000.0,
+              "hlg_system_gamma": 1.2
+            },
+            "views": {
+              "black": {
+                "ssim_mean": 0.9993663218061565,
+                "ssim_frame_p05": 0.9991579799916205,
+                "ssim_worst": 0.9989745159128711,
+                "ssim_worst_slot": 71,
+                "temporal_error_rms": 0.002392088507073731,
+                "temporal_worst_rms": 0.0028722642050166493,
+                "temporal_worst_slot": 71,
+                "transitions": 71
+              },
+              "white": {
+                "ssim_mean": 0.9993663218061565,
+                "ssim_frame_p05": 0.9991579799916205,
+                "ssim_worst": 0.9989745159128711,
+                "ssim_worst_slot": 71,
+                "temporal_error_rms": 0.002392088507073731,
+                "temporal_worst_rms": 0.0028722642050166493,
+                "temporal_worst_slot": 71,
+                "transitions": 71
+              }
+            },
+            "numpy": "2.5.5",
+            "scipy": "1.18.1",
+            "stage": "packed_pixels",
+            "rgb_psnr_db": 52.76349692229065,
+            "bit_exact_on_scored_slots": false,
+            "rgb_peak_error": 25,
+            "alpha_peak_error": 0,
+            "vmaf_1080p": {
+              "model": "vmaf_v0.6.1neg",
+              "libvmaf": "3.2.0",
+              "frames": 72,
+              "view": "1080p SDR at 3H",
+              "mean": 96.45347127777778,
+              "frame_p05": 95.9670593,
+              "worst": 92.313561,
+              "worst_frame": 0
+            }
+          }
+        },
+        "18": {
+          "bytes": 865959,
+          "decoded_sha256": "0edf4991c891ed4d96bf4cb8ca379c42d4b9fe9745962109db05a46907ad08f7",
+          "quality": {
+            "protocol": "QuaLix playback quality 1",
+            "width": 640,
+            "height": 360,
+            "fps": "24",
+            "color": "srgb8",
+            "clip_frames": 72,
+            "scored_slots": 72,
+            "timing": null,
+            "display": {
+              "black_nits": 0,
+              "sdr_white_nits": 100,
+              "hdr_matte_white_nits": 203.0,
+              "hlg_peak_nits": 1000.0,
+              "hlg_system_gamma": 1.2
+            },
+            "views": {
+              "black": {
+                "ssim_mean": 0.9988465224137519,
+                "ssim_frame_p05": 0.9984560472580307,
+                "ssim_worst": 0.998150177431913,
+                "ssim_worst_slot": 71,
+                "temporal_error_rms": 0.004119634266928073,
+                "temporal_worst_rms": 0.004834754022885519,
+                "temporal_worst_slot": 71,
+                "transitions": 71
+              },
+              "white": {
+                "ssim_mean": 0.9988465224137519,
+                "ssim_frame_p05": 0.9984560472580307,
+                "ssim_worst": 0.998150177431913,
+                "ssim_worst_slot": 71,
+                "temporal_error_rms": 0.004119634266928073,
+                "temporal_worst_rms": 0.004834754022885519,
+                "temporal_worst_slot": 71,
+                "transitions": 71
+              }
+            },
+            "numpy": "2.5.5",
+            "scipy": "1.18.1",
+            "stage": "packed_pixels",
+            "rgb_psnr_db": 47.937337226269854,
+            "bit_exact_on_scored_slots": false,
+            "rgb_peak_error": 39,
+            "alpha_peak_error": 0,
+            "vmaf_1080p": {
+              "model": "vmaf_v0.6.1neg",
+              "libvmaf": "3.2.0",
+              "frames": 72,
+              "view": "1080p SDR at 3H",
+              "mean": 93.85751268055554,
+              "frame_p05": 93.15340090000001,
+              "worst": 89.899563,
+              "worst_frame": 0
+            }
+          }
+        }
+      },
+      "synthetic_hold_control": {
+        "protocol": "QuaLix playback quality 1",
+        "width": 640,
+        "height": 360,
+        "fps": "24",
+        "color": "srgb8",
+        "clip_frames": 72,
+        "scored_slots": 72,
+        "timing": {
+          "slots": 72,
+          "callbacks": 67,
+          "unobserved_slots": 0,
+          "wrong_frame_slots": 5,
+          "held_slots": 5,
+          "first_callback_s": 0.0,
+          "first_ordinal": 0,
+          "reference_origin_s": 0.0,
+          "sample_phase": 0.5
+        },
+        "display": {
+          "black_nits": 0,
+          "sdr_white_nits": 100,
+          "hdr_matte_white_nits": 203.0,
+          "hlg_peak_nits": 1000.0,
+          "hlg_system_gamma": 1.2
+        },
+        "views": {
+          "black": {
+            "ssim_mean": 0.994715579405329,
+            "ssim_frame_p05": 0.9287066871714342,
+            "ssim_worst": 0.9183896504419012,
+            "ssim_worst_slot": 12,
+            "temporal_error_rms": 0.027719072412920386,
+            "temporal_worst_rms": 0.07908393955067643,
+            "temporal_worst_slot": 60,
+            "transitions": 71
+          },
+          "white": {
+            "ssim_mean": 0.994715579405329,
+            "ssim_frame_p05": 0.9287066871714342,
+            "ssim_worst": 0.9183896504419012,
+            "ssim_worst_slot": 12,
+            "temporal_error_rms": 0.027719072412920386,
+            "temporal_worst_rms": 0.07908393955067643,
+            "temporal_worst_slot": 60,
+            "transitions": 71
+          }
+        },
+        "numpy": "2.5.5",
+        "scipy": "1.18.1",
+        "stage": "packed_pixels",
+        "rgb_psnr_db": 29.976493271498448,
+        "bit_exact_on_scored_slots": false,
+        "rgb_peak_error": 255,
+        "alpha_peak_error": 0
+      },
+      "qlx_size_quality_dominated_by": {
+        "0": [],
+        "1": [],
+        "2": [],
+        "3": [],
+        "4": []
+      }
+    },
+    "opening": {
+      "usage": "holdout",
+      "source": {
+        "asset": "title-motion.mp4",
+        "source_sha256": "e62db36f86f5b20b05a5d04e3328ef1116c37573858681f8013ec3b20b557344"
+      },
+      "raw_sha256": "0068583c8344469b2eeb31f912c8b011c29ef0ef0d582d2d1e1ec98b5561fca5",
+      "raw_bytes": 199065600,
+      "width": 960,
+      "height": 540,
+      "fps": "24",
+      "color": "srgb8",
+      "qlx": {
+        "0": {
+          "profiles": {
+            "fast": {
+              "encode_s": [
+                1.2657381250173785,
+                1.245706666028127,
+                1.2462477500084788
+              ],
+              "bytes": 102765210,
+              "encoded_sha256": "fa6a2a32b2d38dfc925cf4b57fad9a5ef5c37939969937cf97cd8f3264265982",
+              "core": {
+                "samples": 480,
+                "open_ns": 309209,
+                "first_frame_ns": 1852458,
+                "p50_ns": 1029750,
+                "p95_ns": 1401667,
+                "p99_ns": 1814167,
+                "max_ns": 2595917,
+                "decode_sum_ns": 466772284,
+                "deadline_ns": 41666666,
+                "late_decodes": 0,
+                "seek_p95_ns": 21699625,
+                "surface_bytes": 2073600,
+                "key_index_bytes": 32,
+                "scratch_bytes": 32768,
+                "reader_bytes": 65536,
+                "gpu_utilization_pct": null
+              }
+            },
+            "compact": {
+              "encode_s": [
+                5.434672000003047,
+                5.4427127910312265,
+                5.566605083004106
+              ],
+              "bytes": 81837140,
+              "encoded_sha256": "e8eda98503af0a5c27e0f4b7408ef7518ed699bb961616e207c87bcb9047565b",
+              "core": {
+                "samples": 480,
+                "open_ns": 165000,
+                "first_frame_ns": 787000,
+                "p50_ns": 799292,
+                "p95_ns": 885666,
+                "p99_ns": 951541,
+                "max_ns": 3203166,
+                "decode_sum_ns": 368269845,
+                "deadline_ns": 41666666,
+                "late_decodes": 0,
+                "seek_p95_ns": 17477750,
+                "surface_bytes": 2073600,
+                "key_index_bytes": 32,
+                "scratch_bytes": 32768,
+                "reader_bytes": 65536,
+                "gpu_utilization_pct": null
+              }
+            }
+          },
+          "decoded_sha256": "0068583c8344469b2eeb31f912c8b011c29ef0ef0d582d2d1e1ec98b5561fca5",
+          "quality": {
+            "protocol": "QuaLix playback quality 1",
+            "width": 960,
+            "height": 540,
+            "fps": "24",
+            "color": "srgb8",
+            "clip_frames": 96,
+            "scored_slots": 96,
+            "timing": null,
+            "display": {
+              "black_nits": 0,
+              "sdr_white_nits": 100,
+              "hdr_matte_white_nits": 203.0,
+              "hlg_peak_nits": 1000.0,
+              "hlg_system_gamma": 1.2
+            },
+            "views": {
+              "black": {
+                "ssim_mean": 1.0,
+                "ssim_frame_p05": 1.0,
+                "ssim_worst": 1.0,
+                "ssim_worst_slot": 0,
+                "temporal_error_rms": 0.0,
+                "temporal_worst_rms": 0.0,
+                "temporal_worst_slot": 1,
+                "transitions": 95
+              },
+              "white": {
+                "ssim_mean": 1.0,
+                "ssim_frame_p05": 1.0,
+                "ssim_worst": 1.0,
+                "ssim_worst_slot": 0,
+                "temporal_error_rms": 0.0,
+                "temporal_worst_rms": 0.0,
+                "temporal_worst_slot": 1,
+                "transitions": 95
+              }
+            },
+            "numpy": "2.5.5",
+            "scipy": "1.18.1",
+            "stage": "packed_pixels",
+            "rgb_psnr_db": null,
+            "bit_exact_on_scored_slots": true,
+            "rgb_peak_error": 0,
+            "alpha_peak_error": 0,
+            "vmaf_1080p": {
+              "model": "vmaf_v0.6.1neg",
+              "libvmaf": "3.2.0",
+              "frames": 96,
+              "view": "1080p SDR at 3H",
+              "mean": 99.3435410625,
+              "frame_p05": 97.44725575,
+              "worst": 97.42468,
+              "worst_frame": 0
+            }
+          }
+        },
+        "1": {
+          "profiles": {
+            "fast": {
+              "encode_s": [
+                1.3531870829756372
+              ],
+              "bytes": 96166311,
+              "encoded_sha256": "293ada1694122c72e86cfd31f083885c424a5334a32c1f2fe65419a3bd2c0f1a"
+            },
+            "compact": {
+              "encode_s": [
+                5.080013583006803
+              ],
+              "bytes": 79035169,
+              "encoded_sha256": "e18380604cfc313109207afffe785cbeb32357267e7d552b8f4b370c4569d899"
+            }
+          },
+          "decoded_sha256": "53efdcdadab81d3a8f30e65563d0800eb71c113708830cf804085bd734c36aa3",
+          "quality": {
+            "protocol": "QuaLix playback quality 1",
+            "width": 960,
+            "height": 540,
+            "fps": "24",
+            "color": "srgb8",
+            "clip_frames": 96,
+            "scored_slots": 96,
+            "timing": null,
+            "display": {
+              "black_nits": 0,
+              "sdr_white_nits": 100,
+              "hdr_matte_white_nits": 203.0,
+              "hlg_peak_nits": 1000.0,
+              "hlg_system_gamma": 1.2
+            },
+            "views": {
+              "black": {
+                "ssim_mean": 0.9986535653305743,
+                "ssim_frame_p05": 0.9986211037222668,
+                "ssim_worst": 0.9986181334870812,
+                "ssim_worst_slot": 22,
+                "temporal_error_rms": 0.001685744782648198,
+                "temporal_worst_rms": 0.0019343556089877212,
+                "temporal_worst_slot": 94,
+                "transitions": 95
+              },
+              "white": {
+                "ssim_mean": 0.9986535653305743,
+                "ssim_frame_p05": 0.9986211037222668,
+                "ssim_worst": 0.9986181334870812,
+                "ssim_worst_slot": 22,
+                "temporal_error_rms": 0.001685744782648198,
+                "temporal_worst_rms": 0.0019343556089877212,
+                "temporal_worst_slot": 94,
+                "transitions": 95
+              }
+            },
+            "numpy": "2.5.5",
+            "scipy": "1.18.1",
+            "stage": "packed_pixels",
+            "rgb_psnr_db": 51.19158129402274,
+            "bit_exact_on_scored_slots": false,
+            "rgb_peak_error": 1,
+            "alpha_peak_error": 0,
+            "vmaf_1080p": {
+              "model": "vmaf_v0.6.1neg",
+              "libvmaf": "3.2.0",
+              "frames": 96,
+              "view": "1080p SDR at 3H",
+              "mean": 98.72395114583333,
+              "frame_p05": 96.17767975000001,
+              "worst": 96.160502,
+              "worst_frame": 23
+            }
+          }
+        },
+        "2": {
+          "profiles": {
+            "fast": {
+              "encode_s": [
+                1.3571443749824539
+              ],
+              "bytes": 82748589,
+              "encoded_sha256": "ac828ecf9d901ddd824a6c32bfeb325cfce17a1fe1aebb54075513f7059bf635"
+            },
+            "compact": {
+              "encode_s": [
+                4.96253900002921
+              ],
+              "bytes": 62954643,
+              "encoded_sha256": "fc5195307d8e60bacfb71bb9a8c3aa5a55988562738edd67056a5b83535eb695"
+            }
+          },
+          "decoded_sha256": "928d20c9ccb43e7e478a558a7d875c325f6deb01a07f52c111b3b9bc21eaef78",
+          "quality": {
+            "protocol": "QuaLix playback quality 1",
+            "width": 960,
+            "height": 540,
+            "fps": "24",
+            "color": "srgb8",
+            "clip_frames": 96,
+            "scored_slots": 96,
+            "timing": null,
+            "display": {
+              "black_nits": 0,
+              "sdr_white_nits": 100,
+              "hdr_matte_white_nits": 203.0,
+              "hlg_peak_nits": 1000.0,
+              "hlg_system_gamma": 1.2
+            },
+            "views": {
+              "black": {
+                "ssim_mean": 0.9938948381129961,
+                "ssim_frame_p05": 0.9937322375071085,
+                "ssim_worst": 0.9937161164511646,
+                "ssim_worst_slot": 22,
+                "temporal_error_rms": 0.0035872253077682843,
+                "temporal_worst_rms": 0.004160228460232577,
+                "temporal_worst_slot": 94,
+                "transitions": 95
+              },
+              "white": {
+                "ssim_mean": 0.9938948381129961,
+                "ssim_frame_p05": 0.9937322375071085,
+                "ssim_worst": 0.9937161164511646,
+                "ssim_worst_slot": 22,
+                "temporal_error_rms": 0.0035872253077682843,
+                "temporal_worst_rms": 0.004160228460232577,
+                "temporal_worst_slot": 94,
+                "transitions": 95
+              }
+            },
+            "numpy": "2.5.5",
+            "scipy": "1.18.1",
+            "stage": "packed_pixels",
+            "rgb_psnr_db": 46.4588138447094,
+            "bit_exact_on_scored_slots": false,
+            "rgb_peak_error": 2,
+            "alpha_peak_error": 0,
+            "vmaf_1080p": {
+              "model": "vmaf_v0.6.1neg",
+              "libvmaf": "3.2.0",
+              "frames": 96,
+              "view": "1080p SDR at 3H",
+              "mean": 97.88175694791668,
+              "frame_p05": 95.1182545,
+              "worst": 95.026438,
+              "worst_frame": 0
+            }
+          },
+          "metal": {
+            "rgba16f_sha256": "b4f4b57744d2c6e7a03ccbc6de213665588bc2eb4e3ce83f01e3c5b20baf1aa7",
+            "shader_output": {
+              "protocol": "QuaLix playback quality 1",
+              "width": 960,
+              "height": 540,
+              "fps": "24",
+              "color": "srgb8",
+              "clip_frames": 96,
+              "scored_slots": 96,
+              "timing": null,
+              "display": {
+                "black_nits": 0,
+                "sdr_white_nits": 100,
+                "hdr_matte_white_nits": 203.0,
+                "hlg_peak_nits": 1000.0,
+                "hlg_system_gamma": 1.2
+              },
+              "views": {
+                "black": {
+                  "ssim_mean": 0.9938917653524119,
+                  "ssim_frame_p05": 0.9937289857577727,
+                  "ssim_worst": 0.9937127441353,
+                  "ssim_worst_slot": 22,
+                  "temporal_error_rms": 0.0035872046010684625,
+                  "temporal_worst_rms": 0.004160526219592822,
+                  "temporal_worst_slot": 94,
+                  "transitions": 95,
+                  "linear_rgb_rmse": 0.007286836834436109,
+                  "linear_rgb_peak_error": 0.017171178000713883
+                }
+              },
+              "numpy": "2.5.5",
+              "scipy": "1.18.1",
+              "stage": "metal_linear_readback",
+              "output_alpha_peak_error": 0.0,
+              "linear_units": "relative to SDR white"
+            }
+          }
+        },
+        "3": {
+          "profiles": {
+            "fast": {
+              "encode_s": [
+                1.2130232499912381
+              ],
+              "bytes": 68034478,
+              "encoded_sha256": "15d851e82a65439e26a78f46ad5cf81dabf0ac9ce4a323fc5d8efaaeb51eedbb"
+            },
+            "compact": {
+              "encode_s": [
+                4.320697250019293
+              ],
+              "bytes": 46717931,
+              "encoded_sha256": "7f25b80ce572df242cb6c8828dbe67cbd852fc111a871439e349dd49efdb436e"
+            }
+          },
+          "decoded_sha256": "3e0b5ec86ac9c109fb550a27d58d57b093cf08c98eead0d8d1dce1894f7b0e83",
+          "quality": {
+            "protocol": "QuaLix playback quality 1",
+            "width": 960,
+            "height": 540,
+            "fps": "24",
+            "color": "srgb8",
+            "clip_frames": 96,
+            "scored_slots": 96,
+            "timing": null,
+            "display": {
+              "black_nits": 0,
+              "sdr_white_nits": 100,
+              "hdr_matte_white_nits": 203.0,
+              "hlg_peak_nits": 1000.0,
+              "hlg_system_gamma": 1.2
+            },
+            "views": {
+              "black": {
+                "ssim_mean": 0.9796876221565883,
+                "ssim_frame_p05": 0.9794072627339019,
+                "ssim_worst": 0.9792998082841691,
+                "ssim_worst_slot": 95,
+                "temporal_error_rms": 0.0067868903912167875,
+                "temporal_worst_rms": 0.007942680661858645,
+                "temporal_worst_slot": 94,
+                "transitions": 95
+              },
+              "white": {
+                "ssim_mean": 0.9796876221565883,
+                "ssim_frame_p05": 0.9794072627339019,
+                "ssim_worst": 0.9792998082841691,
+                "ssim_worst_slot": 95,
+                "temporal_error_rms": 0.0067868903912167875,
+                "temporal_worst_rms": 0.007942680661858645,
+                "temporal_worst_slot": 94,
+                "transitions": 95
+              }
+            },
+            "numpy": "2.5.5",
+            "scipy": "1.18.1",
+            "stage": "packed_pixels",
+            "rgb_psnr_db": 40.818326651464844,
+            "bit_exact_on_scored_slots": false,
+            "rgb_peak_error": 4,
+            "alpha_peak_error": 0,
+            "vmaf_1080p": {
+              "model": "vmaf_v0.6.1neg",
+              "libvmaf": "3.2.0",
+              "frames": 96,
+              "view": "1080p SDR at 3H",
+              "mean": 94.86710056250001,
+              "frame_p05": 92.13947225,
+              "worst": 91.957597,
+              "worst_frame": 0
+            }
+          }
+        },
+        "4": {
+          "profiles": {
+            "fast": {
+              "encode_s": [
+                1.007619749987498
+              ],
+              "bytes": 52848360,
+              "encoded_sha256": "38020f6ecf5fd3a2115ad30f6bfafea0e1abf7ec5e8c14ae4b1c87d6368972f2"
+            },
+            "compact": {
+              "encode_s": [
+                3.5201781669748016
+              ],
+              "bytes": 32242325,
+              "encoded_sha256": "92d2b65c3f9c5e6204c69d1be2cf628621ed61d94b7a073890f74503f6fd0951"
+            }
+          },
+          "decoded_sha256": "d4d2c192a13f207cc9c76f5d2e81d64d8497bf476ed6064a51c18b65bae6cca6",
+          "quality": {
+            "protocol": "QuaLix playback quality 1",
+            "width": 960,
+            "height": 540,
+            "fps": "24",
+            "color": "srgb8",
+            "clip_frames": 96,
+            "scored_slots": 96,
+            "timing": null,
+            "display": {
+              "black_nits": 0,
+              "sdr_white_nits": 100,
+              "hdr_matte_white_nits": 203.0,
+              "hlg_peak_nits": 1000.0,
+              "hlg_system_gamma": 1.2
+            },
+            "views": {
+              "black": {
+                "ssim_mean": 0.9456219129020259,
+                "ssim_frame_p05": 0.9448806831116922,
+                "ssim_worst": 0.9444783794390866,
+                "ssim_worst_slot": 95,
+                "temporal_error_rms": 0.01217336215112293,
+                "temporal_worst_rms": 0.014385772017904525,
+                "temporal_worst_slot": 94,
+                "transitions": 95
+              },
+              "white": {
+                "ssim_mean": 0.9456219129020259,
+                "ssim_frame_p05": 0.9448806831116922,
+                "ssim_worst": 0.9444783794390866,
+                "ssim_worst_slot": 95,
+                "temporal_error_rms": 0.01217336215112293,
+                "temporal_worst_rms": 0.014385772017904525,
+                "temporal_worst_slot": 94,
+                "transitions": 95
+              }
+            },
+            "numpy": "2.5.5",
+            "scipy": "1.18.1",
+            "stage": "packed_pixels",
+            "rgb_psnr_db": 34.88062265020772,
+            "bit_exact_on_scored_slots": false,
+            "rgb_peak_error": 8,
+            "alpha_peak_error": 0,
+            "vmaf_1080p": {
+              "model": "vmaf_v0.6.1neg",
+              "libvmaf": "3.2.0",
+              "frames": 96,
+              "view": "1080p SDR at 3H",
+              "mean": 85.77459415624999,
+              "frame_p05": 83.23082099999999,
+              "worst": 83.193454,
+              "worst_frame": 0
+            }
+          }
+        }
+      },
+      "x264rgb": {
+        "0": {
+          "bytes": 36442398,
+          "decoded_sha256": "0068583c8344469b2eeb31f912c8b011c29ef0ef0d582d2d1e1ec98b5561fca5",
+          "quality": {
+            "protocol": "QuaLix playback quality 1",
+            "width": 960,
+            "height": 540,
+            "fps": "24",
+            "color": "srgb8",
+            "clip_frames": 96,
+            "scored_slots": 96,
+            "timing": null,
+            "display": {
+              "black_nits": 0,
+              "sdr_white_nits": 100,
+              "hdr_matte_white_nits": 203.0,
+              "hlg_peak_nits": 1000.0,
+              "hlg_system_gamma": 1.2
+            },
+            "views": {
+              "black": {
+                "ssim_mean": 1.0,
+                "ssim_frame_p05": 1.0,
+                "ssim_worst": 1.0,
+                "ssim_worst_slot": 0,
+                "temporal_error_rms": 0.0,
+                "temporal_worst_rms": 0.0,
+                "temporal_worst_slot": 1,
+                "transitions": 95
+              },
+              "white": {
+                "ssim_mean": 1.0,
+                "ssim_frame_p05": 1.0,
+                "ssim_worst": 1.0,
+                "ssim_worst_slot": 0,
+                "temporal_error_rms": 0.0,
+                "temporal_worst_rms": 0.0,
+                "temporal_worst_slot": 1,
+                "transitions": 95
+              }
+            },
+            "numpy": "2.5.5",
+            "scipy": "1.18.1",
+            "stage": "packed_pixels",
+            "rgb_psnr_db": null,
+            "bit_exact_on_scored_slots": true,
+            "rgb_peak_error": 0,
+            "alpha_peak_error": 0,
+            "vmaf_1080p": {
+              "model": "vmaf_v0.6.1neg",
+              "libvmaf": "3.2.0",
+              "frames": 96,
+              "view": "1080p SDR at 3H",
+              "mean": 99.3435410625,
+              "frame_p05": 97.44725575,
+              "worst": 97.42468,
+              "worst_frame": 0
+            }
+          }
+        },
+        "6": {
+          "bytes": 23361580,
+          "decoded_sha256": "53edbf5eefe1dd2143b32da0d58a0ff3ea06bb2559d18a4800f0720755d008b9",
+          "quality": {
+            "protocol": "QuaLix playback quality 1",
+            "width": 960,
+            "height": 540,
+            "fps": "24",
+            "color": "srgb8",
+            "clip_frames": 96,
+            "scored_slots": 96,
+            "timing": null,
+            "display": {
+              "black_nits": 0,
+              "sdr_white_nits": 100,
+              "hdr_matte_white_nits": 203.0,
+              "hlg_peak_nits": 1000.0,
+              "hlg_system_gamma": 1.2
+            },
+            "views": {
+              "black": {
+                "ssim_mean": 0.9982377802428192,
+                "ssim_frame_p05": 0.9977322743116808,
+                "ssim_worst": 0.9966514786656425,
+                "ssim_worst_slot": 95,
+                "temporal_error_rms": 0.00239468297569995,
+                "temporal_worst_rms": 0.0034618903451352455,
+                "temporal_worst_slot": 95,
+                "transitions": 95
+              },
+              "white": {
+                "ssim_mean": 0.9982377802428192,
+                "ssim_frame_p05": 0.9977322743116808,
+                "ssim_worst": 0.9966514786656425,
+                "ssim_worst_slot": 95,
+                "temporal_error_rms": 0.00239468297569995,
+                "temporal_worst_rms": 0.0034618903451352455,
+                "temporal_worst_slot": 95,
+                "transitions": 95
+              }
+            },
+            "numpy": "2.5.5",
+            "scipy": "1.18.1",
+            "stage": "packed_pixels",
+            "rgb_psnr_db": 53.42248774723923,
+            "bit_exact_on_scored_slots": false,
+            "rgb_peak_error": 7,
+            "alpha_peak_error": 0,
+            "vmaf_1080p": {
+              "model": "vmaf_v0.6.1neg",
+              "libvmaf": "3.2.0",
+              "frames": 96,
+              "view": "1080p SDR at 3H",
+              "mean": 98.46053372916667,
+              "frame_p05": 95.89691,
+              "worst": 95.746208,
+              "worst_frame": 0
+            }
+          }
+        },
+        "12": {
+          "bytes": 11554804,
+          "decoded_sha256": "d49a133596861400a517d5042f118d398744595992a3ca57968ed5a36943e6bc",
+          "quality": {
+            "protocol": "QuaLix playback quality 1",
+            "width": 960,
+            "height": 540,
+            "fps": "24",
+            "color": "srgb8",
+            "clip_frames": 96,
+            "scored_slots": 96,
+            "timing": null,
+            "display": {
+              "black_nits": 0,
+              "sdr_white_nits": 100,
+              "hdr_matte_white_nits": 203.0,
+              "hlg_peak_nits": 1000.0,
+              "hlg_system_gamma": 1.2
+            },
+            "views": {
+              "black": {
+                "ssim_mean": 0.9952758618647198,
+                "ssim_frame_p05": 0.9942398761577169,
+                "ssim_worst": 0.9931874682134132,
+                "ssim_worst_slot": 95,
+                "temporal_error_rms": 0.004074854231178406,
+                "temporal_worst_rms": 0.005487902633399923,
+                "temporal_worst_slot": 95,
+                "transitions": 95
+              },
+              "white": {
+                "ssim_mean": 0.9952758618647198,
+                "ssim_frame_p05": 0.9942398761577169,
+                "ssim_worst": 0.9931874682134132,
+                "ssim_worst_slot": 95,
+                "temporal_error_rms": 0.004074854231178406,
+                "temporal_worst_rms": 0.005487902633399923,
+                "temporal_worst_slot": 95,
+                "transitions": 95
+              }
+            },
+            "numpy": "2.5.5",
+            "scipy": "1.18.1",
+            "stage": "packed_pixels",
+            "rgb_psnr_db": 48.3451142342781,
+            "bit_exact_on_scored_slots": false,
+            "rgb_peak_error": 22,
+            "alpha_peak_error": 0,
+            "vmaf_1080p": {
+              "model": "vmaf_v0.6.1neg",
+              "libvmaf": "3.2.0",
+              "frames": 96,
+              "view": "1080p SDR at 3H",
+              "mean": 97.19670396874999,
+              "frame_p05": 94.71138525,
+              "worst": 94.633647,
+              "worst_frame": 78
+            }
+          }
+        },
+        "18": {
+          "bytes": 5068499,
+          "decoded_sha256": "1f9143f27635aba0249e9925f344b96988bde426c854c24d31ab4c2f0191860f",
+          "quality": {
+            "protocol": "QuaLix playback quality 1",
+            "width": 960,
+            "height": 540,
+            "fps": "24",
+            "color": "srgb8",
+            "clip_frames": 96,
+            "scored_slots": 96,
+            "timing": null,
+            "display": {
+              "black_nits": 0,
+              "sdr_white_nits": 100,
+              "hdr_matte_white_nits": 203.0,
+              "hlg_peak_nits": 1000.0,
+              "hlg_system_gamma": 1.2
+            },
+            "views": {
+              "black": {
+                "ssim_mean": 0.9909310884204349,
+                "ssim_frame_p05": 0.9894849937375835,
+                "ssim_worst": 0.9884025212812073,
+                "ssim_worst_slot": 95,
+                "temporal_error_rms": 0.00653460473414171,
+                "temporal_worst_rms": 0.008608472807216406,
+                "temporal_worst_slot": 93,
+                "transitions": 95
+              },
+              "white": {
+                "ssim_mean": 0.9909310884204349,
+                "ssim_frame_p05": 0.9894849937375835,
+                "ssim_worst": 0.9884025212812073,
+                "ssim_worst_slot": 95,
+                "temporal_error_rms": 0.00653460473414171,
+                "temporal_worst_rms": 0.008608472807216406,
+                "temporal_worst_slot": 93,
+                "transitions": 95
+              }
+            },
+            "numpy": "2.5.5",
+            "scipy": "1.18.1",
+            "stage": "packed_pixels",
+            "rgb_psnr_db": 43.89282762638692,
+            "bit_exact_on_scored_slots": false,
+            "rgb_peak_error": 25,
+            "alpha_peak_error": 0,
+            "vmaf_1080p": {
+              "model": "vmaf_v0.6.1neg",
+              "libvmaf": "3.2.0",
+              "frames": 96,
+              "view": "1080p SDR at 3H",
+              "mean": 94.06971924999999,
+              "frame_p05": 91.933005,
+              "worst": 91.654531,
+              "worst_frame": 78
+            }
+          }
+        }
+      },
+      "qlx_size_quality_dominated_by": {
+        "0": [],
+        "1": [],
+        "2": [],
+        "3": [],
+        "4": []
+      }
+    },
+    "sintel": {
+      "usage": "holdout",
+      "source": {
+        "asset": "sintel-trailer.mp4",
+        "source_sha256": "b670602fa00934ca27c4351bb0efe7ea7a07fae57284e44226025eeed7c51254"
+      },
+      "raw_sha256": "fc521462f138d42f7278643ff33c1d0e6e9b6d6d26475025e7590bc29c185bd1",
+      "raw_bytes": 66355200,
+      "width": 640,
+      "height": 360,
+      "fps": "24",
+      "color": "srgb8",
+      "qlx": {
+        "0": {
+          "profiles": {
+            "fast": {
+              "encode_s": [
+                0.36549183301394805,
+                0.3626538749667816,
+                0.3674590000300668
+              ],
+              "bytes": 29767338,
+              "encoded_sha256": "93df25a65d9348481aba1a25bfc94cbe3fdd588fee4ded0f6c1df48944f56c93",
+              "core": {
+                "samples": 360,
+                "open_ns": 103875,
+                "first_frame_ns": 19625,
+                "p50_ns": 386417,
+                "p95_ns": 484041,
+                "p99_ns": 518000,
+                "max_ns": 1846875,
+                "decode_sum_ns": 132907366,
+                "deadline_ns": 41666666,
+                "late_decodes": 0,
+                "seek_p95_ns": 8020333,
+                "surface_bytes": 921600,
+                "key_index_bytes": 24,
+                "scratch_bytes": 32768,
+                "reader_bytes": 65536,
+                "gpu_utilization_pct": null
+              }
+            },
+            "compact": {
+              "encode_s": [
+                1.6359674170380458,
+                1.633097457990516,
+                1.641458457976114
+              ],
+              "bytes": 23121405,
+              "encoded_sha256": "69f0cb96a16601aeb1e60fb220115b9fd0312e658f0421b11b44ded537deba83",
+              "core": {
+                "samples": 360,
+                "open_ns": 86292,
+                "first_frame_ns": 19958,
+                "p50_ns": 281458,
+                "p95_ns": 314208,
+                "p99_ns": 323250,
+                "max_ns": 447958,
+                "decode_sum_ns": 97783711,
+                "deadline_ns": 41666666,
+                "late_decodes": 0,
+                "seek_p95_ns": 6144125,
+                "surface_bytes": 921600,
+                "key_index_bytes": 24,
+                "scratch_bytes": 32768,
+                "reader_bytes": 65536,
+                "gpu_utilization_pct": null
+              }
+            }
+          },
+          "decoded_sha256": "fc521462f138d42f7278643ff33c1d0e6e9b6d6d26475025e7590bc29c185bd1",
+          "quality": {
+            "protocol": "QuaLix playback quality 1",
+            "width": 640,
+            "height": 360,
+            "fps": "24",
+            "color": "srgb8",
+            "clip_frames": 72,
+            "scored_slots": 72,
+            "timing": null,
+            "display": {
+              "black_nits": 0,
+              "sdr_white_nits": 100,
+              "hdr_matte_white_nits": 203.0,
+              "hlg_peak_nits": 1000.0,
+              "hlg_system_gamma": 1.2
+            },
+            "views": {
+              "black": {
+                "ssim_mean": 1.0,
+                "ssim_frame_p05": 1.0,
+                "ssim_worst": 1.0,
+                "ssim_worst_slot": 0,
+                "temporal_error_rms": 0.0,
+                "temporal_worst_rms": 0.0,
+                "temporal_worst_slot": 1,
+                "transitions": 71
+              },
+              "white": {
+                "ssim_mean": 1.0,
+                "ssim_frame_p05": 1.0,
+                "ssim_worst": 1.0,
+                "ssim_worst_slot": 0,
+                "temporal_error_rms": 0.0,
+                "temporal_worst_rms": 0.0,
+                "temporal_worst_slot": 1,
+                "transitions": 71
+              }
+            },
+            "numpy": "2.5.5",
+            "scipy": "1.18.1",
+            "stage": "packed_pixels",
+            "rgb_psnr_db": null,
+            "bit_exact_on_scored_slots": true,
+            "rgb_peak_error": 0,
+            "alpha_peak_error": 0,
+            "vmaf_1080p": {
+              "model": "vmaf_v0.6.1neg",
+              "libvmaf": "3.2.0",
+              "frames": 72,
+              "view": "1080p SDR at 3H",
+              "mean": 99.02559273611112,
+              "frame_p05": 98.4825717,
+              "worst": 97.425859,
+              "worst_frame": 0
+            }
+          }
+        },
+        "1": {
+          "profiles": {
+            "fast": {
+              "encode_s": [
+                0.40965891699306667
+              ],
+              "bytes": 28402282,
+              "encoded_sha256": "bd0a3b7ea9ef76296ae55cb4dfa3a4bc5c59a7afc6cdda213c3b6abf80b72971"
+            },
+            "compact": {
+              "encode_s": [
+                1.9226032079895958
+              ],
+              "bytes": 20935357,
+              "encoded_sha256": "4355c98972787da524e9c8c5defab5794d1a3d9266f028f560867838542ac874"
+            }
+          },
+          "decoded_sha256": "da3d08035dbaa9cc7d5da8c91d87d552f6578165f33161851fb3002885e5eabc",
+          "quality": {
+            "protocol": "QuaLix playback quality 1",
+            "width": 640,
+            "height": 360,
+            "fps": "24",
+            "color": "srgb8",
+            "clip_frames": 72,
+            "scored_slots": 72,
+            "timing": null,
+            "display": {
+              "black_nits": 0,
+              "sdr_white_nits": 100,
+              "hdr_matte_white_nits": 203.0,
+              "hlg_peak_nits": 1000.0,
+              "hlg_system_gamma": 1.2
+            },
+            "views": {
+              "black": {
+                "ssim_mean": 0.998182347732383,
+                "ssim_frame_p05": 0.9927859240061645,
+                "ssim_worst": 0.9849383907583171,
+                "ssim_worst_slot": 3,
+                "temporal_error_rms": 0.001682387972073244,
+                "temporal_worst_rms": 0.0019882218770791464,
+                "temporal_worst_slot": 5,
+                "transitions": 71
+              },
+              "white": {
+                "ssim_mean": 0.998182347732383,
+                "ssim_frame_p05": 0.9927859240061645,
+                "ssim_worst": 0.9849383907583171,
+                "ssim_worst_slot": 3,
+                "temporal_error_rms": 0.001682387972073244,
+                "temporal_worst_rms": 0.0019882218770791464,
+                "temporal_worst_slot": 5,
+                "transitions": 71
+              }
+            },
+            "numpy": "2.5.5",
+            "scipy": "1.18.1",
+            "stage": "packed_pixels",
+            "rgb_psnr_db": 52.70581083384765,
+            "bit_exact_on_scored_slots": false,
+            "rgb_peak_error": 1,
+            "alpha_peak_error": 0,
+            "vmaf_1080p": {
+              "model": "vmaf_v0.6.1neg",
+              "libvmaf": "3.2.0",
+              "frames": 72,
+              "view": "1080p SDR at 3H",
+              "mean": 96.58190708333332,
+              "frame_p05": 92.5459824,
+              "worst": 90.126708,
+              "worst_frame": 4
+            }
+          }
+        },
+        "2": {
+          "profiles": {
+            "fast": {
+              "encode_s": [
+                0.4349737919983454
+              ],
+              "bytes": 25488470,
+              "encoded_sha256": "97df2a4b3354e5d68662b668a1a952000aba2548dcac745b0d5a155db75ce16b"
+            },
+            "compact": {
+              "encode_s": [
+                1.9911369170295075
+              ],
+              "bytes": 17720637,
+              "encoded_sha256": "5956512e6272d4683b0bd5d4a145492e5602581ac28094d852d3ffa7b50a1885"
+            }
+          },
+          "decoded_sha256": "ae5414c1e0c0e154e9ac87db69bc289bb6559d80ff0fc08277cb818ac3a579a1",
+          "quality": {
+            "protocol": "QuaLix playback quality 1",
+            "width": 640,
+            "height": 360,
+            "fps": "24",
+            "color": "srgb8",
+            "clip_frames": 72,
+            "scored_slots": 72,
+            "timing": null,
+            "display": {
+              "black_nits": 0,
+              "sdr_white_nits": 100,
+              "hdr_matte_white_nits": 203.0,
+              "hlg_peak_nits": 1000.0,
+              "hlg_system_gamma": 1.2
+            },
+            "views": {
+              "black": {
+                "ssim_mean": 0.9945796443349314,
+                "ssim_frame_p05": 0.9862870448522034,
+                "ssim_worst": 0.970134344595407,
+                "ssim_worst_slot": 3,
+                "temporal_error_rms": 0.0037114246459153473,
+                "temporal_worst_rms": 0.004952563304975962,
+                "temporal_worst_slot": 4,
+                "transitions": 71
+              },
+              "white": {
+                "ssim_mean": 0.9945796443349314,
+                "ssim_frame_p05": 0.9862870448522034,
+                "ssim_worst": 0.970134344595407,
+                "ssim_worst_slot": 3,
+                "temporal_error_rms": 0.0037114246459153473,
+                "temporal_worst_rms": 0.004952563304975962,
+                "temporal_worst_slot": 4,
+                "transitions": 71
+              }
+            },
+            "numpy": "2.5.5",
+            "scipy": "1.18.1",
+            "stage": "packed_pixels",
+            "rgb_psnr_db": 47.85349192859652,
+            "bit_exact_on_scored_slots": false,
+            "rgb_peak_error": 2,
+            "alpha_peak_error": 0,
+            "vmaf_1080p": {
+              "model": "vmaf_v0.6.1neg",
+              "libvmaf": "3.2.0",
+              "frames": 72,
+              "view": "1080p SDR at 3H",
+              "mean": 92.944929875,
+              "frame_p05": 80.838058,
+              "worst": 54.65843,
+              "worst_frame": 3
+            }
+          }
+        },
+        "3": {
+          "profiles": {
+            "fast": {
+              "encode_s": [
+                0.43508374999510124
+              ],
+              "bytes": 21508673,
+              "encoded_sha256": "5c062220a83eb16cbb69790573ef3d184cdbbb0740535ee97c8956f166302464"
+            },
+            "compact": {
+              "encode_s": [
+                1.7783670829958282
+              ],
+              "bytes": 13263745,
+              "encoded_sha256": "dd81e9c4f3619d4f1eb5046724df2554ff1c745d780a0212064c2102f7b38693"
+            }
+          },
+          "decoded_sha256": "2134d5a56ea84c90502934e44fed036e8aba35f1b9780509d31e46ca19b242de",
+          "quality": {
+            "protocol": "QuaLix playback quality 1",
+            "width": 640,
+            "height": 360,
+            "fps": "24",
+            "color": "srgb8",
+            "clip_frames": 72,
+            "scored_slots": 72,
+            "timing": null,
+            "display": {
+              "black_nits": 0,
+              "sdr_white_nits": 100,
+              "hdr_matte_white_nits": 203.0,
+              "hlg_peak_nits": 1000.0,
+              "hlg_system_gamma": 1.2
+            },
+            "views": {
+              "black": {
+                "ssim_mean": 0.9781017639516352,
+                "ssim_frame_p05": 0.923785849876628,
+                "ssim_worst": 0.8874998110097965,
+                "ssim_worst_slot": 5,
+                "temporal_error_rms": 0.007062026381977089,
+                "temporal_worst_rms": 0.009489189249868754,
+                "temporal_worst_slot": 6,
+                "transitions": 71
+              },
+              "white": {
+                "ssim_mean": 0.9781017639516352,
+                "ssim_frame_p05": 0.923785849876628,
+                "ssim_worst": 0.8874998110097965,
+                "ssim_worst_slot": 5,
+                "temporal_error_rms": 0.007062026381977089,
+                "temporal_worst_rms": 0.009489189249868754,
+                "temporal_worst_slot": 6,
+                "transitions": 71
+              }
+            },
+            "numpy": "2.5.5",
+            "scipy": "1.18.1",
+            "stage": "packed_pixels",
+            "rgb_psnr_db": 42.284268514543385,
+            "bit_exact_on_scored_slots": false,
+            "rgb_peak_error": 4,
+            "alpha_peak_error": 0,
+            "vmaf_1080p": {
+              "model": "vmaf_v0.6.1neg",
+              "libvmaf": "3.2.0",
+              "frames": 72,
+              "view": "1080p SDR at 3H",
+              "mean": 85.73097858333333,
+              "frame_p05": 55.50955855,
+              "worst": 33.45329,
+              "worst_frame": 3
+            }
+          }
+        },
+        "4": {
+          "profiles": {
+            "fast": {
+              "encode_s": [
+                0.3547772919991985
+              ],
+              "bytes": 17136618,
+              "encoded_sha256": "fb16db8f2a21f1d083c402c5ab5099501ea1250f2aa44d87b5e524c218df5d43"
+            },
+            "compact": {
+              "encode_s": [
+                1.3690017079934478
+              ],
+              "bytes": 9444079,
+              "encoded_sha256": "3b66ef2c37a5b9e02f3d8cf2dac4baf0e4cefb5b4ac3ad04b07eb31cab0cd5dd"
+            }
+          },
+          "decoded_sha256": "a6a206d41857b9493095ed64d9333c0020c117cde250d17ace56e2c3950359b8",
+          "quality": {
+            "protocol": "QuaLix playback quality 1",
+            "width": 640,
+            "height": 360,
+            "fps": "24",
+            "color": "srgb8",
+            "clip_frames": 72,
+            "scored_slots": 72,
+            "timing": null,
+            "display": {
+              "black_nits": 0,
+              "sdr_white_nits": 100,
+              "hdr_matte_white_nits": 203.0,
+              "hlg_peak_nits": 1000.0,
+              "hlg_system_gamma": 1.2
+            },
+            "views": {
+              "black": {
+                "ssim_mean": 0.9295173432951134,
+                "ssim_frame_p05": 0.7666356480810848,
+                "ssim_worst": 0.7144996351633877,
+                "ssim_worst_slot": 5,
+                "temporal_error_rms": 0.011744174695518743,
+                "temporal_worst_rms": 0.015157260903687996,
+                "temporal_worst_slot": 6,
+                "transitions": 71
+              },
+              "white": {
+                "ssim_mean": 0.9295173432951134,
+                "ssim_frame_p05": 0.7666356480810848,
+                "ssim_worst": 0.7144996351633877,
+                "ssim_worst_slot": 5,
+                "temporal_error_rms": 0.011744174695518743,
+                "temporal_worst_rms": 0.015157260903687996,
+                "temporal_worst_slot": 6,
+                "transitions": 71
+              }
+            },
+            "numpy": "2.5.5",
+            "scipy": "1.18.1",
+            "stage": "packed_pixels",
+            "rgb_psnr_db": 36.269664801665506,
+            "bit_exact_on_scored_slots": false,
+            "rgb_peak_error": 8,
+            "alpha_peak_error": 0,
+            "vmaf_1080p": {
+              "model": "vmaf_v0.6.1neg",
+              "libvmaf": "3.2.0",
+              "frames": 72,
+              "view": "1080p SDR at 3H",
+              "mean": 73.0068982638889,
+              "frame_p05": 36.23348065,
+              "worst": 22.967915,
+              "worst_frame": 3
+            }
+          }
+        }
+      },
+      "x264rgb": {
+        "0": {
+          "bytes": 10527443,
+          "decoded_sha256": "fc521462f138d42f7278643ff33c1d0e6e9b6d6d26475025e7590bc29c185bd1",
+          "quality": {
+            "protocol": "QuaLix playback quality 1",
+            "width": 640,
+            "height": 360,
+            "fps": "24",
+            "color": "srgb8",
+            "clip_frames": 72,
+            "scored_slots": 72,
+            "timing": null,
+            "display": {
+              "black_nits": 0,
+              "sdr_white_nits": 100,
+              "hdr_matte_white_nits": 203.0,
+              "hlg_peak_nits": 1000.0,
+              "hlg_system_gamma": 1.2
+            },
+            "views": {
+              "black": {
+                "ssim_mean": 1.0,
+                "ssim_frame_p05": 1.0,
+                "ssim_worst": 1.0,
+                "ssim_worst_slot": 0,
+                "temporal_error_rms": 0.0,
+                "temporal_worst_rms": 0.0,
+                "temporal_worst_slot": 1,
+                "transitions": 71
+              },
+              "white": {
+                "ssim_mean": 1.0,
+                "ssim_frame_p05": 1.0,
+                "ssim_worst": 1.0,
+                "ssim_worst_slot": 0,
+                "temporal_error_rms": 0.0,
+                "temporal_worst_rms": 0.0,
+                "temporal_worst_slot": 1,
+                "transitions": 71
+              }
+            },
+            "numpy": "2.5.5",
+            "scipy": "1.18.1",
+            "stage": "packed_pixels",
+            "rgb_psnr_db": null,
+            "bit_exact_on_scored_slots": true,
+            "rgb_peak_error": 0,
+            "alpha_peak_error": 0,
+            "vmaf_1080p": {
+              "model": "vmaf_v0.6.1neg",
+              "libvmaf": "3.2.0",
+              "frames": 72,
+              "view": "1080p SDR at 3H",
+              "mean": 99.02559273611112,
+              "frame_p05": 98.4825717,
+              "worst": 97.425859,
+              "worst_frame": 0
+            }
+          }
+        },
+        "6": {
+          "bytes": 7527982,
+          "decoded_sha256": "0a6f138af766ef18ee857b3f1b6a6c10ce03fdd79baef2194f64bbd0f56c18ca",
+          "quality": {
+            "protocol": "QuaLix playback quality 1",
+            "width": 640,
+            "height": 360,
+            "fps": "24",
+            "color": "srgb8",
+            "clip_frames": 72,
+            "scored_slots": 72,
+            "timing": null,
+            "display": {
+              "black_nits": 0,
+              "sdr_white_nits": 100,
+              "hdr_matte_white_nits": 203.0,
+              "hlg_peak_nits": 1000.0,
+              "hlg_system_gamma": 1.2
+            },
+            "views": {
+              "black": {
+                "ssim_mean": 0.9987784181605277,
+                "ssim_frame_p05": 0.9980001258975841,
+                "ssim_worst": 0.9960459203506744,
+                "ssim_worst_slot": 71,
+                "temporal_error_rms": 0.0019596875644091382,
+                "temporal_worst_rms": 0.002669876588116667,
+                "temporal_worst_slot": 71,
+                "transitions": 71
+              },
+              "white": {
+                "ssim_mean": 0.9987784181605277,
+                "ssim_frame_p05": 0.9980001258975841,
+                "ssim_worst": 0.9960459203506744,
+                "ssim_worst_slot": 71,
+                "temporal_error_rms": 0.0019596875644091382,
+                "temporal_worst_rms": 0.002669876588116667,
+                "temporal_worst_slot": 71,
+                "transitions": 71
+              }
+            },
+            "numpy": "2.5.5",
+            "scipy": "1.18.1",
+            "stage": "packed_pixels",
+            "rgb_psnr_db": 54.728237941621785,
+            "bit_exact_on_scored_slots": false,
+            "rgb_peak_error": 7,
+            "alpha_peak_error": 0,
+            "vmaf_1080p": {
+              "model": "vmaf_v0.6.1neg",
+              "libvmaf": "3.2.0",
+              "frames": 72,
+              "view": "1080p SDR at 3H",
+              "mean": 95.61116893055555,
+              "frame_p05": 92.3806022,
+              "worst": 90.845187,
+              "worst_frame": 4
+            }
+          }
+        },
+        "12": {
+          "bytes": 3636225,
+          "decoded_sha256": "5198f4320109ec398eead1af13eb9c1c8390c0b43ec805b05147b7b05d7e291f",
+          "quality": {
+            "protocol": "QuaLix playback quality 1",
+            "width": 640,
+            "height": 360,
+            "fps": "24",
+            "color": "srgb8",
+            "clip_frames": 72,
+            "scored_slots": 72,
+            "timing": null,
+            "display": {
+              "black_nits": 0,
+              "sdr_white_nits": 100,
+              "hdr_matte_white_nits": 203.0,
+              "hlg_peak_nits": 1000.0,
+              "hlg_system_gamma": 1.2
+            },
+            "views": {
+              "black": {
+                "ssim_mean": 0.9954708278626616,
+                "ssim_frame_p05": 0.9931097097645233,
+                "ssim_worst": 0.9896444937868332,
+                "ssim_worst_slot": 71,
+                "temporal_error_rms": 0.003297384943163331,
+                "temporal_worst_rms": 0.004129036589223621,
+                "temporal_worst_slot": 48,
+                "transitions": 71
+              },
+              "white": {
+                "ssim_mean": 0.9954708278626616,
+                "ssim_frame_p05": 0.9931097097645233,
+                "ssim_worst": 0.9896444937868332,
+                "ssim_worst_slot": 71,
+                "temporal_error_rms": 0.003297384943163331,
+                "temporal_worst_rms": 0.004129036589223621,
+                "temporal_worst_slot": 48,
+                "transitions": 71
+              }
+            },
+            "numpy": "2.5.5",
+            "scipy": "1.18.1",
+            "stage": "packed_pixels",
+            "rgb_psnr_db": 49.07511910200094,
+            "bit_exact_on_scored_slots": false,
+            "rgb_peak_error": 28,
+            "alpha_peak_error": 0,
+            "vmaf_1080p": {
+              "model": "vmaf_v0.6.1neg",
+              "libvmaf": "3.2.0",
+              "frames": 72,
+              "view": "1080p SDR at 3H",
+              "mean": 91.52686627777777,
+              "frame_p05": 82.6683944,
+              "worst": 78.296611,
+              "worst_frame": 4
+            }
+          }
+        },
+        "18": {
+          "bytes": 1397600,
+          "decoded_sha256": "aec86ce07db3348090a383d65335ae8e8c88d489a2e5076d3763c38647f0cf61",
+          "quality": {
+            "protocol": "QuaLix playback quality 1",
+            "width": 640,
+            "height": 360,
+            "fps": "24",
+            "color": "srgb8",
+            "clip_frames": 72,
+            "scored_slots": 72,
+            "timing": null,
+            "display": {
+              "black_nits": 0,
+              "sdr_white_nits": 100,
+              "hdr_matte_white_nits": 203.0,
+              "hlg_peak_nits": 1000.0,
+              "hlg_system_gamma": 1.2
+            },
+            "views": {
+              "black": {
+                "ssim_mean": 0.9867672968673317,
+                "ssim_frame_p05": 0.9823247712827106,
+                "ssim_worst": 0.9782221670152088,
+                "ssim_worst_slot": 71,
+                "temporal_error_rms": 0.005089093276794801,
+                "temporal_worst_rms": 0.007569534103681099,
+                "temporal_worst_slot": 48,
+                "transitions": 71
+              },
+              "white": {
+                "ssim_mean": 0.9867672968673317,
+                "ssim_frame_p05": 0.9823247712827106,
+                "ssim_worst": 0.9782221670152088,
+                "ssim_worst_slot": 71,
+                "temporal_error_rms": 0.005089093276794801,
+                "temporal_worst_rms": 0.007569534103681099,
+                "temporal_worst_slot": 48,
+                "transitions": 71
+              }
+            },
+            "numpy": "2.5.5",
+            "scipy": "1.18.1",
+            "stage": "packed_pixels",
+            "rgb_psnr_db": 44.197736197481916,
+            "bit_exact_on_scored_slots": false,
+            "rgb_peak_error": 26,
+            "alpha_peak_error": 0,
+            "vmaf_1080p": {
+              "model": "vmaf_v0.6.1neg",
+              "libvmaf": "3.2.0",
+              "frames": 72,
+              "view": "1080p SDR at 3H",
+              "mean": 83.6959611111111,
+              "frame_p05": 67.23725125000001,
+              "worst": 59.145117,
+              "worst_frame": 4
+            }
+          }
+        }
+      },
+      "qlx_size_quality_dominated_by": {
+        "0": [],
+        "1": [],
+        "2": [],
+        "3": [],
+        "4": []
+      }
+    },
+    "ui": {
+      "usage": "control",
+      "source": {
+        "kind": "qualix synth",
+        "scene": "ui"
+      },
+      "raw_sha256": "829a838fc5bc2fa03ae58eb7d2b6d5ef52ce9dfbd4522586b81219a016b7261a",
+      "raw_bytes": 66355200,
+      "width": 640,
+      "height": 360,
+      "fps": "24",
+      "color": "srgb8",
+      "qlx": {
+        "0": {
+          "profiles": {
+            "fast": {
+              "encode_s": [
+                0.03247995802666992,
+                0.03269195801112801,
+                0.03186887496849522
+              ],
+              "bytes": 1518816,
+              "encoded_sha256": "b43e700373c78604e34406e5f2e12cf9041a69c21cd8da77c9f71f2891cc3ed2",
+              "core": {
+                "samples": 360,
+                "open_ns": 99417,
+                "first_frame_ns": 292250,
+                "p50_ns": 2834,
+                "p95_ns": 5125,
+                "p99_ns": 229084,
+                "max_ns": 292250,
+                "decode_sum_ns": 4373761,
+                "deadline_ns": 41666666,
+                "late_decodes": 0,
+                "seek_p95_ns": 268917,
+                "surface_bytes": 921600,
+                "key_index_bytes": 24,
+                "scratch_bytes": 32768,
+                "reader_bytes": 65536,
+                "gpu_utilization_pct": null
+              }
+            },
+            "compact": {
+              "encode_s": [
+                0.04811779101146385,
+                0.0472647090209648,
+                0.04653541598236188
+              ],
+              "bytes": 1460773,
+              "encoded_sha256": "b1ce9bf959c1f2c883c3dce1dd9a08c29f6f1e524431a294de5f95ec97a3bf37",
+              "core": {
+                "samples": 360,
+                "open_ns": 104292,
+                "first_frame_ns": 247375,
+                "p50_ns": 3083,
+                "p95_ns": 5333,
+                "p99_ns": 211875,
+                "max_ns": 247375,
+                "decode_sum_ns": 4155916,
+                "deadline_ns": 41666666,
+                "late_decodes": 0,
+                "seek_p95_ns": 234584,
+                "surface_bytes": 921600,
+                "key_index_bytes": 24,
+                "scratch_bytes": 32768,
+                "reader_bytes": 65536,
+                "gpu_utilization_pct": null
+              }
+            }
+          },
+          "decoded_sha256": "829a838fc5bc2fa03ae58eb7d2b6d5ef52ce9dfbd4522586b81219a016b7261a",
+          "quality": {
+            "protocol": "QuaLix playback quality 1",
+            "width": 640,
+            "height": 360,
+            "fps": "24",
+            "color": "srgb8",
+            "clip_frames": 72,
+            "scored_slots": 72,
+            "timing": null,
+            "display": {
+              "black_nits": 0,
+              "sdr_white_nits": 100,
+              "hdr_matte_white_nits": 203.0,
+              "hlg_peak_nits": 1000.0,
+              "hlg_system_gamma": 1.2
+            },
+            "views": {
+              "black": {
+                "ssim_mean": 1.0,
+                "ssim_frame_p05": 1.0,
+                "ssim_worst": 1.0,
+                "ssim_worst_slot": 0,
+                "temporal_error_rms": 0.0,
+                "temporal_worst_rms": 0.0,
+                "temporal_worst_slot": 1,
+                "transitions": 71
+              },
+              "white": {
+                "ssim_mean": 1.0,
+                "ssim_frame_p05": 1.0,
+                "ssim_worst": 1.0,
+                "ssim_worst_slot": 0,
+                "temporal_error_rms": 0.0,
+                "temporal_worst_rms": 0.0,
+                "temporal_worst_slot": 1,
+                "transitions": 71
+              }
+            },
+            "numpy": "2.5.5",
+            "scipy": "1.18.1",
+            "stage": "packed_pixels",
+            "rgb_psnr_db": null,
+            "bit_exact_on_scored_slots": true,
+            "rgb_peak_error": 0,
+            "alpha_peak_error": 0
+          }
+        }
+      },
+      "x264rgb": {},
+      "qlx_size_quality_dominated_by": {
+        "0": []
+      }
+    },
+    "painted-pan": {
+      "usage": "control",
+      "source": {
+        "kind": "QuaEngine demo",
+        "asset": "images/backgrounds/cafe-day.webp",
+        "sha256": "f20ec07e5c50a7000634582a051f77e876c0e6f95783ed540e74cc83d152385e"
+      },
+      "raw_sha256": "fff6132ebcc14cb9d371483a40897d9ea61f56b27461893b1e3d6ff034f83a62",
+      "raw_bytes": 66355200,
+      "width": 640,
+      "height": 360,
+      "fps": "24",
+      "color": "srgb8",
+      "qlx": {
+        "0": {
+          "profiles": {
+            "fast": {
+              "encode_s": [
+                0.04017029103124514,
+                0.038136249990202487,
+                0.03775958303594962
+              ],
+              "bytes": 2329439,
+              "encoded_sha256": "d76326814412ca43647df2b45101143139cd022c85b610ea3076af47eb407554",
+              "core": {
+                "samples": 360,
+                "open_ns": 84334,
+                "first_frame_ns": 402167,
+                "p50_ns": 18916,
+                "p95_ns": 25458,
+                "p99_ns": 384208,
+                "max_ns": 405417,
+                "decode_sum_ns": 12065383,
+                "deadline_ns": 41666666,
+                "late_decodes": 0,
+                "seek_p95_ns": 804708,
+                "surface_bytes": 921600,
+                "key_index_bytes": 24,
+                "scratch_bytes": 32768,
+                "reader_bytes": 65536,
+                "gpu_utilization_pct": null
+              }
+            },
+            "compact": {
+              "encode_s": [
+                0.0701187500380911,
+                0.06778441602364182,
+                0.06408687500515953
+              ],
+              "bytes": 2134924,
+              "encoded_sha256": "24f13873ce88107ddd72787d0289421eec8446df73843c55de5ff6848384e3f8",
+              "core": {
+                "samples": 360,
+                "open_ns": 112625,
+                "first_frame_ns": 345417,
+                "p50_ns": 20417,
+                "p95_ns": 24209,
+                "p99_ns": 330792,
+                "max_ns": 348333,
+                "decode_sum_ns": 11868427,
+                "deadline_ns": 41666666,
+                "late_decodes": 0,
+                "seek_p95_ns": 675375,
+                "surface_bytes": 921600,
+                "key_index_bytes": 24,
+                "scratch_bytes": 32768,
+                "reader_bytes": 65536,
+                "gpu_utilization_pct": null
+              }
+            }
+          },
+          "decoded_sha256": "fff6132ebcc14cb9d371483a40897d9ea61f56b27461893b1e3d6ff034f83a62",
+          "quality": {
+            "protocol": "QuaLix playback quality 1",
+            "width": 640,
+            "height": 360,
+            "fps": "24",
+            "color": "srgb8",
+            "clip_frames": 72,
+            "scored_slots": 72,
+            "timing": null,
+            "display": {
+              "black_nits": 0,
+              "sdr_white_nits": 100,
+              "hdr_matte_white_nits": 203.0,
+              "hlg_peak_nits": 1000.0,
+              "hlg_system_gamma": 1.2
+            },
+            "views": {
+              "black": {
+                "ssim_mean": 1.0,
+                "ssim_frame_p05": 1.0,
+                "ssim_worst": 1.0,
+                "ssim_worst_slot": 0,
+                "temporal_error_rms": 0.0,
+                "temporal_worst_rms": 0.0,
+                "temporal_worst_slot": 1,
+                "transitions": 71
+              },
+              "white": {
+                "ssim_mean": 1.0,
+                "ssim_frame_p05": 1.0,
+                "ssim_worst": 1.0,
+                "ssim_worst_slot": 0,
+                "temporal_error_rms": 0.0,
+                "temporal_worst_rms": 0.0,
+                "temporal_worst_slot": 1,
+                "transitions": 71
+              }
+            },
+            "numpy": "2.5.5",
+            "scipy": "1.18.1",
+            "stage": "packed_pixels",
+            "rgb_psnr_db": null,
+            "bit_exact_on_scored_slots": true,
+            "rgb_peak_error": 0,
+            "alpha_peak_error": 0
+          }
+        }
+      },
+      "x264rgb": {},
+      "qlx_size_quality_dominated_by": {
+        "0": []
+      }
+    },
+    "particles": {
+      "usage": "control",
+      "source": {
+        "kind": "qualix synth",
+        "scene": "particles"
+      },
+      "raw_sha256": "b4b99504d46d5041e07c0c7725aa73343732e8340b5bab84b5db9bb42538856e",
+      "raw_bytes": 66355200,
+      "width": 640,
+      "height": 360,
+      "fps": "24",
+      "color": "srgb8",
+      "qlx": {
+        "0": {
+          "profiles": {
+            "fast": {
+              "encode_s": [
+                0.11098341597244143,
+                0.1167225840035826,
+                0.1156953340396285
+              ],
+              "bytes": 50213844,
+              "encoded_sha256": "4422428b5e8b4ad720488137f4b1ea974155ae7b0b7757d4ee17279fd6fc00cc",
+              "core": {
+                "samples": 360,
+                "open_ns": 84833,
+                "first_frame_ns": 96708,
+                "p50_ns": 88334,
+                "p95_ns": 99125,
+                "p99_ns": 113083,
+                "max_ns": 1107750,
+                "decode_sum_ns": 33279710,
+                "deadline_ns": 41666666,
+                "late_decodes": 0,
+                "seek_p95_ns": 1961834,
+                "surface_bytes": 921600,
+                "key_index_bytes": 24,
+                "scratch_bytes": 32768,
+                "reader_bytes": 65536,
+                "gpu_utilization_pct": null
+              }
+            },
+            "compact": {
+              "encode_s": [
+                0.5046093339915387,
+                0.5057758750044741,
+                0.5063013749895617
+              ],
+              "bytes": 50099810,
+              "encoded_sha256": "c245f845f31de308a672a27b5dc6e9b8d3f6c660576c5352b1e29ba7985b5e59",
+              "core": {
+                "samples": 360,
+                "open_ns": 89917,
+                "first_frame_ns": 69000,
+                "p50_ns": 57417,
+                "p95_ns": 63583,
+                "p99_ns": 69000,
+                "max_ns": 95291,
+                "decode_sum_ns": 20801083,
+                "deadline_ns": 41666666,
+                "late_decodes": 0,
+                "seek_p95_ns": 1293292,
+                "surface_bytes": 921600,
+                "key_index_bytes": 24,
+                "scratch_bytes": 32768,
+                "reader_bytes": 65536,
+                "gpu_utilization_pct": null
+              }
+            }
+          },
+          "decoded_sha256": "b4b99504d46d5041e07c0c7725aa73343732e8340b5bab84b5db9bb42538856e",
+          "quality": {
+            "protocol": "QuaLix playback quality 1",
+            "width": 640,
+            "height": 360,
+            "fps": "24",
+            "color": "srgb8",
+            "clip_frames": 72,
+            "scored_slots": 72,
+            "timing": null,
+            "display": {
+              "black_nits": 0,
+              "sdr_white_nits": 100,
+              "hdr_matte_white_nits": 203.0,
+              "hlg_peak_nits": 1000.0,
+              "hlg_system_gamma": 1.2
+            },
+            "views": {
+              "black": {
+                "ssim_mean": 1.0,
+                "ssim_frame_p05": 1.0,
+                "ssim_worst": 1.0,
+                "ssim_worst_slot": 0,
+                "temporal_error_rms": 0.0,
+                "temporal_worst_rms": 0.0,
+                "temporal_worst_slot": 1,
+                "transitions": 71
+              },
+              "white": {
+                "ssim_mean": 1.0,
+                "ssim_frame_p05": 1.0,
+                "ssim_worst": 1.0,
+                "ssim_worst_slot": 0,
+                "temporal_error_rms": 0.0,
+                "temporal_worst_rms": 0.0,
+                "temporal_worst_slot": 1,
+                "transitions": 71
+              }
+            },
+            "numpy": "2.5.5",
+            "scipy": "1.18.1",
+            "stage": "packed_pixels",
+            "rgb_psnr_db": null,
+            "bit_exact_on_scored_slots": true,
+            "rgb_peak_error": 0,
+            "alpha_peak_error": 0
+          }
+        }
+      },
+      "x264rgb": {},
+      "qlx_size_quality_dominated_by": {
+        "0": []
+      }
+    },
+    "cuts": {
+      "usage": "control",
+      "source": {
+        "kind": "qualix synth",
+        "scene": "cuts"
+      },
+      "raw_sha256": "afdd248acef575526773a27b63e795be69e7e1729cc7679fc1f00aa5e6e2daff",
+      "raw_bytes": 66355200,
+      "width": 640,
+      "height": 360,
+      "fps": "24",
+      "color": "srgb8",
+      "qlx": {
+        "0": {
+          "profiles": {
+            "fast": {
+              "encode_s": [
+                0.09384362498531118,
+                0.09262333402875811,
+                0.09368566604098305
+              ],
+              "bytes": 5511413,
+              "encoded_sha256": "93e32216e6607821c4a803ade10b3ee7f3ac5bbaf5d4eac952f266ab30a3bb7a",
+              "core": {
+                "samples": 360,
+                "open_ns": 80875,
+                "first_frame_ns": 262333,
+                "p50_ns": 41,
+                "p95_ns": 219750,
+                "p99_ns": 239458,
+                "max_ns": 262333,
+                "decode_sum_ns": 13744666,
+                "deadline_ns": 41666666,
+                "late_decodes": 0,
+                "seek_p95_ns": 803875,
+                "surface_bytes": 921600,
+                "key_index_bytes": 24,
+                "scratch_bytes": 32768,
+                "reader_bytes": 65536,
+                "gpu_utilization_pct": null
+              }
+            },
+            "compact": {
+              "encode_s": [
+                0.15641637495718896,
+                0.157414042041637,
+                0.15399933297885582
+              ],
+              "bytes": 5264590,
+              "encoded_sha256": "fa66d3f94167b4a541a0dbf1f7411f75c442a53a51a03e9906ce47c3929c6f95",
+              "core": {
+                "samples": 360,
+                "open_ns": 103417,
+                "first_frame_ns": 243083,
+                "p50_ns": 41,
+                "p95_ns": 225750,
+                "p99_ns": 242375,
+                "max_ns": 321458,
+                "decode_sum_ns": 13933245,
+                "deadline_ns": 41666666,
+                "late_decodes": 0,
+                "seek_p95_ns": 791000,
+                "surface_bytes": 921600,
+                "key_index_bytes": 24,
+                "scratch_bytes": 32768,
+                "reader_bytes": 65536,
+                "gpu_utilization_pct": null
+              }
+            }
+          },
+          "decoded_sha256": "afdd248acef575526773a27b63e795be69e7e1729cc7679fc1f00aa5e6e2daff",
+          "quality": {
+            "protocol": "QuaLix playback quality 1",
+            "width": 640,
+            "height": 360,
+            "fps": "24",
+            "color": "srgb8",
+            "clip_frames": 72,
+            "scored_slots": 72,
+            "timing": null,
+            "display": {
+              "black_nits": 0,
+              "sdr_white_nits": 100,
+              "hdr_matte_white_nits": 203.0,
+              "hlg_peak_nits": 1000.0,
+              "hlg_system_gamma": 1.2
+            },
+            "views": {
+              "black": {
+                "ssim_mean": 1.0,
+                "ssim_frame_p05": 1.0,
+                "ssim_worst": 1.0,
+                "ssim_worst_slot": 0,
+                "temporal_error_rms": 0.0,
+                "temporal_worst_rms": 0.0,
+                "temporal_worst_slot": 1,
+                "transitions": 71
+              },
+              "white": {
+                "ssim_mean": 1.0,
+                "ssim_frame_p05": 1.0,
+                "ssim_worst": 1.0,
+                "ssim_worst_slot": 0,
+                "temporal_error_rms": 0.0,
+                "temporal_worst_rms": 0.0,
+                "temporal_worst_slot": 1,
+                "transitions": 71
+              }
+            },
+            "numpy": "2.5.5",
+            "scipy": "1.18.1",
+            "stage": "packed_pixels",
+            "rgb_psnr_db": null,
+            "bit_exact_on_scored_slots": true,
+            "rgb_peak_error": 0,
+            "alpha_peak_error": 0
+          }
+        }
+      },
+      "x264rgb": {},
+      "qlx_size_quality_dominated_by": {
+        "0": []
+      }
+    },
+    "ramp-pq10": {
+      "usage": "control",
+      "source": {
+        "kind": "moving ten-bit ramp, highlight and alpha edge"
+      },
+      "raw_sha256": "df8e03ce47ce9f64870546d1468e67d359ae32bb175fb7213476ad4b9d39852d",
+      "raw_bytes": 3538944,
+      "width": 256,
+      "height": 144,
+      "fps": "24",
+      "color": "pq10",
+      "qlx": {
+        "0": {
+          "profiles": {
+            "fast": {
+              "encode_s": [
+                0.011795374972280115,
+                0.013395666028372943,
+                0.01112325000576675
+              ],
+              "bytes": 122029,
+              "encoded_sha256": "3b045546a38eb3c91ab3c767e8b64791e13716d0599d107e26132bf6ef6403c8",
+              "core": {
+                "samples": 120,
+                "open_ns": 46625,
+                "first_frame_ns": 30750,
+                "p50_ns": 24083,
+                "p95_ns": 31042,
+                "p99_ns": 33666,
+                "max_ns": 35500,
+                "decode_sum_ns": 2977379,
+                "deadline_ns": 41666666,
+                "late_decodes": 0,
+                "seek_p95_ns": 445000,
+                "surface_bytes": 147456,
+                "key_index_bytes": 8,
+                "scratch_bytes": 32768,
+                "reader_bytes": 65536,
+                "gpu_utilization_pct": null
+              }
+            },
+            "compact": {
+              "encode_s": [
+                0.014943375019356608,
+                0.014548207982443273,
+                0.014161832979880273
+              ],
+              "bytes": 105577,
+              "encoded_sha256": "bea27606cbe43409db5807940efda43ada93009a98b81b74b22866860bbc9bd6",
+              "core": {
+                "samples": 120,
+                "open_ns": 46375,
+                "first_frame_ns": 32500,
+                "p50_ns": 22291,
+                "p95_ns": 26834,
+                "p99_ns": 29500,
+                "max_ns": 32500,
+                "decode_sum_ns": 2729789,
+                "deadline_ns": 41666666,
+                "late_decodes": 0,
+                "seek_p95_ns": 441916,
+                "surface_bytes": 147456,
+                "key_index_bytes": 8,
+                "scratch_bytes": 32768,
+                "reader_bytes": 65536,
+                "gpu_utilization_pct": null
+              }
+            }
+          },
+          "decoded_sha256": "df8e03ce47ce9f64870546d1468e67d359ae32bb175fb7213476ad4b9d39852d",
+          "quality": {
+            "protocol": "QuaLix playback quality 1",
+            "width": 256,
+            "height": 144,
+            "fps": "24",
+            "color": "pq10",
+            "clip_frames": 24,
+            "scored_slots": 24,
+            "timing": null,
+            "display": {
+              "black_nits": 0,
+              "sdr_white_nits": 100,
+              "hdr_matte_white_nits": 203.0,
+              "hlg_peak_nits": 1000.0,
+              "hlg_system_gamma": 1.2
+            },
+            "views": {
+              "black": {
+                "ssim_mean": 1.0,
+                "ssim_frame_p05": 1.0,
+                "ssim_worst": 1.0,
+                "ssim_worst_slot": 0,
+                "temporal_error_rms": 0.0,
+                "temporal_worst_rms": 0.0,
+                "temporal_worst_slot": 1,
+                "transitions": 23,
+                "delta_e_itp_mean": 0.0,
+                "delta_e_itp_worst_frame_p95": 0.0,
+                "delta_e_itp_worst_p95_slot": 0,
+                "delta_e_itp_max": 0.0,
+                "delta_e_itp_fraction_above_1": 0.0
+              },
+              "white": {
+                "ssim_mean": 1.0,
+                "ssim_frame_p05": 1.0,
+                "ssim_worst": 1.0,
+                "ssim_worst_slot": 0,
+                "temporal_error_rms": 0.0,
+                "temporal_worst_rms": 0.0,
+                "temporal_worst_slot": 1,
+                "transitions": 23,
+                "delta_e_itp_mean": 0.0,
+                "delta_e_itp_worst_frame_p95": 0.0,
+                "delta_e_itp_worst_p95_slot": 0,
+                "delta_e_itp_max": 0.0,
+                "delta_e_itp_fraction_above_1": 0.0
+              }
+            },
+            "numpy": "2.5.5",
+            "scipy": "1.18.1",
+            "stage": "packed_pixels",
+            "rgb_psnr_db": null,
+            "bit_exact_on_scored_slots": true,
+            "rgb_peak_error": 0,
+            "alpha_peak_error": 0
+          },
+          "metal": {
+            "rgba16f_sha256": "1b628b5e45d47e39cad3a917ff9b37b54632c58cad25e65e68e10fbe98f98122",
+            "shader_output": {
+              "protocol": "QuaLix playback quality 1",
+              "width": 256,
+              "height": 144,
+              "fps": "24",
+              "color": "pq10",
+              "clip_frames": 24,
+              "scored_slots": 24,
+              "timing": null,
+              "display": {
+                "black_nits": 0,
+                "sdr_white_nits": 100,
+                "hdr_matte_white_nits": 203.0,
+                "hlg_peak_nits": 1000.0,
+                "hlg_system_gamma": 1.2
+              },
+              "views": {
+                "black": {
+                  "ssim_mean": 0.9999997079634824,
+                  "ssim_frame_p05": 0.9999997008036736,
+                  "ssim_worst": 0.999999700476073,
+                  "ssim_worst_slot": 6,
+                  "temporal_error_rms": 2.5355096886157385e-05,
+                  "temporal_worst_rms": 2.55336014158349e-05,
+                  "temporal_worst_slot": 7,
+                  "transitions": 23,
+                  "delta_e_itp_mean": 0.02956504932070049,
+                  "delta_e_itp_worst_frame_p95": 0.059231050312519073,
+                  "delta_e_itp_worst_p95_slot": 23,
+                  "delta_e_itp_max": 0.10359661281108856,
+                  "delta_e_itp_fraction_above_1": 0.0,
+                  "linear_rgb_rmse": 0.6341005653633067,
+                  "linear_rgb_peak_error": 6.314429870983986
+                }
+              },
+              "numpy": "2.5.5",
+              "scipy": "1.18.1",
+              "stage": "metal_linear_readback",
+              "output_alpha_peak_error": 0.0,
+              "linear_units": "cd/m2"
+            }
+          }
+        },
+        "2": {
+          "profiles": {
+            "fast": {
+              "encode_s": [
+                0.01607754098949954
+              ],
+              "bytes": 223185,
+              "encoded_sha256": "debb6e5896f11571dc8becd5d5b3aa89c9b0b7e475e06dd83fca5a7d45579927"
+            },
+            "compact": {
+              "encode_s": [
+                0.022813124989625067
+              ],
+              "bytes": 177102,
+              "encoded_sha256": "d6864d2d1daf92b2043a8ccd3b34f925d9f953b3d32846059fa8d32f842d08a8"
+            }
+          },
+          "decoded_sha256": "72cd5d03020ba6025aebf0b687a0961330f7dbd846ea721b1dc65fe717a62dcc",
+          "quality": {
+            "protocol": "QuaLix playback quality 1",
+            "width": 256,
+            "height": 144,
+            "fps": "24",
+            "color": "pq10",
+            "clip_frames": 24,
+            "scored_slots": 24,
+            "timing": null,
+            "display": {
+              "black_nits": 0,
+              "sdr_white_nits": 100,
+              "hdr_matte_white_nits": 203.0,
+              "hlg_peak_nits": 1000.0,
+              "hlg_system_gamma": 1.2
+            },
+            "views": {
+              "black": {
+                "ssim_mean": 0.9992451950811643,
+                "ssim_frame_p05": 0.9992124015714592,
+                "ssim_worst": 0.9992118841725475,
+                "ssim_worst_slot": 0,
+                "temporal_error_rms": 0.0013860519577137728,
+                "temporal_worst_rms": 0.0014080481801802128,
+                "temporal_worst_slot": 3,
+                "transitions": 23,
+                "delta_e_itp_mean": 1.019251893132094,
+                "delta_e_itp_worst_frame_p95": 2.0634889602661133,
+                "delta_e_itp_worst_p95_slot": 1,
+                "delta_e_itp_max": 3.0333778858184814,
+                "delta_e_itp_fraction_above_1": 0.45330810546875
+              },
+              "white": {
+                "ssim_mean": 0.9992666914241282,
+                "ssim_frame_p05": 0.9992179355713443,
+                "ssim_worst": 0.9992160859886642,
+                "ssim_worst_slot": 0,
+                "temporal_error_rms": 0.001365475384597299,
+                "temporal_worst_rms": 0.0014033292533377074,
+                "temporal_worst_slot": 3,
+                "transitions": 23,
+                "delta_e_itp_mean": 0.9721583315612555,
+                "delta_e_itp_worst_frame_p95": 2.0609915256500244,
+                "delta_e_itp_worst_p95_slot": 1,
+                "delta_e_itp_max": 3.0333778858184814,
+                "delta_e_itp_fraction_above_1": 0.42991355613425924
+              }
+            },
+            "numpy": "2.5.5",
+            "scipy": "1.18.1",
+            "stage": "packed_pixels",
+            "rgb_psnr_db": 58.50261911065126,
+            "bit_exact_on_scored_slots": false,
+            "rgb_peak_error": 2,
+            "alpha_peak_error": 0
+          },
+          "metal": {
+            "rgba16f_sha256": "d16081c4a2041702db16f589d80e4b14dd4ce9e6039a511fab0172fcae65e97b",
+            "shader_output": {
+              "protocol": "QuaLix playback quality 1",
+              "width": 256,
+              "height": 144,
+              "fps": "24",
+              "color": "pq10",
+              "clip_frames": 24,
+              "scored_slots": 24,
+              "timing": null,
+              "display": {
+                "black_nits": 0,
+                "sdr_white_nits": 100,
+                "hdr_matte_white_nits": 203.0,
+                "hlg_peak_nits": 1000.0,
+                "hlg_system_gamma": 1.2
+              },
+              "views": {
+                "black": {
+                  "ssim_mean": 0.9992451324647886,
+                  "ssim_frame_p05": 0.9992123467786712,
+                  "ssim_worst": 0.9992118142773212,
+                  "ssim_worst_slot": 0,
+                  "temporal_error_rms": 0.0013860365465258038,
+                  "temporal_worst_rms": 0.0014081856792981233,
+                  "temporal_worst_slot": 3,
+                  "transitions": 23,
+                  "delta_e_itp_mean": 1.014753201929645,
+                  "delta_e_itp_worst_frame_p95": 2.051424264907837,
+                  "delta_e_itp_worst_p95_slot": 1,
+                  "delta_e_itp_max": 3.0613133907318115,
+                  "delta_e_itp_fraction_above_1": 0.45473338939525465,
+                  "linear_rgb_rmse": 15.870243413574398,
+                  "linear_rgb_peak_error": 174.57284468303988
+                }
+              },
+              "numpy": "2.5.5",
+              "scipy": "1.18.1",
+              "stage": "metal_linear_readback",
+              "output_alpha_peak_error": 0.0,
+              "linear_units": "cd/m2"
+            }
+          }
+        },
+        "4": {
+          "profiles": {
+            "fast": {
+              "encode_s": [
+                0.01793083397205919
+              ],
+              "bytes": 1021120,
+              "encoded_sha256": "1e12376cf0522a0455c177344b5d7da8c74173a475e7d129860a881f457bc567"
+            },
+            "compact": {
+              "encode_s": [
+                0.04440445901127532
+              ],
+              "bytes": 211416,
+              "encoded_sha256": "2c4af8561a266d335382d0a44696372dc87269c8df037f74ff13903d3cdb326c"
+            }
+          },
+          "decoded_sha256": "441df837f653f15a3e01fa862a17476bcea3d00dba248582ff9a912dddb24d55",
+          "quality": {
+            "protocol": "QuaLix playback quality 1",
+            "width": 256,
+            "height": 144,
+            "fps": "24",
+            "color": "pq10",
+            "clip_frames": 24,
+            "scored_slots": 24,
+            "timing": null,
+            "display": {
+              "black_nits": 0,
+              "sdr_white_nits": 100,
+              "hdr_matte_white_nits": 203.0,
+              "hlg_peak_nits": 1000.0,
+              "hlg_system_gamma": 1.2
+            },
+            "views": {
+              "black": {
+                "ssim_mean": 0.9874723780319535,
+                "ssim_frame_p05": 0.9869025055820775,
+                "ssim_worst": 0.9868965863766833,
+                "ssim_worst_slot": 0,
+                "temporal_error_rms": 0.005423508754996346,
+                "temporal_worst_rms": 0.005447450247373763,
+                "temporal_worst_slot": 12,
+                "transitions": 23,
+                "delta_e_itp_mean": 4.037891262372519,
+                "delta_e_itp_worst_frame_p95": 8.356423377990723,
+                "delta_e_itp_worst_p95_slot": 0,
+                "delta_e_itp_max": 14.1039400100708,
+                "delta_e_itp_fraction_above_1": 0.9221914785879629
+              },
+              "white": {
+                "ssim_mean": 0.9878247382446377,
+                "ssim_frame_p05": 0.9869955296816479,
+                "ssim_worst": 0.9869590972848541,
+                "ssim_worst_slot": 0,
+                "temporal_error_rms": 0.005334050228863861,
+                "temporal_worst_rms": 0.0054073257216818,
+                "temporal_worst_slot": 4,
+                "transitions": 23,
+                "delta_e_itp_mean": 3.850220576004632,
+                "delta_e_itp_worst_frame_p95": 8.346665382385254,
+                "delta_e_itp_worst_p95_slot": 0,
+                "delta_e_itp_max": 14.1039400100708,
+                "delta_e_itp_fraction_above_1": 0.8783942328559028
+              }
+            },
+            "numpy": "2.5.5",
+            "scipy": "1.18.1",
+            "stage": "packed_pixels",
+            "rgb_psnr_db": 46.939779116357926,
+            "bit_exact_on_scored_slots": false,
+            "rgb_peak_error": 8,
+            "alpha_peak_error": 0
+          },
+          "metal": {
+            "rgba16f_sha256": "02b4bcfb9078b431a08fd37b23c4c4fe22f50d9a9afef7e4c53c83c197f9c8ce",
+            "shader_output": {
+              "protocol": "QuaLix playback quality 1",
+              "width": 256,
+              "height": 144,
+              "fps": "24",
+              "color": "pq10",
+              "clip_frames": 24,
+              "scored_slots": 24,
+              "timing": null,
+              "display": {
+                "black_nits": 0,
+                "sdr_white_nits": 100,
+                "hdr_matte_white_nits": 203.0,
+                "hlg_peak_nits": 1000.0,
+                "hlg_system_gamma": 1.2
+              },
+              "views": {
+                "black": {
+                  "ssim_mean": 0.987472639121802,
+                  "ssim_frame_p05": 0.9869030280047675,
+                  "ssim_worst": 0.9868970238926935,
+                  "ssim_worst_slot": 0,
+                  "temporal_error_rms": 0.005423600786297961,
+                  "temporal_worst_rms": 0.005447619054647699,
+                  "temporal_worst_slot": 12,
+                  "transitions": 23,
+                  "delta_e_itp_mean": 4.036416325901911,
+                  "delta_e_itp_worst_frame_p95": 8.355048179626465,
+                  "delta_e_itp_worst_p95_slot": 0,
+                  "delta_e_itp_max": 14.088776588439941,
+                  "delta_e_itp_fraction_above_1": 0.9222061722366898,
+                  "linear_rgb_rmse": 60.79949723641062,
+                  "linear_rgb_peak_error": 632.0571163398163
+                }
+              },
+              "numpy": "2.5.5",
+              "scipy": "1.18.1",
+              "stage": "metal_linear_readback",
+              "output_alpha_peak_error": 0.0,
+              "linear_units": "cd/m2"
+            }
+          }
+        }
+      },
+      "x264rgb": {},
+      "qlx_size_quality_dominated_by": {
+        "0": [],
+        "2": [
+          "0"
+        ],
+        "4": [
+          "0",
+          "2"
+        ]
+      }
+    },
+    "ramp-hlg10": {
+      "usage": "control",
+      "source": {
+        "kind": "moving ten-bit ramp, highlight and alpha edge"
+      },
+      "raw_sha256": "df8e03ce47ce9f64870546d1468e67d359ae32bb175fb7213476ad4b9d39852d",
+      "raw_bytes": 3538944,
+      "width": 256,
+      "height": 144,
+      "fps": "24",
+      "color": "hlg10",
+      "qlx": {
+        "0": {
+          "profiles": {
+            "fast": {
+              "encode_s": [
+                0.012396291014738381,
+                0.013128082966431975,
+                0.01087274996098131
+              ],
+              "bytes": 122029,
+              "encoded_sha256": "3e28e6ab2e5b85e6a6fa39181f522b21cb6fdd4c6f391b45ec86d25b8b6b6b0c",
+              "core": {
+                "samples": 120,
+                "open_ns": 44417,
+                "first_frame_ns": 30375,
+                "p50_ns": 23584,
+                "p95_ns": 30208,
+                "p99_ns": 33375,
+                "max_ns": 33875,
+                "decode_sum_ns": 2904709,
+                "deadline_ns": 41666666,
+                "late_decodes": 0,
+                "seek_p95_ns": 443500,
+                "surface_bytes": 147456,
+                "key_index_bytes": 8,
+                "scratch_bytes": 32768,
+                "reader_bytes": 65536,
+                "gpu_utilization_pct": null
+              }
+            },
+            "compact": {
+              "encode_s": [
+                0.015137084003072232,
+                0.014432541036512703,
+                0.013724541990086436
+              ],
+              "bytes": 105577,
+              "encoded_sha256": "92531cc775b719758a02067411bb8384d73e825c44243c0edbd86c3d62aba376",
+              "core": {
+                "samples": 120,
+                "open_ns": 60208,
+                "first_frame_ns": 36833,
+                "p50_ns": 25459,
+                "p95_ns": 28250,
+                "p99_ns": 31541,
+                "max_ns": 36833,
+                "decode_sum_ns": 3074291,
+                "deadline_ns": 41666666,
+                "late_decodes": 0,
+                "seek_p95_ns": 463042,
+                "surface_bytes": 147456,
+                "key_index_bytes": 8,
+                "scratch_bytes": 32768,
+                "reader_bytes": 65536,
+                "gpu_utilization_pct": null
+              }
+            }
+          },
+          "decoded_sha256": "df8e03ce47ce9f64870546d1468e67d359ae32bb175fb7213476ad4b9d39852d",
+          "quality": {
+            "protocol": "QuaLix playback quality 1",
+            "width": 256,
+            "height": 144,
+            "fps": "24",
+            "color": "hlg10",
+            "clip_frames": 24,
+            "scored_slots": 24,
+            "timing": null,
+            "display": {
+              "black_nits": 0,
+              "sdr_white_nits": 100,
+              "hdr_matte_white_nits": 203.0,
+              "hlg_peak_nits": 1000.0,
+              "hlg_system_gamma": 1.2
+            },
+            "views": {
+              "black": {
+                "ssim_mean": 1.0,
+                "ssim_frame_p05": 1.0,
+                "ssim_worst": 1.0,
+                "ssim_worst_slot": 0,
+                "temporal_error_rms": 0.0,
+                "temporal_worst_rms": 0.0,
+                "temporal_worst_slot": 1,
+                "transitions": 23,
+                "delta_e_itp_mean": 0.0,
+                "delta_e_itp_worst_frame_p95": 0.0,
+                "delta_e_itp_worst_p95_slot": 0,
+                "delta_e_itp_max": 0.0,
+                "delta_e_itp_fraction_above_1": 0.0
+              },
+              "white": {
+                "ssim_mean": 1.0,
+                "ssim_frame_p05": 1.0,
+                "ssim_worst": 1.0,
+                "ssim_worst_slot": 0,
+                "temporal_error_rms": 0.0,
+                "temporal_worst_rms": 0.0,
+                "temporal_worst_slot": 1,
+                "transitions": 23,
+                "delta_e_itp_mean": 0.0,
+                "delta_e_itp_worst_frame_p95": 0.0,
+                "delta_e_itp_worst_p95_slot": 0,
+                "delta_e_itp_max": 0.0,
+                "delta_e_itp_fraction_above_1": 0.0
+              }
+            },
+            "numpy": "2.5.5",
+            "scipy": "1.18.1",
+            "stage": "packed_pixels",
+            "rgb_psnr_db": null,
+            "bit_exact_on_scored_slots": true,
+            "rgb_peak_error": 0,
+            "alpha_peak_error": 0
+          },
+          "metal": {
+            "rgba16f_sha256": "0759c0be190eef127c72a805dba9891bf446236c0f3f37698163ceca71f3a482",
+            "shader_output": {
+              "protocol": "QuaLix playback quality 1",
+              "width": 256,
+              "height": 144,
+              "fps": "24",
+              "color": "hlg10",
+              "clip_frames": 24,
+              "scored_slots": 24,
+              "timing": null,
+              "display": {
+                "black_nits": 0,
+                "sdr_white_nits": 100,
+                "hdr_matte_white_nits": 203.0,
+                "hlg_peak_nits": 1000.0,
+                "hlg_system_gamma": 1.2
+              },
+              "views": {
+                "black": {
+                  "ssim_mean": 0.9999997051939896,
+                  "ssim_frame_p05": 0.999999698500877,
+                  "ssim_worst": 0.9999996982139137,
+                  "ssim_worst_slot": 9,
+                  "temporal_error_rms": 2.470232855642557e-05,
+                  "temporal_worst_rms": 2.4985137921621375e-05,
+                  "temporal_worst_slot": 23,
+                  "transitions": 23,
+                  "delta_e_itp_mean": 0.034069977563600355,
+                  "delta_e_itp_worst_frame_p95": 0.06431303173303604,
+                  "delta_e_itp_worst_p95_slot": 8,
+                  "delta_e_itp_max": 0.09931173175573349,
+                  "delta_e_itp_fraction_above_1": 0.0,
+                  "linear_rgb_rmse": 7.849316890496352e-05,
+                  "linear_rgb_peak_error": 0.0004883440702814212
+                }
+              },
+              "numpy": "2.5.5",
+              "scipy": "1.18.1",
+              "stage": "metal_linear_readback",
+              "output_alpha_peak_error": 0.0,
+              "linear_units": "scene relative"
+            }
+          }
+        },
+        "2": {
+          "profiles": {
+            "fast": {
+              "encode_s": [
+                0.01750104100210592
+              ],
+              "bytes": 223185,
+              "encoded_sha256": "1c7bebbe8fc35546006602095e4791282acb9db0d69045080c6484dc056fb5ea"
+            },
+            "compact": {
+              "encode_s": [
+                0.024112500017508864
+              ],
+              "bytes": 177102,
+              "encoded_sha256": "25d83a39693276e995ae9e7ce34f7b95a19b05cf4028cd14462f64a0bf40ed17"
+            }
+          },
+          "decoded_sha256": "72cd5d03020ba6025aebf0b687a0961330f7dbd846ea721b1dc65fe717a62dcc",
+          "quality": {
+            "protocol": "QuaLix playback quality 1",
+            "width": 256,
+            "height": 144,
+            "fps": "24",
+            "color": "hlg10",
+            "clip_frames": 24,
+            "scored_slots": 24,
+            "timing": null,
+            "display": {
+              "black_nits": 0,
+              "sdr_white_nits": 100,
+              "hdr_matte_white_nits": 203.0,
+              "hlg_peak_nits": 1000.0,
+              "hlg_system_gamma": 1.2
+            },
+            "views": {
+              "black": {
+                "ssim_mean": 0.9997534242038654,
+                "ssim_frame_p05": 0.9997184552434982,
+                "ssim_worst": 0.9997150981084617,
+                "ssim_worst_slot": 0,
+                "temporal_error_rms": 0.000782403306993376,
+                "temporal_worst_rms": 0.0008281340496738954,
+                "temporal_worst_slot": 1,
+                "transitions": 23,
+                "delta_e_itp_mean": 0.7266603501932858,
+                "delta_e_itp_worst_frame_p95": 1.498213768005371,
+                "delta_e_itp_worst_p95_slot": 0,
+                "delta_e_itp_max": 3.393995523452759,
+                "delta_e_itp_fraction_above_1": 0.20335783781828703
+              },
+              "white": {
+                "ssim_mean": 0.9997667753150289,
+                "ssim_frame_p05": 0.9997277321312789,
+                "ssim_worst": 0.9997231319917732,
+                "ssim_worst_slot": 0,
+                "temporal_error_rms": 0.0007565322832955648,
+                "temporal_worst_rms": 0.0008165933968531957,
+                "temporal_worst_slot": 1,
+                "transitions": 23,
+                "delta_e_itp_mean": 0.6868595160083992,
+                "delta_e_itp_worst_frame_p95": 1.456897497177124,
+                "delta_e_itp_worst_p95_slot": 0,
+                "delta_e_itp_max": 3.393995523452759,
+                "delta_e_itp_fraction_above_1": 0.185760498046875
+              }
+            },
+            "numpy": "2.5.5",
+            "scipy": "1.18.1",
+            "stage": "packed_pixels",
+            "rgb_psnr_db": 58.50261911065126,
+            "bit_exact_on_scored_slots": false,
+            "rgb_peak_error": 2,
+            "alpha_peak_error": 0
+          },
+          "metal": {
+            "rgba16f_sha256": "8ef476f3e53f64bcd6bb69994b3558097d9c7e8bf2e2f60d91116ed0ad48499e",
+            "shader_output": {
+              "protocol": "QuaLix playback quality 1",
+              "width": 256,
+              "height": 144,
+              "fps": "24",
+              "color": "hlg10",
+              "clip_frames": 24,
+              "scored_slots": 24,
+              "timing": null,
+              "display": {
+                "black_nits": 0,
+                "sdr_white_nits": 100,
+                "hdr_matte_white_nits": 203.0,
+                "hlg_peak_nits": 1000.0,
+                "hlg_system_gamma": 1.2
+              },
+              "views": {
+                "black": {
+                  "ssim_mean": 0.9997532761671307,
+                  "ssim_frame_p05": 0.999718309087886,
+                  "ssim_worst": 0.9997149382062873,
+                  "ssim_worst_slot": 0,
+                  "temporal_error_rms": 0.0007825984198660757,
+                  "temporal_worst_rms": 0.0008283909271884206,
+                  "temporal_worst_slot": 1,
+                  "transitions": 23,
+                  "delta_e_itp_mean": 0.7216022920882595,
+                  "delta_e_itp_worst_frame_p95": 1.4938700199127197,
+                  "delta_e_itp_worst_p95_slot": 0,
+                  "delta_e_itp_max": 3.4026291370391846,
+                  "delta_e_itp_fraction_above_1": 0.19595789026331017,
+                  "linear_rgb_rmse": 0.0012152407921881077,
+                  "linear_rgb_peak_error": 0.010207512033806876
+                }
+              },
+              "numpy": "2.5.5",
+              "scipy": "1.18.1",
+              "stage": "metal_linear_readback",
+              "output_alpha_peak_error": 0.0,
+              "linear_units": "scene relative"
+            }
+          }
+        },
+        "4": {
+          "profiles": {
+            "fast": {
+              "encode_s": [
+                0.018534875009208918
+              ],
+              "bytes": 1021120,
+              "encoded_sha256": "5de688661f0925ce4c573e6a4e202178c8c0718a45a9049a8e0f356dd5c09ba7"
+            },
+            "compact": {
+              "encode_s": [
+                0.04554458300117403
+              ],
+              "bytes": 211416,
+              "encoded_sha256": "5a1cf9ef360088bb86ea1633cebcb3fa320566d37794042f9c579cc54207b60a"
+            }
+          },
+          "decoded_sha256": "441df837f653f15a3e01fa862a17476bcea3d00dba248582ff9a912dddb24d55",
+          "quality": {
+            "protocol": "QuaLix playback quality 1",
+            "width": 256,
+            "height": 144,
+            "fps": "24",
+            "color": "hlg10",
+            "clip_frames": 24,
+            "scored_slots": 24,
+            "timing": null,
+            "display": {
+              "black_nits": 0,
+              "sdr_white_nits": 100,
+              "hdr_matte_white_nits": 203.0,
+              "hlg_peak_nits": 1000.0,
+              "hlg_system_gamma": 1.2
+            },
+            "views": {
+              "black": {
+                "ssim_mean": 0.9958872678069929,
+                "ssim_frame_p05": 0.9953169329501845,
+                "ssim_worst": 0.9952606694834454,
+                "ssim_worst_slot": 0,
+                "temporal_error_rms": 0.0031245946588881143,
+                "temporal_worst_rms": 0.003285376399461889,
+                "temporal_worst_slot": 1,
+                "transitions": 23,
+                "delta_e_itp_mean": 2.879691555196741,
+                "delta_e_itp_worst_frame_p95": 6.007822036743164,
+                "delta_e_itp_worst_p95_slot": 0,
+                "delta_e_itp_max": 15.80494499206543,
+                "delta_e_itp_fraction_above_1": 0.9227656611689815
+              },
+              "white": {
+                "ssim_mean": 0.9961055309380727,
+                "ssim_frame_p05": 0.995461846115563,
+                "ssim_worst": 0.9953828756462587,
+                "ssim_worst_slot": 0,
+                "temporal_error_rms": 0.0030121241595455995,
+                "temporal_worst_rms": 0.00323143300596233,
+                "temporal_worst_slot": 1,
+                "transitions": 23,
+                "delta_e_itp_mean": 2.7215719531039753,
+                "delta_e_itp_worst_frame_p95": 5.897329807281494,
+                "delta_e_itp_worst_p95_slot": 0,
+                "delta_e_itp_max": 15.80494499206543,
+                "delta_e_itp_fraction_above_1": 0.8777951841001157
+              }
+            },
+            "numpy": "2.5.5",
+            "scipy": "1.18.1",
+            "stage": "packed_pixels",
+            "rgb_psnr_db": 46.939779116357926,
+            "bit_exact_on_scored_slots": false,
+            "rgb_peak_error": 8,
+            "alpha_peak_error": 0
+          },
+          "metal": {
+            "rgba16f_sha256": "51e6840c4ab855c45d9f44773f1592afe3feae96c9b4f236fe97831d2ccfe66b",
+            "shader_output": {
+              "protocol": "QuaLix playback quality 1",
+              "width": 256,
+              "height": 144,
+              "fps": "24",
+              "color": "hlg10",
+              "clip_frames": 24,
+              "scored_slots": 24,
+              "timing": null,
+              "display": {
+                "black_nits": 0,
+                "sdr_white_nits": 100,
+                "hdr_matte_white_nits": 203.0,
+                "hlg_peak_nits": 1000.0,
+                "hlg_system_gamma": 1.2
+              },
+              "views": {
+                "black": {
+                  "ssim_mean": 0.9958874313632823,
+                  "ssim_frame_p05": 0.9953172361377488,
+                  "ssim_worst": 0.9952609407822632,
+                  "ssim_worst_slot": 0,
+                  "temporal_error_rms": 0.0031246557419164966,
+                  "temporal_worst_rms": 0.0032854105293004215,
+                  "temporal_worst_slot": 1,
+                  "transitions": 23,
+                  "delta_e_itp_mean": 2.878543309333262,
+                  "delta_e_itp_worst_frame_p95": 6.004031181335449,
+                  "delta_e_itp_worst_p95_slot": 0,
+                  "delta_e_itp_max": 15.804935455322266,
+                  "delta_e_itp_fraction_above_1": 0.9228391294126157,
+                  "linear_rgb_rmse": 0.004689628035523746,
+                  "linear_rgb_peak_error": 0.03818746415944885
+                }
+              },
+              "numpy": "2.5.5",
+              "scipy": "1.18.1",
+              "stage": "metal_linear_readback",
+              "output_alpha_peak_error": 0.0,
+              "linear_units": "scene relative"
+            }
+          }
+        }
+      },
+      "x264rgb": {},
+      "qlx_size_quality_dominated_by": {
+        "0": [],
+        "2": [
+          "0"
+        ],
+        "4": [
+          "0",
+          "2"
+        ]
+      }
+    }
+  }
+}

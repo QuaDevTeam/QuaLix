@@ -1,0 +1,5 @@
+packages:
+  - .
+trustPolicy: no-downgrade
+allowBuilds:
+  '@parcel/watcher': true

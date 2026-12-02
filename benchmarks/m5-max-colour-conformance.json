@@ -1,0 +1,93 @@
+{
+  "suite": "QuaLix colour conformance 1",
+  "goldens_sha256": "354c66bdaab5aadd8d90903c56d6952466dea328ff8c4ed4dd16564299cba1fb",
+  "decoder_wasm_sha256": "56a977970c5831adab029e093a50330ba5df8c5276f9ec220b372d19bea284d4",
+  "profiles": [
+    {
+      "profile": "srgb8",
+      "vectors": 44,
+      "source_sha256": "7d82ca4f30d1c9c3c03a3ea873f2df111ce1dc76767695d7a0307813f5a24420",
+      "frames": 3,
+      "pixels": 6144,
+      "codes_per_rgb_channel": 256,
+      "alpha_levels": 256,
+      "detected_controls": [
+        "red_blue_swap",
+        "video_range_expansion",
+        "skipped_transfer",
+        "alpha_in_signal_space"
+      ],
+      "wasm_packed_and_seek": true,
+      "metal_black_max_abs_layer_units": 0.0005952747295060457,
+      "metal_white_max_abs_layer_units": 0.000584682037666151,
+      "metal_layer": {
+        "device": "Apple M5 Max",
+        "layer_color_space": "kCGColorSpaceExtendedLinearSRGB",
+        "layer_wants_edr": false,
+        "layer_has_edr_metadata": 0,
+        "screen_edr_headroom": 1,
+        "present_callbacks": 0,
+        "source_texture_bytes": 8192,
+        "device_allocated_bytes_peak_sample": 34603008
+      }
+    },
+    {
+      "profile": "pq10",
+      "vectors": 54,
+      "source_sha256": "4f4232b59f3f21895c6a71f576078e21ea1d98c52ea07a1632bc900e5bde64df",
+      "frames": 3,
+      "pixels": 24576,
+      "codes_per_rgb_channel": 1024,
+      "alpha_levels": 4,
+      "detected_controls": [
+        "red_blue_swap",
+        "video_range_expansion",
+        "skipped_transfer",
+        "alpha_in_signal_space",
+        "wrong_hdr_transfer"
+      ],
+      "wasm_packed_and_seek": true,
+      "metal_black_max_abs_layer_units": 0.06314429870984384,
+      "metal_white_max_abs_layer_units": 0.06314429870984384,
+      "metal_layer": {
+        "device": "Apple M5 Max",
+        "layer_color_space": "kCGColorSpaceExtendedLinearITUR_2020",
+        "layer_wants_edr": true,
+        "layer_has_edr_metadata": 1,
+        "screen_edr_headroom": 1,
+        "present_callbacks": 0,
+        "source_texture_bytes": 32768,
+        "device_allocated_bytes_peak_sample": 34635776
+      }
+    },
+    {
+      "profile": "hlg10",
+      "vectors": 54,
+      "source_sha256": "4f4232b59f3f21895c6a71f576078e21ea1d98c52ea07a1632bc900e5bde64df",
+      "frames": 3,
+      "pixels": 24576,
+      "codes_per_rgb_channel": 1024,
+      "alpha_levels": 4,
+      "detected_controls": [
+        "red_blue_swap",
+        "video_range_expansion",
+        "skipped_transfer",
+        "alpha_in_signal_space",
+        "wrong_hdr_transfer"
+      ],
+      "wasm_packed_and_seek": true,
+      "metal_black_max_abs_layer_units": 0.0004883440702814212,
+      "metal_white_max_abs_layer_units": 0.0004883440702814212,
+      "metal_layer": {
+        "device": "Apple M5 Max",
+        "layer_color_space": "kCGColorSpaceExtendedLinearITUR_2020",
+        "layer_wants_edr": true,
+        "layer_has_edr_metadata": 1,
+        "screen_edr_headroom": 1,
+        "present_callbacks": 0,
+        "source_texture_bytes": 32768,
+        "device_allocated_bytes_peak_sample": 34635776
+      }
+    }
+  ]
+}

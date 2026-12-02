@@ -1,0 +1,57 @@
+{
+  "name": "@quajs/qualix",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Cleanroom game video codec with lossless RGBA, perceptual VBR, strict CBR, HDR10, WebAssembly runtime, and Quack pipeline",
+  "license": "Apache-2.0",
+  "author": "QuaDevTeam",
+  "homepage": "https://video.quaengine.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/QuaDevTeam/QuaLix.git"
+  },
+  "packageManager": "pnpm@12.3.4",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "files": [
+    "dist",
+    "NOTICE",
+    "CLEANROOM.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./header": {
+      "types": "./dist/header.d.ts",
+      "import": "./dist/header.js"
+    },
+    "./web": {
+      "types": "./dist/web.d.ts",
+      "import": "./dist/web.js"
+    },
+    "./quack": {
+      "types": "./dist/quack.d.ts",
+      "import": "./dist/quack.js"
+    },
+    "./cocos": {
+      "types": "./dist/cocos.d.ts",
+      "import": "./dist/cocos.js"
+    }
+  },
+  "scripts": {
+    "build:wasm": "node ./scripts/build-wasm.mjs",
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsc -p tsconfig.json --watch",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test:rust": "cargo test --workspace --locked",
+    "test": "pnpm run build && vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^25.6.2",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.8"
+  }
+}

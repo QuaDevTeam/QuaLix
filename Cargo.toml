@@ -1,0 +1,20 @@
+[workspace]
+members = ["crates/qualix", "crates/ffi", "crates/cli", "bindings/godot"]
+default-members = ["crates/qualix", "crates/ffi", "crates/cli"]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+authors = ["QuaDevTeam"]
+license = "Apache-2.0"
+repository = "https://github.com/QuaDevTeam/QuaLix"
+homepage = "https://video.quaengine.com"
+publish = false
+
+[workspace.dependencies]
+qualix = { path = "crates/qualix", default-features = false }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

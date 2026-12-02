@@ -1,0 +1,140 @@
+{
+  "host": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "runs": 5,
+  "cases": {
+    "ui4k": {
+      "width": 3840,
+      "height": 2160,
+      "frames": 120,
+      "fps": "120",
+      "key_interval": 30,
+      "color": "pq10",
+      "raw_sha256": "ae351f54129c759dca2e3d384c1c91f253a128e077fda87af81c5531e489576d",
+      "profiles": {
+        "compact": {
+          "bytes": 64354876,
+          "ratio": 61.86496264867327,
+          "bit_exact": true,
+          "decode_process": {
+            "wall_s": 0.05331970797851682,
+            "peak_rss_bytes": 35454976,
+            "cpu_pct_one_core": 94.901119901834
+          },
+          "core": {
+            "samples": 600,
+            "open_ns": 1700333,
+            "first_frame_ns": 10947417,
+            "p50_ns": 14250,
+            "p95_ns": 20875,
+            "p99_ns": 11090417,
+            "max_ns": 11662875,
+            "decode_sum_ns": 228454378,
+            "deadline_ns": 8333333,
+            "late_decodes": 20,
+            "seek_p95_ns": 11768125,
+            "surface_bytes": 33177600,
+            "key_index_bytes": 32,
+            "scratch_bytes": 32768,
+            "reader_bytes": 65536,
+            "gpu_utilization_pct": null
+          }
+        },
+        "raw-keys": {
+          "bytes": 135126280,
+          "ratio": 29.46363949336872,
+          "bit_exact": true,
+          "decode_process": {
+            "wall_s": 0.012603000039234757,
+            "peak_rss_bytes": 35454976,
+            "cpu_pct_one_core": 86.92374804328873
+          },
+          "core": {
+            "samples": 600,
+            "open_ns": 1638708,
+            "first_frame_ns": 1353250,
+            "p50_ns": 13833,
+            "p95_ns": 21208,
+            "p99_ns": 1400917,
+            "max_ns": 2300166,
+            "decode_sum_ns": 36536357,
+            "deadline_ns": 8333333,
+            "late_decodes": 0,
+            "seek_p95_ns": 1800750,
+            "surface_bytes": 33177600,
+            "key_index_bytes": 32,
+            "scratch_bytes": 32768,
+            "reader_bytes": 65536,
+            "gpu_utilization_pct": null
+          }
+        }
+      }
+    },
+    "pan8k": {
+      "width": 7680,
+      "height": 4320,
+      "frames": 36,
+      "fps": "120000/1001",
+      "key_interval": 12,
+      "color": "hlg10",
+      "raw_sha256": "51161a1de582b4444a133b29b48e06cf57b7f6764e1b4ea4c167f5071091a016",
+      "profiles": {
+        "compact": {
+          "bytes": 188456180,
+          "ratio": 25.351115574984064,
+          "bit_exact": true,
+          "decode_process": {
+            "wall_s": 0.2254667499801144,
+            "peak_rss_bytes": 135004160,
+            "cpu_pct_one_core": 98.34975668011245
+          },
+          "core": {
+            "samples": 180,
+            "open_ns": 6516792,
+            "first_frame_ns": 44070000,
+            "p50_ns": 2262458,
+            "p95_ns": 43272291,
+            "p99_ns": 44320333,
+            "max_ns": 45030958,
+            "decode_sum_ns": 1053101749,
+            "deadline_ns": 8341666,
+            "late_decodes": 15,
+            "seek_p95_ns": 70481042,
+            "surface_bytes": 132710400,
+            "key_index_bytes": 24,
+            "scratch_bytes": 32768,
+            "reader_bytes": 65536,
+            "gpu_utilization_pct": null
+          }
+        },
+        "raw-keys": {
+          "bytes": 401267807,
+          "ratio": 11.906199093614305,
+          "bit_exact": true,
+          "decode_process": {
+            "wall_s": 0.1165494589949958,
+            "peak_rss_bytes": 134971392,
+            "cpu_pct_one_core": 97.0137493343961
+          },
+          "core": {
+            "samples": 180,
+            "open_ns": 7251667,
+            "first_frame_ns": 6167416,
+            "p50_ns": 2277833,
+            "p95_ns": 5957916,
+            "p99_ns": 7869333,
+            "max_ns": 7903041,
+            "decode_sum_ns": 489388451,
+            "deadline_ns": 8341666,
+            "late_decodes": 0,
+            "seek_p95_ns": 31972958,
+            "surface_bytes": 132710400,
+            "key_index_bytes": 24,
+            "scratch_bytes": 0,
+            "reader_bytes": 65536,
+            "gpu_utilization_pct": null
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,261 @@
+{
+  "suite": "QuaLix game video v1",
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "color": "hlg10",
+  "timed_output": "gbrap10le",
+  "cpu": "Apple M5 Max",
+  "key_interval": 24,
+  "runs": 5,
+  "ffmpeg": "ffmpeg version 9.0.2 Copyright (c) 2000-2026 the FFmpeg developers",
+  "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09) (Homebrew)",
+  "cases": {
+    "pan": {
+      "source": {
+        "kind": "qualix synth",
+        "scene": "pan"
+      },
+      "packed_sha256": "288050f1ee4de696fc21079a31dc3737c734d8b06b21c7c5379fee6772bdbefe",
+      "width": 640,
+      "height": 360,
+      "fps": "24",
+      "frames": 72,
+      "raw_bytes": 66355200,
+      "codecs": {
+        "QLX1-q0": {
+          "bytes": 2389778,
+          "bpp": 1.1524778163580247,
+          "ratio": 27.766261133879382,
+          "encode_s": 0.025220417010132223,
+          "quality": {
+            "bit_exact": true,
+            "rgb_psnr_db": null,
+            "rgb_peak_error": 0,
+            "alpha_peak_error": 0
+          },
+          "trials": [
+            {
+              "wall_s": 0.025819667,
+              "cpu_s": 0.016099,
+              "cpu_pct_one_core": 62.351694930844765,
+              "peak_rss_bytes": 5128192,
+              "first_delivered_ms": 3.254083,
+              "delivery_p95_ms": 0.332792,
+              "delivery_p99_ms": 0.489666,
+              "gpu_utilization_pct": null
+            },
+            {
+              "wall_s": 0.025386208,
+              "cpu_s": 0.016054,
+              "cpu_pct_one_core": 63.23906272256179,
+              "peak_rss_bytes": 5128192,
+              "first_delivered_ms": 3.443375,
+              "delivery_p95_ms": 0.3245,
+              "delivery_p99_ms": 0.495084,
+              "gpu_utilization_pct": null
+            },
+            {
+              "wall_s": 0.02491525,
+              "cpu_s": 0.015864,
+              "cpu_pct_one_core": 63.67184756323938,
+              "peak_rss_bytes": 5128192,
+              "first_delivered_ms": 3.024625,
+              "delivery_p95_ms": 0.328125,
+              "delivery_p99_ms": 0.480958,
+              "gpu_utilization_pct": null
+            },
+            {
+              "wall_s": 0.024986292,
+              "cpu_s": 0.016002,
+              "cpu_pct_one_core": 64.0431161214317,
+              "peak_rss_bytes": 5128192,
+              "first_delivered_ms": 3.06025,
+              "delivery_p95_ms": 0.34975,
+              "delivery_p99_ms": 0.489125,
+              "gpu_utilization_pct": null
+            },
+            {
+              "wall_s": 0.025248083,
+              "cpu_s": 0.015982,
+              "cpu_pct_one_core": 63.29985528010186,
+              "peak_rss_bytes": 5128192,
+              "first_delivered_ms": 3.3965,
+              "delivery_p95_ms": 0.324625,
+              "delivery_p99_ms": 0.486916,
+              "gpu_utilization_pct": null
+            }
+          ],
+          "median_cpu_pct": 63.29985528010186,
+          "median_peak_rss_bytes": 5128192,
+          "core": {
+            "samples": 360,
+            "open_ns": 63292,
+            "first_frame_ns": 216084,
+            "p50_ns": 16375,
+            "p95_ns": 23084,
+            "p99_ns": 176292,
+            "max_ns": 216084,
+            "decode_sum_ns": 8386965,
+            "deadline_ns": 41666666,
+            "late_decodes": 0,
+            "seek_p95_ns": 539167,
+            "surface_bytes": 921600,
+            "key_index_bytes": 24,
+            "scratch_bytes": 32768,
+            "reader_bytes": 65536,
+            "gpu_utilization_pct": null
+          }
+        },
+        "FFV1": {
+          "bytes": 20225526,
+          "bpp": 9.753822337962964,
+          "ratio": 3.2807651084080582,
+          "encode_s": 0.8582259579561651,
+          "quality": {
+            "bit_exact": true,
+            "rgb_psnr_db": null,
+            "rgb_peak_error": 0,
+            "alpha_peak_error": 0
+          },
+          "trials": [
+            {
+              "wall_s": 1.128612,
+              "cpu_s": 1.1474319999999998,
+              "cpu_pct_one_core": 101.66753498988136,
+              "peak_rss_bytes": 25706496,
+              "first_delivered_ms": 37.064333,
+              "delivery_p95_ms": 15.519917,
+              "delivery_p99_ms": 15.640459,
+              "gpu_utilization_pct": null
+            },
+            {
+              "wall_s": 1.140787958,
+              "cpu_s": 1.159168,
+              "cpu_pct_one_core": 101.61117075886945,
+              "peak_rss_bytes": 25755648,
+              "first_delivered_ms": 37.402541,
+              "delivery_p95_ms": 16.289333,
+              "delivery_p99_ms": 16.350625,
+              "gpu_utilization_pct": null
+            },
+            {
+              "wall_s": 1.126351,
+              "cpu_s": 1.146336,
+              "cpu_pct_one_core": 101.77431369084769,
+              "peak_rss_bytes": 25706496,
+              "first_delivered_ms": 36.723958,
+              "delivery_p95_ms": 15.510375,
+              "delivery_p99_ms": 15.569833,
+              "gpu_utilization_pct": null
+            },
+            {
+              "wall_s": 1.128567125,
+              "cpu_s": 1.148279,
+              "cpu_pct_one_core": 101.74662849584601,
+              "peak_rss_bytes": 25755648,
+              "first_delivered_ms": 36.523375,
+              "delivery_p95_ms": 15.554042,
+              "delivery_p99_ms": 15.689833,
+              "gpu_utilization_pct": null
+            },
+            {
+              "wall_s": 1.123385,
+              "cpu_s": 1.1431740000000001,
+              "cpu_pct_one_core": 101.76155102658484,
+              "peak_rss_bytes": 25755648,
+              "first_delivered_ms": 36.653875,
+              "delivery_p95_ms": 15.467791,
+              "delivery_p99_ms": 15.569167,
+              "gpu_utilization_pct": null
+            }
+          ],
+          "median_cpu_pct": 101.74662849584601,
+          "median_peak_rss_bytes": 25755648
+        },
+        "QLX1-q2": {
+          "bytes": 2095108,
+          "bpp": 1.010372299382716,
+          "ratio": 31.671493784568625,
+          "encode_s": 0.03959604201372713,
+          "quality": {
+            "bit_exact": false,
+            "rgb_psnr_db": 58.447,
+            "rgb_peak_error": 2,
+            "alpha_peak_error": 0
+          },
+          "trials": [
+            {
+              "wall_s": 0.027905167,
+              "cpu_s": 0.018813999999999997,
+              "cpu_pct_one_core": 67.42120554232841,
+              "peak_rss_bytes": 5128192,
+              "first_delivered_ms": 3.617208,
+              "delivery_p95_ms": 0.375958,
+              "delivery_p99_ms": 0.6915,
+              "gpu_utilization_pct": null
+            },
+            {
+              "wall_s": 0.02795925,
+              "cpu_s": 0.018904999999999998,
+              "cpu_pct_one_core": 67.61626295412071,
+              "peak_rss_bytes": 5128192,
+              "first_delivered_ms": 3.722208,
+              "delivery_p95_ms": 0.362334,
+              "delivery_p99_ms": 0.682333,
+              "gpu_utilization_pct": null
+            },
+            {
+              "wall_s": 0.0277585,
+              "cpu_s": 0.018788,
+              "cpu_pct_one_core": 67.68377253814147,
+              "peak_rss_bytes": 5128192,
+              "first_delivered_ms": 3.439583,
+              "delivery_p95_ms": 0.370875,
+              "delivery_p99_ms": 0.667708,
+              "gpu_utilization_pct": null
+            },
+            {
+              "wall_s": 0.027601917,
+              "cpu_s": 0.018736,
+              "cpu_pct_one_core": 67.87934330793038,
+              "peak_rss_bytes": 5128192,
+              "first_delivered_ms": 3.418959,
+              "delivery_p95_ms": 0.364416,
+              "delivery_p99_ms": 0.684459,
+              "gpu_utilization_pct": null
+            },
+            {
+              "wall_s": 0.027890291,
+              "cpu_s": 0.01885,
+              "cpu_pct_one_core": 67.58624354260053,
+              "peak_rss_bytes": 5128192,
+              "first_delivered_ms": 3.695541,
+              "delivery_p95_ms": 0.362125,
+              "delivery_p99_ms": 0.678875,
+              "gpu_utilization_pct": null
+            }
+          ],
+          "median_cpu_pct": 67.61626295412071,
+          "median_peak_rss_bytes": 5128192,
+          "core": {
+            "samples": 360,
+            "open_ns": 77458,
+            "first_frame_ns": 354709,
+            "p50_ns": 16625,
+            "p95_ns": 25667,
+            "p99_ns": 337792,
+            "max_ns": 354709,
+            "decode_sum_ns": 10800330,
+            "deadline_ns": 41666666,
+            "late_decodes": 0,
+            "seek_p95_ns": 654875,
+            "surface_bytes": 921600,
+            "key_index_bytes": 24,
+            "scratch_bytes": 32768,
+            "reader_bytes": 65536,
+            "gpu_utilization_pct": null
+          }
+        }
+      }
+    }
+  }
+}

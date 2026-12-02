@@ -1,0 +1,527 @@
+{
+  "backend": "Weston 10.0.1 headless Pixman, 640x360, Linux ARM64 virtual machine",
+  "source_sha256": "62e564546c7a68ba06d1e7cfd49afacba4a2e7411581013f55f76bd12c2b53c5",
+  "decoded_sha256": "62e564546c7a68ba06d1e7cfd49afacba4a2e7411581013f55f76bd12c2b53c5",
+  "cases": {
+    "24": {
+      "player": {
+        "backend": "Weston headless Pixman, wl_shm",
+        "presentation_trace": {
+          "schema": 1,
+          "width": 640,
+          "height": 360,
+          "color": 1,
+          "clip_frames": 72,
+          "timeline_frames": 72,
+          "fps_num": 24,
+          "fps_den": 1,
+          "events": [
+            [
+              0.035196541,
+              0
+            ],
+            [
+              0.082211541,
+              1
+            ],
+            [
+              0.113352625,
+              2
+            ],
+            [
+              0.162306542,
+              3
+            ],
+            [
+              0.196004708,
+              4
+            ],
+            [
+              0.243801583,
+              5
+            ],
+            [
+              0.2703435,
+              6
+            ],
+            [
+              0.336213958,
+              7
+            ],
+            [
+              0.367123083,
+              8
+            ],
+            [
+              0.410265542,
+              9
+            ],
+            [
+              0.45379225,
+              10
+            ],
+            [
+              0.484100833,
+              11
+            ],
+            [
+              0.542929708,
+              12
+            ],
+            [
+              0.577581417,
+              13
+            ],
+            [
+              0.621889708,
+              14
+            ],
+            [
+              0.657284792,
+              15
+            ],
+            [
+              0.703946542,
+              16
+            ],
+            [
+              0.730036542,
+              17
+            ],
+            [
+              0.7958215,
+              18
+            ],
+            [
+              0.831113208,
+              19
+            ],
+            [
+              0.8635435,
+              20
+            ],
+            [
+              0.916197209,
+              21
+            ],
+            [
+              0.945556417,
+              22
+            ],
+            [
+              0.992680959,
+              23
+            ],
+            [
+              1.042967917,
+              24
+            ],
+            [
+              1.079048875,
+              25
+            ],
+            [
+              1.112391209,
+              26
+            ],
+            [
+              1.170831834,
+              27
+            ],
+            [
+              1.207511834,
+              28
+            ],
+            [
+              1.23761525,
+              29
+            ],
+            [
+              1.290830042,
+              30
+            ],
+            [
+              1.325578334,
+              31
+            ],
+            [
+              1.369821709,
+              32
+            ],
+            [
+              1.412459875,
+              33
+            ],
+            [
+              1.443179042,
+              34
+            ],
+            [
+              1.497281084,
+              35
+            ],
+            [
+              1.530983084,
+              36
+            ],
+            [
+              1.585881626,
+              37
+            ],
+            [
+              1.616640292,
+              38
+            ],
+            [
+              1.667276334,
+              39
+            ],
+            [
+              1.704328376,
+              40
+            ],
+            [
+              1.734317126,
+              41
+            ],
+            [
+              1.791958084,
+              42
+            ],
+            [
+              1.822321292,
+              43
+            ],
+            [
+              1.871361042,
+              44
+            ],
+            [
+              1.905592417,
+              45
+            ],
+            [
+              1.961604584,
+              46
+            ],
+            [
+              1.998573876,
+              47
+            ],
+            [
+              2.034389251,
+              48
+            ],
+            [
+              2.077201626,
+              49
+            ],
+            [
+              2.123143417,
+              50
+            ],
+            [
+              2.159077209,
+              51
+            ],
+            [
+              2.207812042,
+              52
+            ],
+            [
+              2.244404668,
+              53
+            ],
+            [
+              2.277676959,
+              54
+            ],
+            [
+              2.333360709,
+              55
+            ],
+            [
+              2.365053168,
+              56
+            ],
+            [
+              2.416086709,
+              57
+            ],
+            [
+              2.448482543,
+              58
+            ],
+            [
+              2.502677001,
+              59
+            ],
+            [
+              2.538138959,
+              60
+            ],
+            [
+              2.573348793,
+              61
+            ],
+            [
+              2.625157959,
+              62
+            ],
+            [
+              2.662147084,
+              63
+            ],
+            [
+              2.695709334,
+              64
+            ],
+            [
+              2.750030459,
+              65
+            ],
+            [
+              2.784802251,
+              66
+            ],
+            [
+              2.834735918,
+              67
+            ],
+            [
+              2.871110751,
+              68
+            ],
+            [
+              2.898917584,
+              69
+            ],
+            [
+              2.957104335,
+              70
+            ],
+            [
+              2.989208293,
+              71
+            ]
+          ],
+          "encoded_sha256": "6ff70219cdcbcbb21eb640b76b03627b208ea40d088c706e6f516843328b994c"
+        },
+        "submitted": 72,
+        "present_callbacks": 72,
+        "reported_refresh_ns": 16666666,
+        "last_feedback_flags": 0
+      },
+      "quality": {
+        "protocol": "QuaLix playback quality 1",
+        "width": 640,
+        "height": 360,
+        "fps": "24",
+        "color": "srgb8",
+        "clip_frames": 72,
+        "scored_slots": 72,
+        "timing": {
+          "slots": 72,
+          "callbacks": 72,
+          "unobserved_slots": 0,
+          "wrong_frame_slots": 0,
+          "held_slots": 0,
+          "first_callback_s": 0.035196541,
+          "first_ordinal": 0,
+          "reference_origin_s": 0.035196541,
+          "sample_phase": 0.5
+        },
+        "display": {
+          "black_nits": 0,
+          "sdr_white_nits": 100,
+          "hdr_matte_white_nits": 203.0,
+          "hlg_peak_nits": 1000.0,
+          "hlg_system_gamma": 1.2
+        },
+        "views": {
+          "black": {
+            "ssim_mean": 1.0,
+            "ssim_frame_p05": 1.0,
+            "ssim_worst": 1.0,
+            "ssim_worst_slot": 0,
+            "temporal_error_rms": 0.0,
+            "temporal_worst_rms": 0.0,
+            "temporal_worst_slot": 1,
+            "transitions": 71
+          },
+          "white": {
+            "ssim_mean": 1.0,
+            "ssim_frame_p05": 1.0,
+            "ssim_worst": 1.0,
+            "ssim_worst_slot": 0,
+            "temporal_error_rms": 0.0,
+            "temporal_worst_rms": 0.0,
+            "temporal_worst_slot": 1,
+            "transitions": 71
+          }
+        },
+        "numpy": "2.5.5",
+        "scipy": "1.18.1",
+        "stage": "packed_pixels",
+        "rgb_psnr_db": null,
+        "bit_exact_on_scored_slots": true,
+        "rgb_peak_error": 0,
+        "alpha_peak_error": 0
+      }
+    },
+    "120": {
+      "player": {
+        "backend": "Weston headless Pixman, wl_shm",
+        "presentation_trace": {
+          "schema": 1,
+          "width": 640,
+          "height": 360,
+          "color": 1,
+          "clip_frames": 72,
+          "timeline_frames": 72,
+          "fps_num": 120,
+          "fps_den": 1,
+          "events": [
+            [
+              0.032233333,
+              0
+            ],
+            [
+              0.069407916,
+              3
+            ],
+            [
+              0.106484625,
+              8
+            ],
+            [
+              0.141716458,
+              12
+            ],
+            [
+              0.176443291,
+              17
+            ],
+            [
+              0.202926166,
+              21
+            ],
+            [
+              0.239775541,
+              24
+            ],
+            [
+              0.276010291,
+              28
+            ],
+            [
+              0.306281583,
+              33
+            ],
+            [
+              0.336501208,
+              36
+            ],
+            [
+              0.373160083,
+              40
+            ],
+            [
+              0.409615458,
+              44
+            ],
+            [
+              0.445507041,
+              49
+            ],
+            [
+              0.479197,
+              53
+            ],
+            [
+              0.515269792,
+              57
+            ],
+            [
+              0.546134375,
+              61
+            ],
+            [
+              0.581103208,
+              65
+            ],
+            [
+              0.613899708,
+              69
+            ],
+            [
+              0.642406875,
+              71
+            ]
+          ],
+          "encoded_sha256": "ed78a49b76fe1185a9c2d674a7ab8f861a79ef98f3ef87e71ef8080a3b4fdf7b"
+        },
+        "submitted": 19,
+        "present_callbacks": 19,
+        "reported_refresh_ns": 16666666,
+        "last_feedback_flags": 0
+      },
+      "quality": {
+        "protocol": "QuaLix playback quality 1",
+        "width": 640,
+        "height": 360,
+        "fps": "120",
+        "color": "srgb8",
+        "clip_frames": 72,
+        "scored_slots": 72,
+        "timing": {
+          "slots": 72,
+          "callbacks": 19,
+          "unobserved_slots": 0,
+          "wrong_frame_slots": 68,
+          "held_slots": 54,
+          "first_callback_s": 0.032233333,
+          "first_ordinal": 0,
+          "reference_origin_s": 0.032233333,
+          "sample_phase": 0.5
+        },
+        "display": {
+          "black_nits": 0,
+          "sdr_white_nits": 100,
+          "hdr_matte_white_nits": 203.0,
+          "hlg_peak_nits": 1000.0,
+          "hlg_system_gamma": 1.2
+        },
+        "views": {
+          "black": {
+            "ssim_mean": 0.9135431135161506,
+            "ssim_frame_p05": 0.8906081080275364,
+            "ssim_worst": 0.8853397253883506,
+            "ssim_worst_slot": 65,
+            "temporal_error_rms": 0.09725336323350144,
+            "temporal_worst_rms": 0.16518010986727996,
+            "temporal_worst_slot": 70,
+            "transitions": 71
+          },
+          "white": {
+            "ssim_mean": 0.9135431135161506,
+            "ssim_frame_p05": 0.8906081080275364,
+            "ssim_worst": 0.8853397253883506,
+            "ssim_worst_slot": 65,
+            "temporal_error_rms": 0.09725336323350144,
+            "temporal_worst_rms": 0.16518010986727996,
+            "temporal_worst_slot": 70,
+            "transitions": 71
+          }
+        },
+        "numpy": "2.5.5",
+        "scipy": "1.18.1",
+        "stage": "packed_pixels",
+        "rgb_psnr_db": 15.988799945814074,
+        "bit_exact_on_scored_slots": false,
+        "rgb_peak_error": 255,
+        "alpha_peak_error": 0
+      }
+    }
+  }
+}

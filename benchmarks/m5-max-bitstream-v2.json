@@ -1,0 +1,1199 @@
+{
+  "date": "2026-12-01",
+  "hardware": "Apple M5 Max",
+  "os": "macOS 27.2.1 arm64",
+  "build": "Rust 1.100.0, cargo build --release --locked -p qualix-cli",
+  "before": {
+    "header_hex": "514c5801",
+    "cli_sha256": "9dd3012444dc97c360276f55d7c4c0ce3518f4ac3bf9d8f032c8c28c9ad8efd7"
+  },
+  "after": {
+    "header_hex": "514c5802",
+    "cli_sha256": "d554944c2edbba455fc4bcdff33aa0602e26930706f84c579f9d5440ce440dba"
+  },
+  "comparison": {
+    "sources": "Nine frozen packed sources identified by SHA-256 in m5-max-game-codecs.json. Both HDR ramps use the same packed samples with different transfer tags.",
+    "size": "Complete member including header and index. Each pair uses identical pixels, q, profile, FPS and key interval.",
+    "pixels": "Every measured file decoded in full. Both versions match the source at q0 or the independently rounded packed reference at q2, including alpha.",
+    "resource_trials": "For compact q0 on the nine clips, three serial fresh-process trials per CLI, using the fieldwise median. Encode writes a new file and verifies its SHA-256. decode_pipe uses tools/studies/common.py timed_decode. core uses qualix bench CLIP 5 with 128 seek requests per trial.",
+    "uhd_trials": "One separate encode and one pipe decode per version on each four-frame UHD control. RSS is the macOS per-process peak from wait4. Timings are local measurements.",
+    "gpu": "Codec timings use CPU decoding. Offscreen Metal colour readbacks were tested separately."
+  },
+  "matrix": {
+    "still": {
+      "width": 384,
+      "height": 216,
+      "frames": 54,
+      "fps": "24",
+      "color": "srgb8",
+      "source_sha256": "42e063aaa0c786306571c54727978297a3683747dadaf80fff40b3ed6b43c365",
+      "key_interval": 24,
+      "q2_decoded_sha256": "efb9144c48f1b4d533a6b8874153e2bba6ae50ca9c82b50b784d335787660e78",
+      "files": {
+        "compact_q0": {
+          "before_bytes": 106581,
+          "after_bytes": 106366
+        },
+        "compact_q2": {
+          "before_bytes": 64306,
+          "after_bytes": 64188
+        },
+        "dense_q0": {
+          "before_bytes": 106382,
+          "after_bytes": 106366
+        },
+        "dense_q2": {
+          "before_bytes": 64296,
+          "after_bytes": 64188
+        }
+      },
+      "compact_q0_resources": {
+        "before": {
+          "encode": {
+            "wall_s": 0.011518,
+            "cpu_s": 0.010504,
+            "peak_rss_bytes": 5439488
+          },
+          "decode_pipe": {
+            "wall_s": 0.006304,
+            "cpu_s": 0.003972,
+            "cpu_pct_one_core": 62.879045,
+            "peak_rss_bytes": 2867200,
+            "first_delivered_ms": 3.858083,
+            "delivery_p95_ms": 0.049375,
+            "delivery_p99_ms": 0.054209,
+            "gpu_utilization_pct": null
+          },
+          "core": {
+            "samples": 270,
+            "open_ns": 36084,
+            "first_frame_ns": 1368500,
+            "p50_ns": 0,
+            "p95_ns": 42,
+            "p99_ns": 1347625,
+            "max_ns": 1370125,
+            "decode_sum_ns": 6741580,
+            "deadline_ns": 41666666,
+            "late_decodes": 0,
+            "seek_p95_ns": 1366750,
+            "surface_bytes": 331776,
+            "key_index_bytes": 24,
+            "scratch_bytes": 81920,
+            "reader_bytes": 65536,
+            "gpu_utilization_pct": null
+          }
+        },
+        "after": {
+          "encode": {
+            "wall_s": 0.012277,
+            "cpu_s": 0.011188,
+            "peak_rss_bytes": 5193728
+          },
+          "decode_pipe": {
+            "wall_s": 0.006285,
+            "cpu_s": 0.003987,
+            "cpu_pct_one_core": 63.588987,
+            "peak_rss_bytes": 2850816,
+            "first_delivered_ms": 3.837,
+            "delivery_p95_ms": 0.04875,
+            "delivery_p99_ms": 0.052625,
+            "gpu_utilization_pct": null
+          },
+          "core": {
+            "samples": 270,
+            "open_ns": 34167,
+            "first_frame_ns": 1406584,
+            "p50_ns": 0,
+            "p95_ns": 42,
+            "p99_ns": 1352166,
+            "max_ns": 1406584,
+            "decode_sum_ns": 6800543,
+            "deadline_ns": 41666666,
+            "late_decodes": 0,
+            "seek_p95_ns": 1383625,
+            "surface_bytes": 331776,
+            "key_index_bytes": 24,
+            "scratch_bytes": 81920,
+            "reader_bytes": 65536,
+            "gpu_utilization_pct": null
+          }
+        }
+      }
+    },
+    "overlay": {
+      "width": 384,
+      "height": 216,
+      "frames": 54,
+      "fps": "24",
+      "color": "srgb8",
+      "source_sha256": "520e32d2f031fa3a91cfd17499db959ed21ebaa16234e01b730327356cd6c877",
+      "key_interval": 24,
+      "q2_decoded_sha256": "b66741d2db75839828d65169140bbe641b42920358438be381379827bfacdd26",
+      "files": {
+        "compact_q0": {
+          "before_bytes": 156056,
+          "after_bytes": 154997
+        },
+        "compact_q2": {
+          "before_bytes": 106144,
+          "after_bytes": 106120
+        },
+        "dense_q0": {
+          "before_bytes": 155629,
+          "after_bytes": 154937
+        },
+        "dense_q2": {
+          "before_bytes": 105874,
+          "after_bytes": 106038
+        }
+      },
+      "compact_q0_resources": {
+        "before": {
+          "encode": {
+            "wall_s": 0.057181,
+            "cpu_s": 0.05595,
+            "peak_rss_bytes": 6733824
+          },
+          "decode_pipe": {
+            "wall_s": 0.009719,
+            "cpu_s": 0.007349,
+            "cpu_pct_one_core": 76.868287,
+            "peak_rss_bytes": 2867200,
+            "first_delivered_ms": 4.031875,
+            "delivery_p95_ms": 0.062875,
+            "delivery_p99_ms": 1.4535,
+            "gpu_utilization_pct": null
+          },
+          "core": {
+            "samples": 270,
+            "open_ns": 37417,
+            "first_frame_ns": 1368000,
+            "p50_ns": 5416,
+            "p95_ns": 1330708,
+            "p99_ns": 1379000,
+            "max_ns": 1401166,
+            "decode_sum_ns": 21831787,
+            "deadline_ns": 41666666,
+            "late_decodes": 0,
+            "seek_p95_ns": 1472083,
+            "surface_bytes": 331776,
+            "key_index_bytes": 24,
+            "scratch_bytes": 81920,
+            "reader_bytes": 65536,
+            "gpu_utilization_pct": null
+          }
+        },
+        "after": {
+          "encode": {
+            "wall_s": 0.04063,
+            "cpu_s": 0.03928,
+            "peak_rss_bytes": 6242304
+          },
+          "decode_pipe": {
+            "wall_s": 0.009814,
+            "cpu_s": 0.007395,
+            "cpu_pct_one_core": 75.352498,
+            "peak_rss_bytes": 2850816,
+            "first_delivered_ms": 4.073625,
+            "delivery_p95_ms": 0.065958,
+            "delivery_p99_ms": 1.483208,
+            "gpu_utilization_pct": null
+          },
+          "core": {
+            "samples": 270,
+            "open_ns": 36250,
+            "first_frame_ns": 1391750,
+            "p50_ns": 5667,
+            "p95_ns": 1347625,
+            "p99_ns": 1410667,
+            "max_ns": 1437709,
+            "decode_sum_ns": 22254288,
+            "deadline_ns": 41666666,
+            "late_decodes": 0,
+            "seek_p95_ns": 1470750,
+            "surface_bytes": 331776,
+            "key_index_bytes": 24,
+            "scratch_bytes": 81920,
+            "reader_bytes": 65536,
+            "gpu_utilization_pct": null
+          }
+        }
+      }
+    },
+    "pan": {
+      "width": 384,
+      "height": 216,
+      "frames": 54,
+      "fps": "24",
+      "color": "srgb8",
+      "source_sha256": "f44d364d6ac097980d35b217bbee543682879a8cf6b109560a9cfc90c73dcd43",
+      "key_interval": 24,
+      "q2_decoded_sha256": "3e7cf2fced754dfddcf1066a337082118b67e253867b920cad3aef1b97fb7337",
+      "files": {
+        "compact_q0": {
+          "before_bytes": 330947,
+          "after_bytes": 267462
+        },
+        "compact_q2": {
+          "before_bytes": 223828,
+          "after_bytes": 183536
+        },
+        "dense_q0": {
+          "before_bytes": 328972,
+          "after_bytes": 267356
+        },
+        "dense_q2": {
+          "before_bytes": 221346,
+          "after_bytes": 183382
+        }
+      },
+      "compact_q0_resources": {
+        "before": {
+          "encode": {
+            "wall_s": 0.072484,
+            "cpu_s": 0.071088,
+            "peak_rss_bytes": 6864896
+          },
+          "decode_pipe": {
+            "wall_s": 0.010715,
+            "cpu_s": 0.008473,
+            "cpu_pct_one_core": 79.51889,
+            "peak_rss_bytes": 2867200,
+            "first_delivered_ms": 4.03075,
+            "delivery_p95_ms": 0.080958,
+            "delivery_p99_ms": 1.651375,
+            "gpu_utilization_pct": null
+          },
+          "core": {
+            "samples": 270,
+            "open_ns": 36000,
+            "first_frame_ns": 1373208,
+            "p50_ns": 15667,
+            "p95_ns": 1329500,
+            "p99_ns": 1591125,
+            "max_ns": 1611958,
+            "decode_sum_ns": 25598846,
+            "deadline_ns": 41666666,
+            "late_decodes": 0,
+            "seek_p95_ns": 1895000,
+            "surface_bytes": 331776,
+            "key_index_bytes": 24,
+            "scratch_bytes": 81920,
+            "reader_bytes": 65536,
+            "gpu_utilization_pct": null
+          }
+        },
+        "after": {
+          "encode": {
+            "wall_s": 0.059036,
+            "cpu_s": 0.057613,
+            "peak_rss_bytes": 6586368
+          },
+          "decode_pipe": {
+            "wall_s": 0.011488,
+            "cpu_s": 0.009175,
+            "cpu_pct_one_core": 79.743895,
+            "peak_rss_bytes": 2850816,
+            "first_delivered_ms": 4.21275,
+            "delivery_p95_ms": 0.080709,
+            "delivery_p99_ms": 1.956584,
+            "gpu_utilization_pct": null
+          },
+          "core": {
+            "samples": 270,
+            "open_ns": 36000,
+            "first_frame_ns": 1414750,
+            "p50_ns": 16709,
+            "p95_ns": 1353750,
+            "p99_ns": 1897375,
+            "max_ns": 1937791,
+            "decode_sum_ns": 28927084,
+            "deadline_ns": 41666666,
+            "late_decodes": 0,
+            "seek_p95_ns": 1924167,
+            "surface_bytes": 331776,
+            "key_index_bytes": 24,
+            "scratch_bytes": 81920,
+            "reader_bytes": 65536,
+            "gpu_utilization_pct": null
+          }
+        }
+      }
+    },
+    "opening": {
+      "width": 384,
+      "height": 216,
+      "frames": 54,
+      "fps": "24",
+      "color": "srgb8",
+      "source_sha256": "e5e529e2ae42a36605f2c42f0771547845136006a86308b58cf0dcea738caa2b",
+      "key_interval": 24,
+      "q2_decoded_sha256": "c650c5b20477870e311d1b1b66166f3e08b4a7796466d1aa492f464e24fe4303",
+      "files": {
+        "compact_q0": {
+          "before_bytes": 3859992,
+          "after_bytes": 3712216
+        },
+        "compact_q2": {
+          "before_bytes": 2232029,
+          "after_bytes": 2187126
+        },
+        "dense_q0": {
+          "before_bytes": 3816228,
+          "after_bytes": 3670885
+        },
+        "dense_q2": {
+          "before_bytes": 2192349,
+          "after_bytes": 2172276
+        }
+      },
+      "compact_q0_resources": {
+        "before": {
+          "encode": {
+            "wall_s": 0.627482,
+            "cpu_s": 0.625482,
+            "peak_rss_bytes": 7749632
+          },
+          "decode_pipe": {
+            "wall_s": 0.058343,
+            "cpu_s": 0.055706,
+            "cpu_pct_one_core": 95.800074,
+            "peak_rss_bytes": 2867200,
+            "first_delivered_ms": 4.178167,
+            "delivery_p95_ms": 1.396375,
+            "delivery_p99_ms": 1.445958,
+            "gpu_utilization_pct": null
+          },
+          "core": {
+            "samples": 270,
+            "open_ns": 36792,
+            "first_frame_ns": 1330083,
+            "p50_ns": 1108458,
+            "p95_ns": 1341125,
+            "p99_ns": 1384000,
+            "max_ns": 1424791,
+            "decode_sum_ns": 259524091,
+            "deadline_ns": 41666666,
+            "late_decodes": 0,
+            "seek_p95_ns": 24885500,
+            "surface_bytes": 331776,
+            "key_index_bytes": 24,
+            "scratch_bytes": 81920,
+            "reader_bytes": 65536,
+            "gpu_utilization_pct": null
+          }
+        },
+        "after": {
+          "encode": {
+            "wall_s": 0.771896,
+            "cpu_s": 0.766812,
+            "peak_rss_bytes": 7323648
+          },
+          "decode_pipe": {
+            "wall_s": 0.060799,
+            "cpu_s": 0.058265,
+            "cpu_pct_one_core": 95.83289,
+            "peak_rss_bytes": 2850816,
+            "first_delivered_ms": 4.361625,
+            "delivery_p95_ms": 1.377083,
+            "delivery_p99_ms": 1.50675,
+            "gpu_utilization_pct": null
+          },
+          "core": {
+            "samples": 270,
+            "open_ns": 41917,
+            "first_frame_ns": 1373084,
+            "p50_ns": 1204084,
+            "p95_ns": 1335375,
+            "p99_ns": 1396042,
+            "max_ns": 1412792,
+            "decode_sum_ns": 273051506,
+            "deadline_ns": 41666666,
+            "late_decodes": 0,
+            "seek_p95_ns": 25363042,
+            "surface_bytes": 331776,
+            "key_index_bytes": 24,
+            "scratch_bytes": 81920,
+            "reader_bytes": 65536,
+            "gpu_utilization_pct": null
+          }
+        }
+      }
+    },
+    "alpha-ui": {
+      "width": 384,
+      "height": 216,
+      "frames": 54,
+      "fps": "24",
+      "color": "srgb8",
+      "source_sha256": "eb29e23b2913335e4a3a476b59946b893b320e896523b07bc9461a95d29683ca",
+      "key_interval": 24,
+      "q2_decoded_sha256": "e787b7aead356cfe245c569f9b1f62eaded9236b0f4bbf718c28c4e4be359b42",
+      "files": {
+        "compact_q0": {
+          "before_bytes": 87786,
+          "after_bytes": 87008
+        },
+        "compact_q2": {
+          "before_bytes": 56060,
+          "after_bytes": 55675
+        },
+        "dense_q0": {
+          "before_bytes": 86257,
+          "after_bytes": 86284
+        },
+        "dense_q2": {
+          "before_bytes": 55488,
+          "after_bytes": 55401
+        }
+      },
+      "compact_q0_resources": {
+        "before": {
+          "encode": {
+            "wall_s": 0.047176,
+            "cpu_s": 0.045897,
+            "peak_rss_bytes": 6127616
+          },
+          "decode_pipe": {
+            "wall_s": 0.008606,
+            "cpu_s": 0.006251,
+            "cpu_pct_one_core": 72.577737,
+            "peak_rss_bytes": 2867200,
+            "first_delivered_ms": 3.740875,
+            "delivery_p95_ms": 0.067292,
+            "delivery_p99_ms": 1.106041,
+            "gpu_utilization_pct": null
+          },
+          "core": {
+            "samples": 270,
+            "open_ns": 35250,
+            "first_frame_ns": 1054250,
+            "p50_ns": 5000,
+            "p95_ns": 1012291,
+            "p99_ns": 1063250,
+            "max_ns": 1079708,
+            "decode_sum_ns": 16915500,
+            "deadline_ns": 41666666,
+            "late_decodes": 0,
+            "seek_p95_ns": 1133834,
+            "surface_bytes": 331776,
+            "key_index_bytes": 24,
+            "scratch_bytes": 81920,
+            "reader_bytes": 65536,
+            "gpu_utilization_pct": null
+          }
+        },
+        "after": {
+          "encode": {
+            "wall_s": 0.032209,
+            "cpu_s": 0.03076,
+            "peak_rss_bytes": 5586944
+          },
+          "decode_pipe": {
+            "wall_s": 0.00863,
+            "cpu_s": 0.006336,
+            "cpu_pct_one_core": 73.750072,
+            "peak_rss_bytes": 2850816,
+            "first_delivered_ms": 3.629875,
+            "delivery_p95_ms": 0.064625,
+            "delivery_p99_ms": 1.127959,
+            "gpu_utilization_pct": null
+          },
+          "core": {
+            "samples": 270,
+            "open_ns": 36333,
+            "first_frame_ns": 1073750,
+            "p50_ns": 5375,
+            "p95_ns": 1015459,
+            "p99_ns": 1077084,
+            "max_ns": 1086583,
+            "decode_sum_ns": 17028547,
+            "deadline_ns": 41666666,
+            "late_decodes": 0,
+            "seek_p95_ns": 1165583,
+            "surface_bytes": 331776,
+            "key_index_bytes": 24,
+            "scratch_bytes": 81920,
+            "reader_bytes": 65536,
+            "gpu_utilization_pct": null
+          }
+        }
+      }
+    },
+    "cuts": {
+      "width": 384,
+      "height": 216,
+      "frames": 54,
+      "fps": "24",
+      "color": "srgb8",
+      "source_sha256": "958f29b0c520ba42a94ce570891d4c3da22814de0c24f59e1cc9cafe5c177cdd",
+      "key_interval": 24,
+      "q2_decoded_sha256": "c5e99f069df954e4600d18c18d59ca29c4a3e8126b1899630b9d2097e6d16b69",
+      "files": {
+        "compact_q0": {
+          "before_bytes": 565782,
+          "after_bytes": 546886
+        },
+        "compact_q2": {
+          "before_bytes": 333820,
+          "after_bytes": 311068
+        },
+        "dense_q0": {
+          "before_bytes": 545127,
+          "after_bytes": 546010
+        },
+        "dense_q2": {
+          "before_bytes": 297907,
+          "after_bytes": 303180
+        }
+      },
+      "compact_q0_resources": {
+        "before": {
+          "encode": {
+            "wall_s": 0.068511,
+            "cpu_s": 0.067041,
+            "peak_rss_bytes": 6324224
+          },
+          "decode_pipe": {
+            "wall_s": 0.015587,
+            "cpu_s": 0.013064,
+            "cpu_pct_one_core": 84.018169,
+            "peak_rss_bytes": 2867200,
+            "first_delivered_ms": 3.762917,
+            "delivery_p95_ms": 1.088083,
+            "delivery_p99_ms": 1.099792,
+            "gpu_utilization_pct": null
+          },
+          "core": {
+            "samples": 270,
+            "open_ns": 33125,
+            "first_frame_ns": 1044209,
+            "p50_ns": 41,
+            "p95_ns": 1031333,
+            "p99_ns": 1063625,
+            "max_ns": 1073500,
+            "decode_sum_ns": 51142006,
+            "deadline_ns": 41666666,
+            "late_decodes": 0,
+            "seek_p95_ns": 4050291,
+            "surface_bytes": 331776,
+            "key_index_bytes": 24,
+            "scratch_bytes": 81920,
+            "reader_bytes": 65536,
+            "gpu_utilization_pct": null
+          }
+        },
+        "after": {
+          "encode": {
+            "wall_s": 0.073921,
+            "cpu_s": 0.072482,
+            "peak_rss_bytes": 5734400
+          },
+          "decode_pipe": {
+            "wall_s": 0.015436,
+            "cpu_s": 0.013106,
+            "cpu_pct_one_core": 85.016237,
+            "peak_rss_bytes": 2850816,
+            "first_delivered_ms": 3.6985,
+            "delivery_p95_ms": 1.087458,
+            "delivery_p99_ms": 1.109083,
+            "gpu_utilization_pct": null
+          },
+          "core": {
+            "samples": 270,
+            "open_ns": 35750,
+            "first_frame_ns": 1043875,
+            "p50_ns": 41,
+            "p95_ns": 1043167,
+            "p99_ns": 1065291,
+            "max_ns": 1098209,
+            "decode_sum_ns": 51673623,
+            "deadline_ns": 41666666,
+            "late_decodes": 0,
+            "seek_p95_ns": 4061375,
+            "surface_bytes": 331776,
+            "key_index_bytes": 24,
+            "scratch_bytes": 81920,
+            "reader_bytes": 65536,
+            "gpu_utilization_pct": null
+          }
+        }
+      }
+    },
+    "ramp-pq10": {
+      "width": 256,
+      "height": 144,
+      "frames": 24,
+      "fps": "24",
+      "color": "pq10",
+      "source_sha256": "df8e03ce47ce9f64870546d1468e67d359ae32bb175fb7213476ad4b9d39852d",
+      "key_interval": 24,
+      "q2_decoded_sha256": "72cd5d03020ba6025aebf0b687a0961330f7dbd846ea721b1dc65fe717a62dcc",
+      "files": {
+        "compact_q0": {
+          "before_bytes": 105142,
+          "after_bytes": 101387
+        },
+        "compact_q2": {
+          "before_bytes": 176510,
+          "after_bytes": 176510
+        },
+        "dense_q0": {
+          "before_bytes": 100463,
+          "after_bytes": 98592
+        },
+        "dense_q2": {
+          "before_bytes": 164997,
+          "after_bytes": 164997
+        }
+      },
+      "compact_q0_resources": {
+        "before": {
+          "encode": {
+            "wall_s": 0.012609,
+            "cpu_s": 0.011548,
+            "peak_rss_bytes": 3702784
+          },
+          "decode_pipe": {
+            "wall_s": 0.003639,
+            "cpu_s": 0.002372,
+            "cpu_pct_one_core": 65.180504,
+            "peak_rss_bytes": 2605056,
+            "first_delivered_ms": 2.408208,
+            "delivery_p95_ms": 0.052042,
+            "delivery_p99_ms": 0.052583,
+            "gpu_utilization_pct": null
+          },
+          "core": {
+            "samples": 120,
+            "open_ns": 28500,
+            "first_frame_ns": 30416,
+            "p50_ns": 20333,
+            "p95_ns": 25625,
+            "p99_ns": 28500,
+            "max_ns": 30416,
+            "decode_sum_ns": 2511369,
+            "deadline_ns": 41666666,
+            "late_decodes": 0,
+            "seek_p95_ns": 388500,
+            "surface_bytes": 147456,
+            "key_index_bytes": 8,
+            "scratch_bytes": 32768,
+            "reader_bytes": 65536,
+            "gpu_utilization_pct": null
+          }
+        },
+        "after": {
+          "encode": {
+            "wall_s": 0.015433,
+            "cpu_s": 0.014312,
+            "peak_rss_bytes": 4063232
+          },
+          "decode_pipe": {
+            "wall_s": 0.003619,
+            "cpu_s": 0.002331,
+            "cpu_pct_one_core": 63.104497,
+            "peak_rss_bytes": 2588672,
+            "first_delivered_ms": 2.461458,
+            "delivery_p95_ms": 0.048208,
+            "delivery_p99_ms": 0.054875,
+            "gpu_utilization_pct": null
+          },
+          "core": {
+            "samples": 120,
+            "open_ns": 25584,
+            "first_frame_ns": 30166,
+            "p50_ns": 17833,
+            "p95_ns": 22625,
+            "p99_ns": 26542,
+            "max_ns": 30166,
+            "decode_sum_ns": 2188452,
+            "deadline_ns": 41666666,
+            "late_decodes": 0,
+            "seek_p95_ns": 332209,
+            "surface_bytes": 147456,
+            "key_index_bytes": 8,
+            "scratch_bytes": 32768,
+            "reader_bytes": 65536,
+            "gpu_utilization_pct": null
+          }
+        }
+      }
+    },
+    "ramp-hlg10": {
+      "width": 256,
+      "height": 144,
+      "frames": 24,
+      "fps": "24",
+      "color": "hlg10",
+      "source_sha256": "df8e03ce47ce9f64870546d1468e67d359ae32bb175fb7213476ad4b9d39852d",
+      "key_interval": 24,
+      "q2_decoded_sha256": "72cd5d03020ba6025aebf0b687a0961330f7dbd846ea721b1dc65fe717a62dcc",
+      "files": {
+        "compact_q0": {
+          "before_bytes": 105142,
+          "after_bytes": 101387
+        },
+        "compact_q2": {
+          "before_bytes": 176510,
+          "after_bytes": 176510
+        },
+        "dense_q0": {
+          "before_bytes": 100463,
+          "after_bytes": 98592
+        },
+        "dense_q2": {
+          "before_bytes": 164997,
+          "after_bytes": 164997
+        }
+      },
+      "compact_q0_resources": {
+        "before": {
+          "encode": {
+            "wall_s": 0.012865,
+            "cpu_s": 0.011658,
+            "peak_rss_bytes": 3702784
+          },
+          "decode_pipe": {
+            "wall_s": 0.003648,
+            "cpu_s": 0.002338,
+            "cpu_pct_one_core": 65.871711,
+            "peak_rss_bytes": 2605056,
+            "first_delivered_ms": 2.426,
+            "delivery_p95_ms": 0.051916,
+            "delivery_p99_ms": 0.053083,
+            "gpu_utilization_pct": null
+          },
+          "core": {
+            "samples": 120,
+            "open_ns": 27208,
+            "first_frame_ns": 30459,
+            "p50_ns": 20000,
+            "p95_ns": 25625,
+            "p99_ns": 27416,
+            "max_ns": 30459,
+            "decode_sum_ns": 2474957,
+            "deadline_ns": 41666666,
+            "late_decodes": 0,
+            "seek_p95_ns": 398000,
+            "surface_bytes": 147456,
+            "key_index_bytes": 8,
+            "scratch_bytes": 32768,
+            "reader_bytes": 65536,
+            "gpu_utilization_pct": null
+          }
+        },
+        "after": {
+          "encode": {
+            "wall_s": 0.015375,
+            "cpu_s": 0.014238,
+            "peak_rss_bytes": 4079616
+          },
+          "decode_pipe": {
+            "wall_s": 0.003585,
+            "cpu_s": 0.00232,
+            "cpu_pct_one_core": 62.957502,
+            "peak_rss_bytes": 2588672,
+            "first_delivered_ms": 2.41975,
+            "delivery_p95_ms": 0.047,
+            "delivery_p99_ms": 0.051959,
+            "gpu_utilization_pct": null
+          },
+          "core": {
+            "samples": 120,
+            "open_ns": 28250,
+            "first_frame_ns": 30292,
+            "p50_ns": 17875,
+            "p95_ns": 21834,
+            "p99_ns": 27167,
+            "max_ns": 30292,
+            "decode_sum_ns": 2182665,
+            "deadline_ns": 41666666,
+            "late_decodes": 0,
+            "seek_p95_ns": 339666,
+            "surface_bytes": 147456,
+            "key_index_bytes": 8,
+            "scratch_bytes": 32768,
+            "reader_bytes": 65536,
+            "gpu_utilization_pct": null
+          }
+        }
+      }
+    },
+    "sintel": {
+      "width": 384,
+      "height": 216,
+      "frames": 54,
+      "fps": "24",
+      "color": "srgb8",
+      "source_sha256": "d68c23f8c07da08a8b30ea49907914e55db73bf5cdc9f4a36eecbbb2d000976c",
+      "key_interval": 24,
+      "q2_decoded_sha256": "2fe0ce24f16076cbaee8fbdf62079a3c72e13c2db10dc0d9d99a9af8e4e5b9b1",
+      "files": {
+        "compact_q0": {
+          "before_bytes": 2360129,
+          "after_bytes": 2297798
+        },
+        "compact_q2": {
+          "before_bytes": 1417451,
+          "after_bytes": 1388961
+        },
+        "dense_q0": {
+          "before_bytes": 2326959,
+          "after_bytes": 2288836
+        },
+        "dense_q2": {
+          "before_bytes": 1395037,
+          "after_bytes": 1374526
+        }
+      },
+      "compact_q0_resources": {
+        "before": {
+          "encode": {
+            "wall_s": 0.382252,
+            "cpu_s": 0.380555,
+            "peak_rss_bytes": 7405568
+          },
+          "decode_pipe": {
+            "wall_s": 0.044033,
+            "cpu_s": 0.041543,
+            "cpu_pct_one_core": 94.354234,
+            "peak_rss_bytes": 2883584,
+            "first_delivered_ms": 3.833042,
+            "delivery_p95_ms": 0.930333,
+            "delivery_p99_ms": 0.940833,
+            "gpu_utilization_pct": null
+          },
+          "core": {
+            "samples": 270,
+            "open_ns": 36708,
+            "first_frame_ns": 885333,
+            "p50_ns": 753292,
+            "p95_ns": 873584,
+            "p99_ns": 893917,
+            "max_ns": 914125,
+            "decode_sum_ns": 188547341,
+            "deadline_ns": 41666666,
+            "late_decodes": 0,
+            "seek_p95_ns": 15872875,
+            "surface_bytes": 331776,
+            "key_index_bytes": 24,
+            "scratch_bytes": 98304,
+            "reader_bytes": 65536,
+            "gpu_utilization_pct": null
+          }
+        },
+        "after": {
+          "encode": {
+            "wall_s": 0.403187,
+            "cpu_s": 0.401257,
+            "peak_rss_bytes": 6897664
+          },
+          "decode_pipe": {
+            "wall_s": 0.04449,
+            "cpu_s": 0.041859,
+            "cpu_pct_one_core": 94.134248,
+            "peak_rss_bytes": 2867200,
+            "first_delivered_ms": 3.920167,
+            "delivery_p95_ms": 0.937,
+            "delivery_p99_ms": 0.96425,
+            "gpu_utilization_pct": null
+          },
+          "core": {
+            "samples": 270,
+            "open_ns": 38083,
+            "first_frame_ns": 903875,
+            "p50_ns": 745542,
+            "p95_ns": 881208,
+            "p99_ns": 899000,
+            "max_ns": 914333,
+            "decode_sum_ns": 189797667,
+            "deadline_ns": 41666666,
+            "late_decodes": 0,
+            "seek_p95_ns": 15991250,
+            "surface_bytes": 331776,
+            "key_index_bytes": 24,
+            "scratch_bytes": 98304,
+            "reader_bytes": 65536,
+            "gpu_utilization_pct": null
+          }
+        }
+      }
+    }
+  },
+  "totals": {
+    "compact_q0": {
+      "before_bytes": 7677557,
+      "after_bytes": 7375507,
+      "percent_smaller": 3.934
+    },
+    "compact_q2": {
+      "before_bytes": 4786658,
+      "after_bytes": 4649694,
+      "percent_smaller": 2.861
+    },
+    "dense_q0": {
+      "before_bytes": 7566480,
+      "after_bytes": 7317858,
+      "percent_smaller": 3.286
+    },
+    "dense_q2": {
+      "before_bytes": 4662291,
+      "after_bytes": 4588985,
+      "percent_smaller": 1.572
+    }
+  },
+  "additional_q0_compact": {
+    "engine-motion": {
+      "source_sha256": "62e564546c7a68ba06d1e7cfd49afacba4a2e7411581013f55f76bd12c2b53c5",
+      "width": 640,
+      "height": 360,
+      "fps": "24",
+      "color": "srgb8",
+      "key_interval": 24,
+      "frames": 72,
+      "before_bytes": 2827190,
+      "after_bytes": 2800541
+    },
+    "sintel": {
+      "source_sha256": "fc521462f138d42f7278643ff33c1d0e6e9b6d6d26475025e7590bc29c185bd1",
+      "width": 640,
+      "height": 360,
+      "fps": "24",
+      "color": "srgb8",
+      "key_interval": 24,
+      "frames": 72,
+      "before_bytes": 9621158,
+      "after_bytes": 9169782
+    },
+    "opening": {
+      "source_sha256": "0068583c8344469b2eeb31f912c8b011c29ef0ef0d582d2d1e1ec98b5561fca5",
+      "width": 960,
+      "height": 540,
+      "fps": "24",
+      "color": "srgb8",
+      "key_interval": 24,
+      "frames": 96,
+      "before_bytes": 36789526,
+      "after_bytes": 35750991
+    },
+    "ui4k-pq10": {
+      "source_sha256": "f6a9654ea7abaaebdd8a904f8a578c4d720963f69828ec07c1a922f33f23e27c",
+      "width": 3840,
+      "height": 2160,
+      "fps": "120",
+      "color": "pq10",
+      "key_interval": 3,
+      "frames": 4,
+      "before_bytes": 10199698,
+      "after_bytes": 10158408,
+      "resources": {
+        "before": {
+          "encode": {
+            "wall_s": 1.268711,
+            "cpu_s": 1.262196,
+            "peak_rss_bytes": 190742528
+          },
+          "decode_pipe": {
+            "wall_s": 0.285206,
+            "cpu_s": 0.273998,
+            "cpu_pct_one_core": 96.070083,
+            "peak_rss_bytes": 35717120,
+            "first_delivered_ms": 140.553709,
+            "delivery_p95_ms": 135.817083,
+            "delivery_p99_ms": 135.817083,
+            "gpu_utilization_pct": null
+          }
+        },
+        "after": {
+          "encode": {
+            "wall_s": 1.393109,
+            "cpu_s": 1.387232,
+            "peak_rss_bytes": 157417472
+          },
+          "decode_pipe": {
+            "wall_s": 0.375795,
+            "cpu_s": 0.364708,
+            "cpu_pct_one_core": 97.049668,
+            "peak_rss_bytes": 35700736,
+            "first_delivered_ms": 186.157375,
+            "delivery_p95_ms": 180.889208,
+            "delivery_p99_ms": 180.889208,
+            "gpu_utilization_pct": null
+          }
+        }
+      }
+    },
+    "pan8k-hlg10": {
+      "source_sha256": "bbddfccd36caac959fa83277386ee0953ad451a04800a9a7e073d3c9e20d8611",
+      "width": 7680,
+      "height": 4320,
+      "fps": "120000/1001",
+      "color": "hlg10",
+      "key_interval": 3,
+      "frames": 4,
+      "before_bytes": 40980794,
+      "after_bytes": 40945299,
+      "resources": {
+        "before": {
+          "encode": {
+            "wall_s": 5.53081,
+            "cpu_s": 5.514623,
+            "peak_rss_bytes": 741982208
+          },
+          "decode_pipe": {
+            "wall_s": 1.142436,
+            "cpu_s": 1.103657,
+            "cpu_pct_one_core": 96.605566,
+            "peak_rss_bytes": 135249920,
+            "first_delivered_ms": 557.794708,
+            "delivery_p95_ms": 549.557083,
+            "delivery_p99_ms": 549.557083,
+            "gpu_utilization_pct": null
+          }
+        },
+        "after": {
+          "encode": {
+            "wall_s": 6.480792,
+            "cpu_s": 6.469997,
+            "peak_rss_bytes": 609058816
+          },
+          "decode_pipe": {
+            "wall_s": 1.504926,
+            "cpu_s": 1.46366,
+            "cpu_pct_one_core": 97.257927,
+            "peak_rss_bytes": 135233536,
+            "first_delivered_ms": 738.160042,
+            "delivery_p95_ms": 730.738958,
+            "delivery_p99_ms": 730.738958,
+            "gpu_utilization_pct": null
+          }
+        }
+      }
+    }
+  },
+  "single_solid_key": {
+    "width": 3840,
+    "height": 2160,
+    "color": "pq10",
+    "frames": 1,
+    "pixel_hex": "23456789",
+    "q": 0,
+    "profile": "compact",
+    "before_bytes": 14221,
+    "after_bytes": 54
+  },
+  "frame_sweep": {
+    "seed": 185903,
+    "sizes_and_key_intervals": [
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        17,
+        7,
+        2
+      ],
+      [
+        3,
+        131,
+        3
+      ],
+      [
+        87,
+        53,
+        4
+      ],
+      [
+        4097,
+        2,
+        2
+      ]
+    ],
+    "q": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "modes": [
+      "fast",
+      "compact",
+      "dense",
+      "raw-keys"
+    ],
+    "colors": [
+      "srgb8",
+      "pq10",
+      "hlg10"
+    ],
+    "clips": 300,
+    "ffi_pixel_and_dirty_band_checks": 5400
+  },
+  "colour_conformance": {
+    "suite": "QuaLix colour conformance",
+    "goldens_sha256": "354c66bdaab5aadd8d90903c56d6952466dea328ff8c4ed4dd16564299cba1fb",
+    "decoder_wasm_sha256": "84acc7822a19329cec169dda41d944698f50bdc9babbc8a667d55b4fafb63e49",
+    "profiles": [
+      {
+        "profile": "srgb8",
+        "vectors": 44,
+        "source_sha256": "7d82ca4f30d1c9c3c03a3ea873f2df111ce1dc76767695d7a0307813f5a24420",
+        "frames": 3,
+        "pixels": 6144,
+        "codes_per_rgb_channel": 256,
+        "alpha_levels": 256,
+        "detected_controls": [
+          "red_blue_swap",
+          "video_range_expansion",
+          "skipped_transfer",
+          "alpha_in_signal_space"
+        ],
+        "wasm_packed_and_seek": true,
+        "metal_black_max_abs_layer_units": 0.0005952747295060457,
+        "metal_white_max_abs_layer_units": 0.000584682037666151
+      },
+      {
+        "profile": "pq10",
+        "vectors": 54,
+        "source_sha256": "4f4232b59f3f21895c6a71f576078e21ea1d98c52ea07a1632bc900e5bde64df",
+        "frames": 3,
+        "pixels": 24576,
+        "codes_per_rgb_channel": 1024,
+        "alpha_levels": 4,
+        "detected_controls": [
+          "red_blue_swap",
+          "video_range_expansion",
+          "skipped_transfer",
+          "alpha_in_signal_space",
+          "wrong_hdr_transfer"
+        ],
+        "wasm_packed_and_seek": true,
+        "metal_black_max_abs_layer_units": 0.06314429870984384,
+        "metal_white_max_abs_layer_units": 0.06314429870984384
+      },
+      {
+        "profile": "hlg10",
+        "vectors": 54,
+        "source_sha256": "4f4232b59f3f21895c6a71f576078e21ea1d98c52ea07a1632bc900e5bde64df",
+        "frames": 3,
+        "pixels": 24576,
+        "codes_per_rgb_channel": 1024,
+        "alpha_levels": 4,
+        "detected_controls": [
+          "red_blue_swap",
+          "video_range_expansion",
+          "skipped_transfer",
+          "alpha_in_signal_space",
+          "wrong_hdr_transfer"
+        ],
+        "wasm_packed_and_seek": true,
+        "metal_black_max_abs_layer_units": 0.0004883440702814212,
+        "metal_white_max_abs_layer_units": 0.0004883440702814212
+      }
+    ]
+  }
+}

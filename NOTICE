@@ -1,0 +1,9 @@
+QuaLix
+Copyright 2026 QuaDevTeam
+
+This product includes original game video codec, bitstream reader/writer, C ABI, WebAssembly, and engine binding software developed by QuaDevTeam for QuaEngine, licensed under the Apache License, Version 2.0.
+
+See THIRD_PARTY/ for notices governing optional third-party dependencies:
+- lz4_flex (MIT) — safe Rust LZ4 block compression/decompression
+- godot-rust (MPL-2.0, optional bindings/godot GDExtension crate only)
+- Optional standalone desktop importer bundles include upstream FFmpeg, dav1d, libvpx, and zlib builds built under LGPLv2.1+ without GPL/nonfree components; see tools/importer/sources.json.
