@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium, webkit } from 'playwright';
 
 const origin = new URL(process.env.DOCS_TEST_URL ?? 'http://127.0.0.1:4378');
-const production = 'https://video.quaengine.com';
+const production = 'https://qualix.quaengine.com';
 const captures = new URL('../.generated/qa/', import.meta.url);
 await mkdir(captures, { recursive: true });
 const browser = await chromium.launch();
@@ -60,19 +60,19 @@ async function checkWebKitPreview() {
           const text = document.querySelector('.preview-result')?.textContent ?? '';
           return text.includes('1');
         });
-        assert.ok((await output.innerText()).includes('QLX v7 Lossless'), await output.innerText());
+        assert.ok((await output.innerText()).includes('QLX Lossless'), await output.innerText());
         assert.equal(await page.locator('html[data-svedocs-route]').count(), 0);
 
         site.resolve();
         await page.locator('html[data-svedocs-route]').waitFor({ state: 'attached' });
         await checkSource(page, 'Rust');
-        assert.ok((await output.innerText()).includes('QLX v7 Lossless'));
+        assert.ok((await output.innerText()).includes('QLX Lossless'));
 
         await press(page.locator('.profile-switch label').nth(1));
         await press(button);
         await page.waitForFunction(() => {
           const text = document.querySelector('.preview-result')?.textContent ?? '';
-          return text.includes('QLX v7 Perceptual VBR');
+          return text.includes('QLX Perceptual VBR');
         });
 
         await visit(page, mobile ? '/docs/en/rust/' : '/docs/rust/');
@@ -86,7 +86,7 @@ async function checkWebKitPreview() {
         await press(button);
         await page.waitForFunction(() => {
           const text = document.querySelector('.preview-result')?.textContent ?? '';
-          return text.includes('QLX v7 Strict CBR');
+          return text.includes('QLX Strict CBR');
         });
       } finally {
         preview.resolve();
@@ -165,7 +165,7 @@ try {
   for (const [path, status, content] of [
     ['/docs/rust/index.md', 200, 'Decoder'],
     ['/llms.txt', 200, 'QuaLix'],
-    ['/llms-full.txt', 200, 'QLX v7'],
+    ['/llms-full.txt', 200, 'QLX'],
     ['/sitemap.xml', 200, production],
     ['/robots.txt', 200, 'Sitemap'],
     ['/does-not-exist/', 404, '404'],
@@ -211,17 +211,17 @@ try {
 
       await page.locator('.profile-switch label').nth(0).click();
       await previewBtn.click();
-      await page.waitForFunction(() => (document.querySelector('.preview-result')?.textContent ?? '').includes('QLX v7 Lossless'));
+      await page.waitForFunction(() => (document.querySelector('.preview-result')?.textContent ?? '').includes('QLX Lossless'));
 
       await page.locator('.profile-switch label').nth(1).click();
       await previewBtn.focus();
       await page.keyboard.press('Enter');
-      await page.waitForFunction(() => (document.querySelector('.preview-result')?.textContent ?? '').includes('QLX v7 Perceptual VBR'));
+      await page.waitForFunction(() => (document.querySelector('.preview-result')?.textContent ?? '').includes('QLX Perceptual VBR'));
 
       await page.locator('.profile-switch label').nth(2).click();
       await previewBtn.focus();
       await page.keyboard.press('Space');
-      await page.waitForFunction(() => (document.querySelector('.preview-result')?.textContent ?? '').includes('QLX v7 Strict CBR'));
+      await page.waitForFunction(() => (document.querySelector('.preview-result')?.textContent ?? '').includes('QLX Strict CBR'));
 
       await page.locator('.primary-action').click();
       await page.locator('.sd-prose').waitFor();
@@ -238,6 +238,12 @@ try {
       await page.getByRole('combobox').fill('Decoder');
       const result = page.getByRole('option').first();
       await result.waitFor();
+      const mismatchedColors = await page.getByRole('dialog').evaluate(dialog => {
+        const search = getComputedStyle(dialog);
+        const nav = getComputedStyle(document.querySelector('.sd-topbar'));
+        return ['--sd-accent', '--sd-panel'].filter(token => search.getPropertyValue(token) !== nav.getPropertyValue(token));
+      });
+      assert.deepEqual(mismatchedColors, [], 'Search dialog uses the same palette as the navigation');
       const href = await result.getAttribute('href');
       assert.equal(new URL(href, origin).pathname.includes('/en/'), lang === 'zh');
       await result.click();

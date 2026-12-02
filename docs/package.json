@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "brand": "node scripts/render-brand.mjs",
     "examples": "pnpm --dir .. run build && svelte-kit sync && node scripts/prepare-example.mjs",
     "dev": "pnpm examples && svedocs dev",
     "check": "pnpm examples && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json && svedocs check --translations --strict",

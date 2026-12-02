@@ -1,15 +1,15 @@
 ---
 title: "TypeScript 与 WebAssembly 接入"
-description: "在浏览器 Canvas、<video> 元素、Web Worker OPFS 与 Node.js 中使用 @quajs/qualix 解码 QLX v7 视频。"
+description: "在浏览器 Canvas、<video> 元素、Web Worker OPFS 与 Node.js 中使用 @quajs/qualix 解码 QLX 视频。"
 image: "/brand/qualix.png"
 order: 1
 ---
 
-`@quajs/qualix` 内置了由 cleanroom `qualix-ffi` 编译并内联打包的 WebAssembly 模块，无需额外托管 `.wasm` 静态文件，即可在浏览器主线程、Web Worker、Vite 与 Node.js 中开箱运行。
+`@quajs/qualix` 内置了由 Rust 库 `qualix-ffi` 编译并内联打包的 WebAssembly 模块，无需额外托管 `.wasm` 静态文件，即可在浏览器主线程、Web Worker、Vite 与 Node.js 中开箱运行。
 
 ## 纯 JS 头部探测（零 WASM）
 
-在资源预检、QPK 清单构建或 QuickJS 等轻量环境，可以使用 `@quajs/qualix/header` 读取 32 字节 QLX v7 头，不触发任何 WebAssembly 编译与内存分配：
+在资源预检、QPK 清单构建或 QuickJS 等轻量环境，可以使用 `@quajs/qualix/header` 读取 32 字节 QLX 头，不触发任何 WebAssembly 编译与内存分配：
 
 ```ts
 import { inspectQuaLix, isQuaLix, QLX_MIME_TYPE } from '@quajs/qualix/header'

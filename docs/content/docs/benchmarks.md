@@ -1,30 +1,30 @@
 ---
-title: "v7 性能、画质与对比方法"
-description: "QLX v7 在 Apple M5 Max 上的 22 段语料、7 款游戏对 Bink 2 全胜与 13 项扩展场景实测，以及完整全参考回放画质指标。"
+title: "性能、画质与对比方法"
+description: "QLX 在 Apple M5 Max 上的 22 段语料、7 款游戏对 Bink 2 全胜与 13 项扩展场景实测，以及完整全参考回放画质指标。"
 image: "/brand/qualix.png"
 order: 9
 ---
 
-本页汇总 `QLX v7`（冻结二进制 `SHA-256 = 40e6ecfde2d979c4e215211560489fd2afbc46d7883e7849440c7d5b5ed5af8b`）在 2026-12-02 Apple M5 Max 上的公开与项目语料实测数据。所有对照均输入相同归一化 RGBA8/R10G10B10A2 原片、统一 `GOP = 24` 与单软件解码线程。
+本页汇总 `QLX`（冻结二进制 `SHA-256 = 40e6ecfde2d979c4e215211560489fd2afbc46d7883e7849440c7d5b5ed5af8b`）在 2026-12-02 Apple M5 Max 上的公开与项目语料实测数据。所有对照均输入相同归一化 RGBA8/R10G10B10A2 原片、统一 `GOP = 24` 与单软件解码线程。
 
-## 22 段主语料汇总（同画质 BD-rate，负数代表 QLX v7 更省体积）
+## 22 段主语料汇总（同画质 BD-rate，负数代表 QLX 更省体积）
 
-| 对照编码器 | 原 16 段（同 PSNR） | 预留 6 段（同 PSNR） | 汇总（同 PSNR） | v7 更小 / 可比 | 汇总（同 SSIM） |
+| 对照编码器 | 原 16 段（同 PSNR） | 预留 6 段（同 PSNR） | 汇总（同 PSNR） | QLX 更小 / 可比 | 汇总（同 SSIM） |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| QLX v6 VBR | +0.2% | −0.7% | −0.1% | 13 / 22 | −0.6% |
-| QLX v6 严格 CBR | −5.5% | −6.1% | −5.7% | 19 / 22 | −6.4% |
+| 开发基线（VBR） | +0.2% | −0.7% | −0.1% | 13 / 22 | −0.6% |
+| 开发基线（严格 CBR） | −5.5% | −6.1% | −5.7% | 19 / 22 | −6.4% |
 | **AV1 RGB** | **−17.9%** | +2.0% | **−12.9%** | **12 / 22** | **−11.5%** |
 | **Bink 2** | **−45.9%** | **−63.4%** | **−52.5%** | **6 / 6** | **−31.2%** |
 | HEVC RGB | −46.6% | −31.9% | −43.0% | 21 / 22 | −41.1% |
 | H.264 RGB | −48.7% | −35.0% | −45.3% | 22 / 22 | −42.2% |
 | H.264 RGB HRD（单帧缓冲） | −66.6% | −67.8% | −66.9% | 22 / 22 | −61.2% |
 
-- **解码性能与内存全面领先**：在 22 段语料软件解码均值上，QLX v7 VBR CPU 耗时仅 **1.02 ms/帧**（严格 CBR **1.00 ms/帧**），比 AV1 RGB（`1.97 ms/帧`）快 **1.94×**；进程峰值 RSS 为 **3.82 MiB** 对 AV1 RGB 的 `28.51 MiB`（低 **7.5×**）。
-- **《Euro Truck Simulator 2》反超与 7/7 游戏全胜**：在 7 款主语料游戏（`CS:GO`、`Dota 2`、`Euro Truck Simulator 2`、`Hearthstone`、`Minecraft`、`StarCraft`、`GTA V`）以及 `Fallout 4`、`Rust`、`The Witcher 3` 三款新增 3A 游戏盲测上，QLX v7 相对 Bink 2 取得 **10 款几何平均 −51.5%（同 PSNR）/ −31.2%（同 SSIM）**，并在主语料 7 款游戏全部实现 **RGB PSNR、均值 SSIM、VMAF NEG 与 ΔE00 P95 7/7 全面胜出**（其中 `euro-truck-640` 中档 SSIM 升至 **0.8748** vs Bink 2 `0.8723`）。
+- **解码性能与内存全面领先**：在 22 段语料软件解码均值上，QLX VBR CPU 耗时仅 **1.02 ms/帧**（严格 CBR **1.00 ms/帧**），比 AV1 RGB（`1.97 ms/帧`）快 **1.94×**；进程峰值 RSS 为 **3.82 MiB** 对 AV1 RGB 的 `28.51 MiB`（低 **7.5×**）。
+- **游戏录屏结果**：在 7 款主语料游戏（`CS:GO`、`Dota 2`、`Euro Truck Simulator 2`、`Hearthstone`、`Minecraft`、`StarCraft`、`GTA V`）以及 `Fallout 4`、`Rust`、`The Witcher 3` 三款新增 3A 游戏盲测上，QLX 相对 Bink 2 取得 **10 款几何平均 −51.5%（同 PSNR）/ −31.2%（同 SSIM）**，并在主语料 7 款游戏全部实现 **RGB PSNR、均值 SSIM、VMAF NEG 与 ΔE00 P95 7/7 全面胜出**（其中 `euro-truck-640` 中档 SSIM 为 **0.8748** vs Bink 2 `0.8723`）。
 
 ## 七款游戏场景中档（~1.99 Mb/s）实测对照
 
-| 游戏 | QLX v7 Mb/s | v7 PSNR / Bink 2 | v7 SSIM / Bink 2 | v7 VMAF NEG / Bink 2 | v7 ΔE00 P95 / Bink 2 |
+| 游戏 | QLX Mb/s | QLX PSNR / Bink 2 | QLX SSIM / Bink 2 | QLX VMAF NEG / Bink 2 | QLX ΔE00 P95 / Bink 2 |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | CS:GO | 1.990 | **29.23** / 28.14 dB | **0.8542** / 0.8392 | **62.11** / 59.85 | **8.32** / 10.56 |
 | Dota 2 | 1.989 | **34.53** / 31.31 dB | **0.9136** / 0.9026 | **76.28** / 74.69 | **7.48** / 11.31 |
@@ -45,4 +45,4 @@ order: 9
 | **色差精度** | SDR 采用 D65 CIELAB `CIEDE2000`（`--quality perceptual` 上限 CIE76 ΔE*ab ≤ 2.0）；HDR 采用 BT.2124 `ΔEITP ≤ 1.0` |
 | **渐变断层与局部闪烁** | 检验连续 16 级以上单位 RGB 渐变台阶无合并，并校验 16×16 稳定区块误差跳变 RMS 上限（SDR ≤ 0.01 L*/100，HDR ≤ 1/720） |
 
-完整原始 CSV、JSON 测量记录、Metal `--capture-linear` 实测与三款 3A 盲测数据位于仓库 `benchmarks/` 目录（[corpus-v7.md](https://github.com/QuaDevTeam/QuaLix/blob/main/benchmarks/corpus-v7.md) · [game-scenarios-v7.md](https://github.com/QuaDevTeam/QuaLix/blob/main/benchmarks/game-scenarios-v7.md)）。
+[性能测试归档](https://github.com/QuaDevTeam/QuaLix/tree/main/benchmarks)收录了逐片源测量数据、游戏场景报告和测试环境。

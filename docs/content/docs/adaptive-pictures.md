@@ -1,6 +1,6 @@
 ---
-title: "自适应画面语法 v7"
-description: "QLX v7 自适应包内的精确 Alpha 编码、双线性网格、Tag 8 余弦画面（OBMC / IBC / CCC / CfL / 5 档 AQ / 维纳滤波）、分段平面与解码器暂存公式。"
+title: "自适应画面语法"
+description: "QLX 自适应包内的精确 Alpha 编码、双线性网格、Tag 8 余弦画面（OBMC / IBC / CCC / CfL / 5 档 AQ / 维纳滤波）、分段平面与解码器暂存公式。"
 image: "/brand/qualix.png"
 order: 8
 ---

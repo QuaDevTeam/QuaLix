@@ -1,6 +1,6 @@
 ---
 title: "Media import & color pipeline"
-description: "Normalize MP4, MOV, WebM, MKV, VFR, interlaced, and HDR10 sources into single-track CFR QLX v7 streams with qualix encode or the standalone importer bundle."
+description: "Normalize MP4, MOV, WebM, MKV, VFR, interlaced, and HDR10 sources into single-track CFR QLX streams with qualix encode or the standalone importer bundle."
 image: "/brand/qualix.png"
 order: 5
 ---

@@ -1,15 +1,15 @@
 ---
 title: "TypeScript & WebAssembly guide"
-description: "Decode QLX v7 streams in browser canvases, <video> elements, OPFS Web Workers, and Node.js using @quajs/qualix."
+description: "Decode QLX streams in browser canvases, <video> elements, OPFS Web Workers, and Node.js using @quajs/qualix."
 image: "/brand/qualix.png"
 order: 1
 ---
 
-`@quajs/qualix` embeds the compiled cleanroom `qualix-ffi` WebAssembly decoder inline, requiring zero external `.wasm` asset hosting across browsers, Web Workers, Vite, and Node.js.
+`@quajs/qualix` embeds the compiled `qualix-ffi` WebAssembly decoder inline, requiring zero external `.wasm` asset hosting across browsers, Web Workers, Vite, and Node.js.
 
 ## Zero-WASM header inspection
 
-Before allocating a decoder or inside lightweight metadata extractors (such as Quack asset scanners or QuickJS realms), inspect the 32-byte QLX v7 header via `@quajs/qualix/header`:
+Before allocating a decoder or inside lightweight metadata extractors (such as Quack asset scanners or QuickJS realms), inspect the 32-byte QLX header via `@quajs/qualix/header`:
 
 ```ts
 import { inspectQuaLix, isQuaLix, QLX_MIME_TYPE } from '@quajs/qualix/header'

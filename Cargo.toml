@@ -9,7 +9,7 @@ edition = "2024"
 authors = ["QuaDevTeam"]
 license = "Apache-2.0"
 repository = "https://github.com/QuaDevTeam/QuaLix"
-homepage = "https://video.quaengine.com"
+homepage = "https://qualix.quaengine.com"
 publish = false
 
 [workspace.dependencies]

@@ -1,15 +1,14 @@
 ---
 title: "QuaLix handbook"
-description: "Explore the QLX v7 cleanroom architecture, rate-control choices, and SDK integration across TypeScript, Rust, and Quack."
+description: "Explore the QLX bitstream structure, rate-control choices, and SDK integration across TypeScript, Rust, and Quack."
 image: "/brand/qualix.png"
 order: 0
 ---
 
-QuaLix (`@quajs/qualix` / `qualix`) is a cleanroom single-track constant-frame-rate (CFR) game video codec and cross-engine runtime built for QuaEngine. Its core decoder is written in `#![forbid(unsafe_code)]` Rust and targets native crates, C ABI static/shared libraries, CLI tooling, and a self-contained WebAssembly runtime embedded directly in the npm package.
+QuaLix (`@quajs/qualix` / `qualix`) is a single-track constant-frame-rate (CFR) game video codec and cross-engine runtime built for QuaEngine. Its core decoder is written in `#![forbid(unsafe_code)]` Rust and targets native crates, C ABI static/shared libraries, CLI tooling, and a self-contained WebAssembly runtime embedded directly in the npm package.
 
-## Capabilities & single-version contract
+## Decoder capabilities
 
-- **Single supported bitstream `QLX v7` (`51 4C 58 07`)**: Encoders emit only version 7 streams; decoders reject any other version immediately with zero legacy fallback paths.
 - **Bounded single-surface decoding**: Reconstructs every frame onto one tightly packed surface (doubling as temporal reference) under a caller-enforced working-set budget, with support for caller-lent GPU buffers (`Decoder::open_into` / `qlx_open_into`) and streaming `read_at`.
 - **Exact straight alpha & wide gamut**: Native support for 8-bit `sRGB + Straight Alpha` and 10-bit BT.2020 `PQ10` / `HLG10` (`R10G10B10A2`).
 - **Four mastering modes**: Bit-exact lossless q0, automated offline perceptual q selection, shot-adaptive VBR, and packet-padded strict CBR.
@@ -27,5 +26,5 @@ QuaLix (`@quajs/qualix` / `qualix`) is a cleanroom single-track constant-frame-r
 ## Where to go next
 
 - **Integration guides**: [TypeScript / WASM](/docs/en/typescript) · [Rust / C ABI](/docs/en/rust) · [Quack & QPK bundling](/docs/en/quack) · [Engine hosts & HDR](/docs/en/hosts)
-- **Specs & tooling**: [Media import & color](/docs/en/import) · [CLI reference](/docs/en/cli) · [QLX v7 bitstream](/docs/en/bitstream) · [Adaptive pictures](/docs/en/adaptive-pictures) · [v7 benchmarks](/docs/en/benchmarks)
+- **Specs & tooling**: [Media import & color](/docs/en/import) · [CLI reference](/docs/en/cli) · [QLX bitstream](/docs/en/bitstream) · [Adaptive pictures](/docs/en/adaptive-pictures) · [Benchmarks](/docs/en/benchmarks)
 - **Reference**: [API reference](/docs/en/api)

@@ -1,11 +1,11 @@
 ---
 title: "Quack 与 QPK 打包集成"
-description: "在 @quajs/quack 构建管线中使用 @quajs/qualix/quack 自动将视频素材编码为 QLX v7，保留逻辑路径并支持 QPK 与 C 固实内嵌。"
+description: "在 @quajs/quack 构建管线中使用 @quajs/qualix/quack 自动将视频素材编码为 QLX，保留逻辑路径并支持 QPK 与 C 固实内嵌。"
 image: "/brand/qualix.png"
 order: 3
 ---
 
-`@quajs/qualix/quack` 提供与目标核心完全解耦的 Quack 资产打包插件和批处理接口。在 QuaEngine 打包静态或运行时 QPK 资源包时，默认启用的视频优化管线会把无混流音轨的源视频自动转为 `.qlx` v7 码流。
+`@quajs/qualix/quack` 提供与目标核心完全解耦的 Quack 资产打包插件和批处理接口。在 QuaEngine 打包静态或运行时 QPK 资源包时，默认启用的视频优化管线会把无混流音轨的源视频自动转为 `.qlx` 码流。
 
 ## 在 Quack 中自动或显式配置
 

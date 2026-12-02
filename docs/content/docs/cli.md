@@ -11,9 +11,9 @@ order: 6
 
 | 命令 | 语法与核心参数 | 说明 |
 | --- | --- | --- |
-| `encode` | `qualix encode INPUT OUT.qlx [--vbr RATE \| --cbr RATE \| --quality 0..4\|perceptual] [--profile compact\|dense\|fast\|playback\|raw-keys] [--key-interval N]` | 导入任意媒体或原始流并编码为 QLX v7，可选 `--fps`、`--stream`、`--field-order` 与输入色彩标记 |
+| `encode` | `qualix encode INPUT OUT.qlx [--vbr RATE \| --cbr RATE \| --quality 0..4\|perceptual] [--profile compact\|dense\|fast\|playback\|raw-keys] [--key-interval N]` | 导入任意媒体或原始流并编码为 QLX，可选 `--fps`、`--stream`、`--field-order` 与输入色彩标记 |
 | `encode-raw` | `qualix encode-raw RAW OUT.qlx W H FPS COLOR [--vbr RATE \| --cbr RATE \| --quality LEVEL] [--key-interval N] [--profile NAME]` | 从紧密排列的 `RGBA8` / 小端 `R10G10B10A2` 文件直接编码；`COLOR` 取 `srgb8`、`pq10` 或 `hlg10` |
-| `decode` | `qualix decode IN.qlx OUT.raw\|- [gbrap10le]` | 解码整条 QLX v7 流；10-bit 片段可附加 `gbrap10le` 导出 10-bit 平面序列 |
+| `decode` | `qualix decode IN.qlx OUT.raw\|- [gbrap10le]` | 解码整条 QLX 流；10-bit 片段可附加 `gbrap10le` 导出 10-bit 平面序列 |
 | `inspect` | `qualix inspect IN.qlx` | 校验头部并打印 `ClipInfo` 与打开时解码器堆内存占用 |
 | `bench` | `qualix bench IN.qlx [PASSES]` | 独立测量打开耗时、首帧、逐帧 P50/P95/P99/max、超限次数与 128 次固定种子跳转 P95（无纹理上传） |
 | `quality` | `qualix quality REF.raw DEC.raw COLOR` | 计算逐像素 PSNR、RGB/Alpha 最大码值误差与逐帧一致率 |

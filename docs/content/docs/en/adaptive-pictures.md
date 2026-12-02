@@ -1,6 +1,6 @@
 ---
-title: "Adaptive pictures in QLX v7"
-description: "Inside QLX v7 adaptive packets: exact straight alpha, bilinear grids, Tag 8 cosine frames (OBMC, IBC, CCC, CfL, 5-level AQ, Wiener filter), piecewise planar regions, and scratch bounds."
+title: "Adaptive pictures in QLX"
+description: "Inside QLX adaptive packets: exact straight alpha, bilinear grids, Tag 8 cosine frames (OBMC, IBC, CCC, CfL, 5-level AQ, Wiener filter), piecewise planar regions, and scratch bounds."
 image: "/brand/qualix.png"
 order: 8
 ---

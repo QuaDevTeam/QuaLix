@@ -1,0 +1,87 @@
+/* Shared by the site and the exported README covers. */
+:root {
+  color-scheme: light dark;
+  --paper: #f7f9ff;
+  --surface: #ffffff;
+  --ink: #162340;
+  --muted: #52617b;
+  --line: #d5deef;
+  --accent: #284fc9;
+  --accent-tint: #e6edff;
+  --registration: #93a9d7;
+  --logo-filter: none;
+  --code-bg: #f2f5fc;
+  accent-color: var(--accent);
+}
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #101727;
+  --surface: #172137;
+  --ink: #edf2ff;
+  --muted: #acbad4;
+  --line: #30405e;
+  --accent: #9ab6ff;
+  --accent-tint: #202f51;
+  --registration: #4b628f;
+  --logo-filter: contrast(.8) brightness(1.25);
+  --code-bg: #131c30;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --paper: #101727;
+    --surface: #172137;
+    --ink: #edf2ff;
+    --muted: #acbad4;
+    --line: #30405e;
+    --accent: #9ab6ff;
+    --accent-tint: #202f51;
+    --registration: #4b628f;
+    --logo-filter: contrast(.8) brightness(1.25);
+    --code-bg: #131c30;
+  }
+}
+
+.wordmark {
+  font-family: 'Nunito Variable', sans-serif;
+  font-weight: 850;
+  line-height: .98;
+  letter-spacing: -.065em;
+}
+.wordmark span { color: var(--accent); }
+
+/* Keep the folds legible against navy, including when the site theme overrides the OS. */
+.artboard img, .sd-brand-logo { filter: var(--logo-filter); }
+
+.artboard {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1.5;
+}
+.artboard::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(var(--registration) .8px, transparent 1px);
+  background-size: 14px 14px;
+  mask-image: radial-gradient(ellipse, #0009 15%, transparent 72%);
+}
+.artboard::after {
+  content: '';
+  position: absolute;
+  inset: 8% 5%;
+  --tick: linear-gradient(var(--registration) 0 0);
+  background:
+    var(--tick) top left, var(--tick) top right, var(--tick) bottom left, var(--tick) bottom right,
+    var(--tick) top left, var(--tick) top right, var(--tick) bottom left, var(--tick) bottom right;
+  background-size: 13px 1px, 13px 1px, 13px 1px, 13px 1px, 1px 13px, 1px 13px, 1px 13px, 1px 13px;
+  background-repeat: no-repeat;
+}
+.artboard img {
+  display: block;
+  width: 60%;
+  height: auto;
+}

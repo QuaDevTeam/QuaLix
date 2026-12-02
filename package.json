@@ -2,10 +2,10 @@
   "name": "@quajs/qualix",
   "version": "0.1.0",
   "type": "module",
-  "description": "Cleanroom game video codec with lossless RGBA, perceptual VBR, strict CBR, HDR10, WebAssembly runtime, and Quack pipeline",
+  "description": "Game video codec with lossless RGBA, perceptual VBR, strict CBR, HDR10, WebAssembly runtime, and Quack pipeline",
   "license": "Apache-2.0",
   "author": "QuaDevTeam",
-  "homepage": "https://video.quaengine.com",
+  "homepage": "https://qualix.quaengine.com",
   "repository": {
     "type": "git",
     "url": "https://github.com/QuaDevTeam/QuaLix.git"
@@ -17,7 +17,7 @@
   "files": [
     "dist",
     "NOTICE",
-    "CLEANROOM.md"
+    "PROVENANCE.md"
   ],
   "exports": {
     ".": {

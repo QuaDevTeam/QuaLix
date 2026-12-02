@@ -1,6 +1,6 @@
 ---
-title: "QLX v7 bitstream specification"
-description: "QLX v7 wire layout: 32-byte header, EOF keyframe seek table, LEB128 spans, opcodes 0-8, bounded prefix residuals, adaptive outer framing, and CBR/VBR budgets."
+title: "QLX bitstream specification"
+description: "QLX wire layout: 32-byte header, EOF keyframe seek table, LEB128 spans, opcodes 0-8, bounded prefix residuals, adaptive outer framing, and CBR/VBR budgets."
 image: "/brand/qualix.png"
 order: 7
 ---
@@ -11,8 +11,7 @@ Every QLX stream contains a single constant-frame-rate video track starting at b
 
 | Offset | Type | Field |
 | ---: | --- | --- |
-| 0 | 3 bytes | ASCII `QLX` (`51 4C 58`) |
-| 3 | u8 | Bitstream version (`7`) |
+| 0–3 | 4 bytes | Fixed QLX signature `51 4C 58 07` |
 | 4 | u16 | Header size (`32`) |
 | 6 | u8 | Color profile (`1` = `Srgb8`, `2` = `Pq10`, `3` = `Hlg10`) |
 | 7 | u8 | Fixed quantization `0..4`, or `255` for adaptive framing |

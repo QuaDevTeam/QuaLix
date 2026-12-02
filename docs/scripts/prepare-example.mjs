@@ -1,4 +1,4 @@
-// Synthesize an animated 16:9 RGBA8 specimen, encode 3 QLX v7 modes, verify Rust CLI <-> WASM parity,
+// Synthesize an animated 16:9 RGBA8 specimen, encode 3 QLX modes, verify Rust CLI <-> WASM parity,
 // highlight snippets with Shiki, and bundle the self-contained WASM browser canvas preview.
 import { execFileSync } from 'node:child_process';
 import { deepStrictEqual, strictEqual } from 'node:assert/strict';
@@ -31,7 +31,7 @@ if (transpiled.diagnostics?.length) {
   throw new Error(`TypeScript example diagnostics: ${transpiled.diagnostics.map(d => d.messageText).join('; ')}`);
 }
 
-// 2. Synthesize 24 frames of 160x90 RGBA8 (animated twilight scene + straight-alpha four-point star prism HUD)
+// 2. Synthesize 24 frames of 160x90 RGBA8 (animated blue-hour scene with straight alpha)
 const width = 160;
 const height = 90;
 const frames = 24;
@@ -59,32 +59,32 @@ for (let f = 0; f < frames; f++) {
         else if (distCorner > 3.0) alpha = 128;
       }
 
-      // Sky gradient + ocean shimmer + drifting jade/amber crystal star
+      // Twilight sky and a moving band of reflected light
       const t = y / (height - 1);
-      let r = Math.round(24 + t * 52);
-      let g = Math.round(78 + (1 - t) * 76 + (x / width) * 18);
-      let b = Math.round(86 + (1 - t) * 58);
+      let r = Math.round(34 + t * 65);
+      let g = Math.round(61 + t * 68 + (x / width) * 10);
+      let b = Math.round(126 + t * 76);
 
       // Horizontal wave bands below y >= 60
       if (y >= 60) {
         const wave = Math.sin(x * 0.14 + phase + y * 0.25) * 0.5 + 0.5;
-        r = Math.round(16 + wave * 34);
-        g = Math.round(92 + wave * 56);
-        b = Math.round(88 + wave * 42);
+        r = Math.round(27 + wave * 24);
+        g = Math.round(51 + wave * 41);
+        b = Math.round(104 + wave * 67);
       }
 
-      // Crisp animated prism diamond / 4-point star
+      // Drifting starlight
       const dx = Math.abs(x - orbX);
       const dy = Math.abs(y - orbY);
       const starDist = Math.pow(dx, 0.72) + Math.pow(dy, 0.72);
       if (starDist < 8.4) {
-        r = 248;
-        g = 198;
-        b = 84;
+        r = 234;
+        g = 243;
+        b = 255;
       } else if (dx + dy < 20 && dx + dy > 16) {
-        r = 104;
-        g = 224;
-        b = 202;
+        r = 137;
+        g = 184;
+        b = 255;
       }
 
       // Sliding UI ticker bar

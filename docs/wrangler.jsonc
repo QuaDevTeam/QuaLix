@@ -7,7 +7,7 @@
   "preview_urls": false,
   "routes": [
     {
-      "pattern": "video.quaengine.com",
+      "pattern": "qualix.quaengine.com",
       "custom_domain": true
     }
   ],

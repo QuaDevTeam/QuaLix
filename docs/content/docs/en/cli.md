@@ -11,7 +11,7 @@ Build the CLI with `cargo build --release --locked -p qualix-cli` (`target/relea
 
 | Command | Synopsis | Description |
 | --- | --- | --- |
-| `encode` | `qualix encode INPUT OUT.qlx [--vbr RATE \| --cbr RATE \| --quality 0..4\|perceptual] [--profile compact\|dense\|fast\|playback\|raw-keys] [--key-interval N]` | Import any FFmpeg-supported container, QLX clip, or `--raw` stream into QLX v7 |
+| `encode` | `qualix encode INPUT OUT.qlx [--vbr RATE \| --cbr RATE \| --quality 0..4\|perceptual] [--profile compact\|dense\|fast\|playback\|raw-keys] [--key-interval N]` | Import any FFmpeg-supported container, QLX clip, or `--raw` stream into QLX |
 | `encode-raw` | `qualix encode-raw RAW OUT.qlx W H FPS COLOR [--vbr RATE \| --cbr RATE \| --quality LEVEL] [--key-interval N] [--profile NAME]` | Encode packed `RGBA8` (`srgb8`) or LE `R10G10B10A2` (`pq10` / `hlg10`) frames directly |
 | `decode` | `qualix decode IN.qlx OUT.raw\|- [gbrap10le]` | Decode an entire clip; appends `gbrap10le` planar conversion for 10-bit inputs |
 | `inspect` | `qualix inspect IN.qlx` | Validate header/index and print `ClipInfo` plus open-time heap usage |

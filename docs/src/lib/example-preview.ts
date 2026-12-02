@@ -14,9 +14,9 @@ function decodeBase64(b64: string): Uint8Array {
 }
 
 const PROFILE_LABELS: Record<ProfileKey, string> = {
-  lossless: 'QLX v7 Lossless',
-  vbr: 'QLX v7 Perceptual VBR',
-  cbr: 'QLX v7 Strict CBR',
+  lossless: 'QLX Lossless',
+  vbr: 'QLX Perceptual VBR',
+  cbr: 'QLX Strict CBR',
 };
 
 class QuaLixExample extends HTMLElement {

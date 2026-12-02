@@ -52,15 +52,15 @@
 
       <div class="telemetry-row">
         <div class="telemetry-item" data-profile="lossless">
-          <span>QLX v7 · {example.stats.rawBytes.toLocaleString()} B → <strong>{example.stats.lossless.encodedBytes.toLocaleString()} B</strong></span>
+          <span>QLX · {example.stats.rawBytes.toLocaleString()} B → <strong>{example.stats.lossless.encodedBytes.toLocaleString()} B</strong></span>
           <span class="ratio-pill">{example.stats.lossless.ratio} · Exact RGBA</span>
         </div>
         <div class="telemetry-item" data-profile="vbr">
-          <span>QLX v7 · {example.stats.rawBytes.toLocaleString()} B → <strong>{example.stats.vbr.encodedBytes.toLocaleString()} B</strong></span>
+          <span>QLX · {example.stats.rawBytes.toLocaleString()} B → <strong>{example.stats.vbr.encodedBytes.toLocaleString()} B</strong></span>
           <span class="ratio-pill">{example.stats.vbr.ratio} · Adaptive VBR</span>
         </div>
         <div class="telemetry-item" data-profile="cbr">
-          <span>QLX v7 · {example.stats.rawBytes.toLocaleString()} B → <strong>{example.stats.cbr.encodedBytes.toLocaleString()} B</strong></span>
+          <span>QLX · {example.stats.rawBytes.toLocaleString()} B → <strong>{example.stats.cbr.encodedBytes.toLocaleString()} B</strong></span>
           <span class="ratio-pill">{example.stats.cbr.ratio} · Fixed Packet CBR</span>
         </div>
       </div>

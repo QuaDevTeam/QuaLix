@@ -1,11 +1,11 @@
 ---
 title: "Quack & QPK bundling"
-description: "Configure @quajs/qualix/quack in @quajs/quack asset pipelines to bundle QLX v7 streams inside QPK packages while preserving logical paths."
+description: "Configure @quajs/qualix/quack in @quajs/quack asset pipelines to bundle QLX streams inside QPK packages while preserving logical paths."
 image: "/brand/qualix.png"
 order: 3
 ---
 
-`@quajs/qualix/quack` exports target-neutral Quack bundler helpers and plugins. When packaging QPK archives in QuaEngine, QuaLix processes single-track video assets by default into QLX v7 bitstreams while preserving existing logical asset paths.
+`@quajs/qualix/quack` exports target-neutral Quack bundler helpers and plugins. When packaging QPK archives in QuaEngine, QuaLix processes single-track video assets by default into QLX bitstreams while preserving existing logical asset paths.
 
 ## Default bundling & explicit configuration
 

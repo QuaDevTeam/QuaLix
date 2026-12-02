@@ -1,6 +1,6 @@
 ---
 title: "视频素材导入与色彩管线"
-description: "通过 qualix encode 将 MP4/MOV/WebM/MKV、VFR、隔行与 HDR10 母版转为单轨固定帧率 QLX v7，并可构建自带 FFmpeg 的离线导入包。"
+description: "通过 qualix encode 将 MP4/MOV/WebM/MKV、VFR、隔行与 HDR10 母版转为单轨固定帧率 QLX，并可构建自带 FFmpeg 的离线导入包。"
 image: "/brand/qualix.png"
 order: 5
 ---

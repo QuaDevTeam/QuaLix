@@ -11,7 +11,7 @@
 <div class="landing">
   <section class="hero" aria-labelledby="product">
     <div class="hero-copy">
-      <h1 id="product">Qua<span>Lix</span></h1>
+      <h1 id="product" class="wordmark">Qua<span>Lix</span></h1>
       <p class="headline">{context.t('qlx.headline')}</p>
       <p class="intro">{context.t('qlx.intro')}</p>
       <div class="actions">
@@ -20,7 +20,7 @@
       </div>
     </div>
     <div class="artboard">
-      <img src="/brand/prism.webp" width="736" height="736" alt={context.t('qlx.prismAlt')} fetchpriority="high" />
+      <img src="/brand/qualix.svg" width="128" height="128" alt={context.t('qlx.logoAlt')} fetchpriority="high" />
     </div>
   </section>
 
