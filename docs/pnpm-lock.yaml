@@ -153,8 +153,8 @@ importers:
         specifier: ^4.3.0
         version: 4.3.5(vite@8.4.0(@types/node@25.9.12)(esbuild@0.28.1)(jiti@2.7.0))
       svedocs:
-        specifier: 0.4.2
-        version: 0.4.2(@sveltejs/kit@2.70.4(@sveltejs/vite-plugin-svelte@7.3.2(svelte@5.59.2)(vite@8.4.0(@types/node@25.9.12)(esbuild@0.28.1)(jiti@2.7.0)))(svelte@5.59.2)(typescript@6.0.3)(vite@8.4.0(@types/node@25.9.12)(esbuild@0.28.1)(jiti@2.7.0)))(@types/node@25.9.12)(supports-color@10.2.2)(svelte@5.59.2)(vite@8.4.0(@types/node@25.9.12)(esbuild@0.28.1)(jiti@2.7.0))
+        specifier: 0.5.0
+        version: 0.5.0(@sveltejs/kit@2.70.4(@sveltejs/vite-plugin-svelte@7.3.2(svelte@5.59.2)(vite@8.4.0(@types/node@25.9.12)(esbuild@0.28.1)(jiti@2.7.0)))(svelte@5.59.2)(typescript@6.0.3)(vite@8.4.0(@types/node@25.9.12)(esbuild@0.28.1)(jiti@2.7.0)))(@types/node@25.9.12)(supports-color@10.2.2)(svelte@5.59.2)(vite@8.4.0(@types/node@25.9.12)(esbuild@0.28.1)(jiti@2.7.0))
       svelte:
         specifier: ^5.55.9
         version: 5.59.2
@@ -175,8 +175,8 @@ importers:
         specifier: 4.0.2
         version: 4.0.2
       svedocs-cli:
-        specifier: 0.4.2
-        version: 0.4.2(@sveltejs/kit@2.70.4(@sveltejs/vite-plugin-svelte@7.3.2(svelte@5.59.2)(vite@8.4.0(@types/node@25.9.12)(esbuild@0.28.1)(jiti@2.7.0)))(svelte@5.59.2)(typescript@6.0.3)(vite@8.4.0(@types/node@25.9.12)(esbuild@0.28.1)(jiti@2.7.0)))(@types/node@25.9.12)(supports-color@10.2.2)(svelte@5.59.2)(vite@8.4.0(@types/node@25.9.12)(esbuild@0.28.1)(jiti@2.7.0))
+        specifier: 0.5.0
+        version: 0.5.0(@sveltejs/kit@2.70.4(@sveltejs/vite-plugin-svelte@7.3.2(svelte@5.59.2)(vite@8.4.0(@types/node@25.9.12)(esbuild@0.28.1)(jiti@2.7.0)))(svelte@5.59.2)(typescript@6.0.3)(vite@8.4.0(@types/node@25.9.12)(esbuild@0.28.1)(jiti@2.7.0)))(@types/node@25.9.12)(supports-color@10.2.2)(svelte@5.59.2)(vite@8.4.0(@types/node@25.9.12)(esbuild@0.28.1)(jiti@2.7.0))
       svelte-check:
         specifier: ^4.7.6
         version: 4.7.9(picomatch@4.0.7)(svelte@5.59.2)(typescript@6.0.3)
@@ -1984,13 +1984,13 @@ packages:
     resolution: {integrity: sha512-SS+jx45GF1QjgEXQx4NJZV9ImqmO2NPz5FNsIHrsDjh2YsHnawpan7SNQ1o8NuhrbHZy9AZhIoCUiCeaW/C80g==, tarball: https://registry.npmjs.org/supports-color/-/supports-color-10.2.2.tgz}
     engines: {node: '>=18'}
 
-  svedocs-cli@0.4.2:
-    resolution: {integrity: sha512-MKj6gp6BVhAx7+cUIwN2R2jEGMCMzeVocvBaRB7cb4i1Pv1t2cxkgppIVbtNf4gCXDQvq4CmxS9CH7GDzwxYQw==, tarball: https://registry.npmjs.org/svedocs-cli/-/svedocs-cli-0.4.2.tgz}
+  svedocs-cli@0.5.0:
+    resolution: {integrity: sha512-qZ9jJKNrLstc2TQx2EYEwNjrCkHCo5w1eQYIxFGRATpB/Vhit0aF1zyN/PLeVE5PRu30TQwSQ+bwykutylVPdg==, tarball: https://registry.npmjs.org/svedocs-cli/-/svedocs-cli-0.5.0.tgz}
     engines: {node: '>=22.17.0'}
     hasBin: true
 
-  svedocs@0.4.2:
-    resolution: {integrity: sha512-8WYP7Uq/QLTQrS/sBRjGXlJdBNUJ7yHq29EFVJFpnXosbokebABSNg5EJ51+YEqhiVG1SGFqP256TaLsUdUnLw==, tarball: https://registry.npmjs.org/svedocs/-/svedocs-0.4.2.tgz}
+  svedocs@0.5.0:
+    resolution: {integrity: sha512-g48ATphaeHSMU25qJaW8+0AkimY6sV34HG94tgtRJxd7TRYs4509qXIEwxg6A5LdxIfMMmB5dulwV7u+0tMgjg==, tarball: https://registry.npmjs.org/svedocs/-/svedocs-0.5.0.tgz}
     engines: {node: '>=22.17.0'}
     peerDependencies:
       '@sveltejs/kit': '>=3.0.1'
@@ -4006,11 +4006,11 @@ snapshots:
 
   supports-color@10.2.2: {}
 
-  svedocs-cli@0.4.2(@sveltejs/kit@2.70.4(@sveltejs/vite-plugin-svelte@7.3.2(svelte@5.59.2)(vite@8.4.0(@types/node@25.9.12)(esbuild@0.28.1)(jiti@2.7.0)))(svelte@5.59.2)(typescript@6.0.3)(vite@8.4.0(@types/node@25.9.12)(esbuild@0.28.1)(jiti@2.7.0)))(@types/node@25.9.12)(supports-color@10.2.2)(svelte@5.59.2)(vite@8.4.0(@types/node@25.9.12)(esbuild@0.28.1)(jiti@2.7.0)):
+  svedocs-cli@0.5.0(@sveltejs/kit@2.70.4(@sveltejs/vite-plugin-svelte@7.3.2(svelte@5.59.2)(vite@8.4.0(@types/node@25.9.12)(esbuild@0.28.1)(jiti@2.7.0)))(svelte@5.59.2)(typescript@6.0.3)(vite@8.4.0(@types/node@25.9.12)(esbuild@0.28.1)(jiti@2.7.0)))(@types/node@25.9.12)(supports-color@10.2.2)(svelte@5.59.2)(vite@8.4.0(@types/node@25.9.12)(esbuild@0.28.1)(jiti@2.7.0)):
     dependencies:
       commander: 15.1.0
       cross-spawn: 8.0.0
-      svedocs: 0.4.2(@sveltejs/kit@2.70.4(@sveltejs/vite-plugin-svelte@7.3.2(svelte@5.59.2)(vite@8.4.0(@types/node@25.9.12)(esbuild@0.28.1)(jiti@2.7.0)))(svelte@5.59.2)(typescript@6.0.3)(vite@8.4.0(@types/node@25.9.12)(esbuild@0.28.1)(jiti@2.7.0)))(@types/node@25.9.12)(supports-color@10.2.2)(svelte@5.59.2)(vite@8.4.0(@types/node@25.9.12)(esbuild@0.28.1)(jiti@2.7.0))
+      svedocs: 0.5.0(@sveltejs/kit@2.70.4(@sveltejs/vite-plugin-svelte@7.3.2(svelte@5.59.2)(vite@8.4.0(@types/node@25.9.12)(esbuild@0.28.1)(jiti@2.7.0)))(svelte@5.59.2)(typescript@6.0.3)(vite@8.4.0(@types/node@25.9.12)(esbuild@0.28.1)(jiti@2.7.0)))(@types/node@25.9.12)(supports-color@10.2.2)(svelte@5.59.2)(vite@8.4.0(@types/node@25.9.12)(esbuild@0.28.1)(jiti@2.7.0))
     transitivePeerDependencies:
       - '@sveltejs/kit'
       - '@types/node'
@@ -4018,7 +4018,7 @@ snapshots:
       - svelte
       - vite
 
-  svedocs@0.4.2(@sveltejs/kit@2.70.4(@sveltejs/vite-plugin-svelte@7.3.2(svelte@5.59.2)(vite@8.4.0(@types/node@25.9.12)(esbuild@0.28.1)(jiti@2.7.0)))(svelte@5.59.2)(typescript@6.0.3)(vite@8.4.0(@types/node@25.9.12)(esbuild@0.28.1)(jiti@2.7.0)))(@types/node@25.9.12)(supports-color@10.2.2)(svelte@5.59.2)(vite@8.4.0(@types/node@25.9.12)(esbuild@0.28.1)(jiti@2.7.0)):
+  svedocs@0.5.0(@sveltejs/kit@2.70.4(@sveltejs/vite-plugin-svelte@7.3.2(svelte@5.59.2)(vite@8.4.0(@types/node@25.9.12)(esbuild@0.28.1)(jiti@2.7.0)))(svelte@5.59.2)(typescript@6.0.3)(vite@8.4.0(@types/node@25.9.12)(esbuild@0.28.1)(jiti@2.7.0)))(@types/node@25.9.12)(supports-color@10.2.2)(svelte@5.59.2)(vite@8.4.0(@types/node@25.9.12)(esbuild@0.28.1)(jiti@2.7.0)):
     dependencies:
       '@resvg/resvg-js': 2.6.2
       '@sveltejs/kit': 2.70.4(@sveltejs/vite-plugin-svelte@7.3.2(svelte@5.59.2)(vite@8.4.0(@types/node@25.9.12)(esbuild@0.28.1)(jiti@2.7.0)))(svelte@5.59.2)(typescript@6.0.3)(vite@8.4.0(@types/node@25.9.12)(esbuild@0.28.1)(jiti@2.7.0))

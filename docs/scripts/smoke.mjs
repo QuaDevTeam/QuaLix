@@ -232,13 +232,19 @@ try {
       await page.locator('.sd-theme-toggle').click();
       await page.waitForFunction(expected => document.documentElement.dataset.theme === expected, mode === 'dark' ? 'light' : 'dark');
       await page.locator('.sd-scope-trigger').click();
+      const scopeMenu = page.locator('.sd-scope-options');
+      await scopeMenu.waitFor();
+      assert.ok(await scopeMenu.evaluate(el => parseFloat(getComputedStyle(el).borderTopLeftRadius) >= 12));
       await page.getByRole('menuitemradio', { name: lang === 'zh' ? 'English' : '简体中文' }).click();
       await page.waitForURL(url => url.pathname.replace(/\/$/, '') === (lang === 'zh' ? '/docs/en/typescript' : '/docs/typescript'));
       await page.locator('.sd-search-trigger').click();
       await page.getByRole('combobox').fill('Decoder');
       const result = page.getByRole('option').first();
       await result.waitFor();
-      const mismatchedColors = await page.getByRole('dialog').evaluate(dialog => {
+      const searchDialog = page.getByRole('dialog');
+      await page.locator('.site-search-footer').waitFor();
+      assert.ok(await searchDialog.evaluate(el => parseFloat(getComputedStyle(el).borderTopLeftRadius) >= 16));
+      const mismatchedColors = await searchDialog.evaluate(dialog => {
         const search = getComputedStyle(dialog);
         const nav = getComputedStyle(document.querySelector('.sd-topbar'));
         return ['--sd-accent', '--sd-panel'].filter(token => search.getPropertyValue(token) !== nav.getPropertyValue(token));
@@ -247,7 +253,7 @@ try {
       const href = await result.getAttribute('href');
       assert.equal(new URL(href, origin).pathname.includes('/en/'), lang === 'zh');
       await result.click();
-      await page.getByRole('dialog').waitFor({ state: 'hidden' });
+      await searchDialog.waitFor({ state: 'hidden' });
       await ctx.close();
     }
   }
@@ -267,6 +273,15 @@ try {
     await page.locator('.sd-topbar-menu.sd-open').waitFor();
     await menu.click();
     await page.locator('.sd-topbar-menu.sd-open').waitFor({ state: 'hidden' });
+    await page.locator('.sd-topbar-menu[data-state="closed"]').waitFor({ state: 'attached' });
+    if (path.startsWith('/docs/')) {
+      const tocSummary = page.locator('.sd-mobile-toc summary');
+      await tocSummary.click();
+      await page.locator('.sd-mobile-toc[data-state="open"]').waitFor();
+      await tocSummary.click();
+      await page.locator('.sd-mobile-toc[data-state="closed"]').waitFor({ state: 'attached' });
+      assert.equal(await page.locator('.sd-mobile-toc').evaluate(el => el.open), false);
+    }
   }
   await mobile.close();
   assert.deepEqual(errors, []);

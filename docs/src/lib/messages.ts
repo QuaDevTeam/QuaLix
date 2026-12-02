@@ -24,6 +24,10 @@ export const en = {
   'nav.quack': 'Quack',
   'nav.api': 'API',
   'footer.text': '{site} · Apache-2.0',
+  'search.hint.navigate': 'Navigate',
+  'search.hint.open': 'Open',
+  'search.hint.close': 'Close',
+  'search.count': '{count} matches',
 };
 
 export const zh = {
@@ -74,6 +78,10 @@ export const zh = {
   'search.indexError': '索引加载失败，请重试。',
   'search.empty': '没有找到匹配的文档。',
   'search.failed': '搜索失败，请重试。',
+  'search.hint.navigate': '上下切换',
+  'search.hint.open': '回车打开',
+  'search.hint.close': '关闭',
+  'search.count': '{count} 项结果',
   'toc.label': '本页目录',
   'heading.anchor': '复制本节链接',
   'article.kind.doc': '开发文档',

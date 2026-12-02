@@ -6,7 +6,7 @@ import config from './svedocs.config.ts';
 
 export default defineConfig({
   plugins: [
-    svedocs({ config, theme: { components: { Footer: '$lib/Footer.svelte' } } }),
+    svedocs({ config, theme: { components: { Footer: '$lib/Footer.svelte', SearchPopup: '$lib/SearchPopup.svelte' } } }),
     tailwindcss(),
     sveltekit()
   ]
