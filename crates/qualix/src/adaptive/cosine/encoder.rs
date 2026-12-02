@@ -1,4 +1,4 @@
-//! Rate-distortion encoder for QLX v7 adaptive cosine pictures.
+//! Rate-distortion encoder for QLX adaptive cosine pictures.
 use super::super::{layout, put_rgb, rgb, search::distortion};
 use super::coder::{
     CTX_AQ, CTX_BLK_MODE, CTX_BLK_SKIP, CTX_CBF, CTX_CCC, CTX_CCC_COLOR, CTX_CCC_MAP, CTX_CCC_REM,

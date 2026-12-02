@@ -65,7 +65,7 @@ export function getQuaLixWasmBytes(): Uint8Array {
 }
 
 /**
- * Instantiate the cleanroom QuaLix WebAssembly decoder asynchronously once and memoize it.
+ * Instantiate the QuaLix WebAssembly decoder asynchronously once and memoize it.
  */
 export async function initQuaLixWasm(): Promise<QuaLixWasmExports> {
   if (cachedInstance) {
@@ -85,7 +85,7 @@ export async function initQuaLixWasm(): Promise<QuaLixWasmExports> {
 }
 
 /**
- * Synchronously instantiate the cleanroom QuaLix WASM exports where supported (Node.js / Worker).
+ * Synchronously instantiate the QuaLix WASM exports where supported (Node.js / Worker).
  */
 export function getQuaLixWasmSync(): QuaLixWasmExports {
   if (cachedInstance) {

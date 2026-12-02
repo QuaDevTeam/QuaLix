@@ -274,7 +274,7 @@ function chooseDefaultVbrBitrate(probe: ProbeSummary): string {
 }
 
 /**
- * Transcode an input video buffer (`MP4`, `WEBM`, `MOV`, `MKV`, `OGV`, or `QLX`) into a `.qlx` v7 buffer.
+ * Transcode an input video buffer (`MP4`, `WEBM`, `MOV`, `MKV`, `OGV`, or `QLX`) into a `.qlx` buffer.
  */
 export async function transcodeVideoBufferToQlx(
   input: Uint8Array,
@@ -426,7 +426,7 @@ function updateAssetWithQlx<T extends QuackAssetLike>(
 }
 
 /**
- * Batch-transcode matching `video` assets in a Quack bundle into QLX v7 streams.
+ * Batch-transcode matching `video` assets in a Quack bundle into QLX streams.
  */
 export async function packVideoAssetsWithQuaLix<T extends QuackAssetLike>(
   assets: readonly T[],
@@ -471,7 +471,7 @@ export async function packVideoAssetsWithQuaLix<T extends QuackAssetLike>(
 }
 
 /**
- * Ordinary Quack asset-bundling plugin for `.qlx` v7 video encoding.
+ * Ordinary Quack asset-bundling plugin for `.qlx` video encoding.
  * Safe for all targets without introducing target-core dependencies.
  */
 export class QuaLixPlugin {

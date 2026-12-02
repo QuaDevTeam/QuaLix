@@ -198,7 +198,7 @@ function buildRuntimeFromExports(api: QuaLixWasmExports): QuaLixRuntime {
       }
 
       if (status !== 0) {
-        throw new Error('Invalid QLX v7 bitstream, read failure, or insufficient working-set budget')
+        throw new Error('Invalid QLX bitstream, read failure, or insufficient working-set budget')
       }
 
       const words = new Uint32Array(api.memory.buffer, slots, 9)
@@ -316,7 +316,7 @@ function buildRuntimeFromExports(api: QuaLixWasmExports): QuaLixRuntime {
 }
 
 /**
- * Load and cache the cleanroom QuaLix WebAssembly decoder runtime asynchronously.
+ * Load and cache the QuaLix WebAssembly decoder runtime asynchronously.
  */
 export async function loadQuaLixRuntime(): Promise<QuaLixRuntime> {
   return buildRuntimeFromExports(await initQuaLixWasm())
@@ -330,7 +330,7 @@ export function getQuaLixRuntimeSync(): QuaLixRuntime {
 }
 
 /**
- * Open a `.qlx` v7 buffer in WASM with optional working-set budget.
+ * Open a `.qlx` buffer in WASM with optional working-set budget.
  */
 export async function openQuaLix(
   bytes: Uint8Array,
@@ -341,7 +341,7 @@ export async function openQuaLix(
 }
 
 /**
- * Decode a single frame from an encoded `.qlx` v7 buffer and return an owned RGBA8 buffer + metadata.
+ * Decode a single frame from an encoded `.qlx` buffer and return an owned RGBA8 buffer + metadata.
  */
 export async function decodeQuaLixFrame(
   bytes: Uint8Array,

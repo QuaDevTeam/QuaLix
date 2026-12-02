@@ -13,7 +13,7 @@ qualix = { version = "0.1.0", default-features = false }
 
 ## 元数据与常量（`qualix::format`）
 
-- `SIGNATURE: [u8; 3] = *b"QLX"` · `FORMAT_VERSION: u8 = 7` · `ADAPTIVE_QUANTIZATION: u8 = 255` · `MAX_FRAMES: u32 = 1 << 24` · `DEFAULT_BUDGET: usize = 160 * 1024 * 1024`
+- `SIGNATURE: [u8; 3] = *b"QLX"` · `FORMAT_VERSION: u8` · `ADAPTIVE_QUANTIZATION: u8 = 255` · `MAX_FRAMES: u32 = 1 << 24` · `DEFAULT_BUDGET: usize = 160 * 1024 * 1024`
 - `enum Color { Srgb8 = 1, Pq10 = 2, Hlg10 = 3 }`
 - `struct ClipInfo`：字段包含 `width`、`height`、`fps_num`、`fps_den`、`frames`、`key_interval`、`color`、`drop_bits`；公开方法 `frame_bytes(self)`、`validate(self)`、`ClipInfo::read(r: &mut impl Read)`。
 

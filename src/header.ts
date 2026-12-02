@@ -75,7 +75,7 @@ export function colorProfileToCode(color: QuaLixColorProfile): 1 | 2 | 3 {
 }
 
 /**
- * Fast signature check for QLX v7 streams (`51 4C 58 07`).
+ * Fast signature check for QLX streams (`51 4C 58 07`).
  * Zero WASM or DOM dependencies; safe in bare JS/QuickJS realms.
  */
 export function isQuaLix(input: ArrayBufferView | ArrayBuffer): boolean {
@@ -88,8 +88,8 @@ export function isQuaLix(input: ArrayBufferView | ArrayBuffer): boolean {
 }
 
 /**
- * Pure-JS 32-byte header inspection for QLX v7 payloads without instantiating WASM.
- * Rejects any non-v7 bitstream version explicitly per the single-version specification.
+ * Pure-JS 32-byte header inspection for QLX payloads without instantiating WASM.
+ * Throws if the format signature or header fields are invalid.
  */
 export function inspectQuaLix(input: ArrayBufferView | ArrayBuffer): QuaLixHeaderInfo {
   const bytes = toUint8View(input)

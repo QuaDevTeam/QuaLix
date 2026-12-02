@@ -1,6 +1,6 @@
 ---
 title: "Rust Crate API"
-description: "Public symbols for the cleanroom Rust crate qualix: ClipInfo, Color, Decoder, Frame, MemoryUsage, Encoder, and RateMode."
+description: "Public symbols for the Rust crate qualix: ClipInfo, Color, Decoder, Frame, MemoryUsage, Encoder, and RateMode."
 image: "/brand/qualix.png"
 order: 12
 ---
@@ -13,7 +13,7 @@ qualix = { version = "0.1.0", default-features = false }
 
 ## Metadata & constants
 
-- `SIGNATURE: [u8; 3] = *b"QLX"`, `FORMAT_VERSION: u8 = 7`, `ADAPTIVE_QUANTIZATION: u8 = 255`, `MAX_FRAMES: u32 = 1 << 24`, `DEFAULT_BUDGET: usize = 160 * 1024 * 1024`
+- `SIGNATURE: [u8; 3] = *b"QLX"`, `FORMAT_VERSION: u8`, `ADAPTIVE_QUANTIZATION: u8 = 255`, `MAX_FRAMES: u32 = 1 << 24`, `DEFAULT_BUDGET: usize = 160 * 1024 * 1024`
 - `enum Color { Srgb8 = 1, Pq10 = 2, Hlg10 = 3 }`
 - `struct ClipInfo` (`width`, `height`, `fps_num`, `fps_den`, `frames`, `key_interval`, `color`, `drop_bits`) with `frame_bytes()`, `validate()`, and `ClipInfo::read(&mut impl Read)`.
 

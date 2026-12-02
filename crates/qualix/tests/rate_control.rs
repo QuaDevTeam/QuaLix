@@ -164,7 +164,7 @@ fn one_frame(body: &[u8], w: u32, height: u32) -> Vec<u8> {
 }
 #[test]
 fn independent_adaptive_vectors_and_invalid_boundaries() {
-    // Minimal v7 cosine key packet: Dc intra with zero residuals fills midpoint 128 grey.
+    // Minimal cosine key packet: Dc intra with zero residuals fills midpoint 128 grey.
     let tile = one_frame(&[8, 1, 127, 4, 0, 0, 0, 0, 0, 0, 0], 3, 2);
     let frame = [128, 128, 128, 127].repeat(6);
     assert_eq!(

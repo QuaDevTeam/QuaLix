@@ -51,7 +51,7 @@ function makeRawClip(width: number, height: number, frames: number, hdr = false)
 }
 
 describe('@quajs/qualix header, WASM decoder, web player, and Quack pipeline', () => {
-  it('parses QLX v7 headers and rejects non-v7 or malformed headers', async () => {
+  it('parses QLX headers and rejects unsupported signatures or malformed headers', async () => {
     const work = await mkdtemp(join(tmpdir(), 'qualix-test-hdr-'))
     try {
       const cli = await resolveQuaLixCliBinary()
@@ -85,7 +85,7 @@ describe('@quajs/qualix header, WASM decoder, web player, and Quack pipeline', (
     }
   })
 
-  it('decodes lossless, VBR, CBR, and PQ10 HDR QLX v7 bitstreams via WASM with bit-exact Rust CLI parity', async () => {
+  it('decodes lossless, VBR, CBR, and PQ10 HDR QLX bitstreams via WASM with bit-exact Rust CLI parity', async () => {
     const work = await mkdtemp(join(tmpdir(), 'qualix-test-wasm-'))
     try {
       const cli = await resolveQuaLixCliBinary()

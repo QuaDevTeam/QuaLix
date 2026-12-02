@@ -295,7 +295,7 @@ export interface QuaLixVideoElementAttachment {
 }
 
 /**
- * Bind decoded `.qlx` v7 video playback seamlessly onto an existing `<video>` element so DOM renderers,
+ * Bind decoded `.qlx` video playback seamlessly onto an existing `<video>` element so DOM renderers,
  * Vue/React/Svelte wrappers, masks, shader canvas snapshots (`__quaQualixCanvas`), `loop`, `playbackRate`,
  * `currentTime` seeking, and `ended`/`error` DOM events work identically to native `<video>` sources.
  */

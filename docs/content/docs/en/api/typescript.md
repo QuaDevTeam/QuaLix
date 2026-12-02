@@ -7,10 +7,10 @@ order: 11
 
 ## `@quajs/qualix/header` (Zero-WASM pure JS)
 
-- `isQuaLix(input: ArrayBufferView | ArrayBuffer): boolean` — Validates the 4-byte QLX v7 signature (`51 4C 58 07`).
-- `inspectQuaLix(input: ArrayBufferView | ArrayBuffer): QuaLixHeaderInfo` — Parses the 32-byte header without WASM; rejects any non-v7 bitstream explicitly.
+- `isQuaLix(input: ArrayBufferView | ArrayBuffer): boolean` — Validates the 4-byte QLX signature (`51 4C 58 07`).
+- `inspectQuaLix(input: ArrayBufferView | ArrayBuffer): QuaLixHeaderInfo` — Parses the 32-byte header without WASM; throws on an invalid signature or header field.
 - `colorCodeToProfile(code)` / `colorProfileToCode(color)` — Converts wire byte codes `1..3` to `'srgb8' | 'pq10' | 'hlg10'`.
-- Constants: `QLX_MAGIC`, `QLX_FORMAT_VERSION = 7`, `QLX_HEADER_SIZE = 32`, `QLX_MIME_TYPE = 'video/x-qualix'`, `QLX_DEFAULT_BUDGET`, `QLX_ADAPTIVE_QUANTIZATION = 255`.
+- Constants: `QLX_MAGIC`, `QLX_FORMAT_VERSION`, `QLX_HEADER_SIZE = 32`, `QLX_MIME_TYPE = 'video/x-qualix'`, `QLX_DEFAULT_BUDGET`, `QLX_ADAPTIVE_QUANTIZATION = 255`.
 
 ## `@quajs/qualix` (Inline WASM decoder)
 

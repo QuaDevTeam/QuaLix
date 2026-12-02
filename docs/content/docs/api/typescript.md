@@ -7,10 +7,10 @@ order: 11
 
 ## `@quajs/qualix/header`（零 WASM 纯 JS）
 
-- `isQuaLix(input: ArrayBufferView | ArrayBuffer): boolean` — 检验 4 字节 QLX v7 签名（`51 4C 58 07`）。
-- `inspectQuaLix(input: ArrayBufferView | ArrayBuffer): QuaLixHeaderInfo` — 解析完整 32 字节小端文件头；遇到非第 7 版或非法字段立即抛出错误。
+- `isQuaLix(input: ArrayBufferView | ArrayBuffer): boolean` — 检验 4 字节 QLX 签名（`51 4C 58 07`）。
+- `inspectQuaLix(input: ArrayBufferView | ArrayBuffer): QuaLixHeaderInfo` — 解析完整 32 字节小端文件头；签名不匹配或字段无效时抛出错误。
 - `colorCodeToProfile(code: number)` / `colorProfileToCode(color)` — 在 `1/2/3` 与 `'srgb8' | 'pq10' | 'hlg10'` 间转换。
-- 常量：`QLX_MAGIC`、`QLX_FORMAT_VERSION = 7`、`QLX_HEADER_SIZE = 32`、`QLX_MIME_TYPE = 'video/x-qualix'`、`QLX_DEFAULT_BUDGET`、`QLX_ADAPTIVE_QUANTIZATION = 255`。
+- 常量：`QLX_MAGIC`、`QLX_FORMAT_VERSION`、`QLX_HEADER_SIZE = 32`、`QLX_MIME_TYPE = 'video/x-qualix'`、`QLX_DEFAULT_BUDGET`、`QLX_ADAPTIVE_QUANTIZATION = 255`。
 
 ## `@quajs/qualix`（内联 WASM 解码器）
 
