@@ -1,11 +1,11 @@
+import type { QuackAssetLike } from '../src/quack.js'
 import { execFileSync } from 'node:child_process'
-import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import {
   decodeQuaLixFrame,
   getQuaLixRuntimeSync,
@@ -91,82 +91,89 @@ describe('@quajs/qualix header, WASM decoder, web player, and Quack pipeline', (
     }
   })
 
-  it('decodes lossless, VBR, CBR, and PQ10 HDR QLX bitstreams via WASM with bit-exact Rust CLI parity', async () => {
-    const work = await mkdtemp(join(tmpdir(), 'qualix-test-wasm-'))
-    try {
-      const rawPath = join(work, 'synth.raw')
-      const losslessPath = join(work, 'lossless.qlx')
-      const vbrPath = join(work, 'vbr.qlx')
-      const cbrPath = join(work, 'cbr.qlx')
-      const pqRawPath = join(work, 'pq.raw')
-      const pqQlxPath = join(work, 'pq.qlx')
+  describe('WASM decoder parity with the Rust CLI', () => {
+    let work: string
+    const fixture = (name: string) => join(work, name)
+    const frameBytes = 96 * 64 * 4
+    const rateCases = [{ mode: 'vbr', rate: '120k' }, { mode: 'cbr', rate: '260k' }]
 
-      execFileSync(cli, ['synth', rawPath, '96', '64', '12', 'srgb8', 'pan'])
-      execFileSync(cli, ['encode-raw', rawPath, losslessPath, '96', '64', '24', 'srgb8', '6', '0', 'compact'])
-      execFileSync(cli, ['encode-raw', rawPath, vbrPath, '96', '64', '24', 'srgb8', '--vbr', '120k', '--key-interval', '6'])
-      execFileSync(cli, ['encode-raw', rawPath, cbrPath, '96', '64', '24', 'srgb8', '--cbr', '260k', '--key-interval', '6'])
-      execFileSync(cli, ['synth', pqRawPath, '48', '32', '6', 'pq10', 'cuts'])
-      execFileSync(cli, ['encode-raw', pqRawPath, pqQlxPath, '48', '32', '60000/1001', 'pq10', '6', '0', 'compact'])
+    beforeAll(async () => {
+      // Native encoding and reference decoding run once, outside the WASM test deadlines.
+      work = await mkdtemp(join(tmpdir(), 'qualix-test-wasm-'))
+      const runCli = (...args: string[]) => execFileSync(cli, args, { timeout: 30_000 })
+      const raw = fixture('synth.raw')
+      runCli('synth', raw, '96', '64', '12', 'srgb8', 'pan')
+      runCli('encode-raw', raw, fixture('lossless.qlx'), '96', '64', '24', 'srgb8', '6', '0', 'compact')
 
-      const originalRaw = await readFile(rawPath)
-      const losslessBytes = new Uint8Array(await readFile(losslessPath))
-      const frameBytes = 96 * 64 * 4
-
-      // Verify synchronous runtime & full-buffer lossless decode
-      const syncRt = getQuaLixRuntimeSync()
-      const clipLossless = syncRt.open(losslessBytes)
-      for (let i = 0; i < clipLossless.info.frames; i++) {
-        const frame = clipLossless.decode(i)
-        const expected = originalRaw.subarray(i * frameBytes, (i + 1) * frameBytes)
-        expect(Buffer.compare(frame.pixels, expected)).toBe(0)
+      for (const { mode, rate } of rateCases) {
+        const encoded = fixture(`${mode}.qlx`)
+        runCli('encode-raw', raw, encoded, '96', '64', '24', 'srgb8', `--${mode}`, rate, '--key-interval', '6')
+        runCli('decode', encoded, fixture(`${mode}.ref.raw`))
       }
-      clipLossless.close()
 
-      // Verify streaming openReader + VBR + CBR parity with CLI decode
-      for (const path of [vbrPath, cbrPath]) {
-        const refRawOut = `${path}.ref.raw`
-        execFileSync(cli, ['decode', path, refRawOut])
-        const refRaw = await readFile(refRawOut)
-        const qlxBytes = new Uint8Array(await readFile(path))
+      const pqRaw = fixture('pq.raw')
+      runCli('synth', pqRaw, '48', '32', '6', 'pq10', 'cuts')
+      runCli('encode-raw', pqRaw, fixture('pq.qlx'), '48', '32', '60000/1001', 'pq10', '6', '0', 'compact')
+    }, 60_000)
 
-        const streamed = syncRt.openReader(qlxBytes.byteLength, (offset, target) => {
-          const end = Math.min(qlxBytes.byteLength, offset + target.byteLength)
-          const slice = qlxBytes.subarray(offset, end)
-          target.set(slice)
-          return slice.byteLength
-        })
-        expect(streamed.info.quantization).toBe('adaptive')
+    afterAll(async () => {
+      if (work) await rm(work, { recursive: true, force: true })
+    })
 
-        // Seek out-of-order and decode all frames
-        for (const i of [11, 0, 7, 3, 11]) {
-          const frame = streamed.decode(i)
-          const gotHash = createHash('sha256').update(frame.pixels).digest('hex')
-          const refHash = createHash('sha256').update(refRaw.subarray(i * frameBytes, (i + 1) * frameBytes)).digest('hex')
-          expect(gotHash).toBe(refHash)
+    it('decodes every lossless frame and reads a single frame by index', async () => {
+      const original = await readFile(fixture('synth.raw'))
+      const bytes = new Uint8Array(await readFile(fixture('lossless.qlx')))
+      const clip = getQuaLixRuntimeSync().open(bytes)
+      try {
+        expect(clip.info.frames).toBe(12)
+        for (let i = 0; i < clip.info.frames; i++) {
+          const expected = original.subarray(i * frameBytes, (i + 1) * frameBytes)
+          expect(Buffer.compare(clip.decode(i).pixels, expected), `frame ${i}`).toBe(0)
         }
-        streamed.close()
+      }
+      finally {
+        clip.close()
       }
 
-      // Verify PQ10 HDR exact bit decode & RGBA8 unpacking helper
-      const pqRaw = await readFile(pqRawPath)
-      const pqBytes = new Uint8Array(await readFile(pqQlxPath))
-      const pqClip = await openQuaLix(pqBytes)
-      expect(pqClip.info.color).toBe('pq10')
-      expect(pqClip.info.isHdr).toBe(true)
-      const f0 = pqClip.decode(0)
-      expect(Buffer.compare(f0.pixels, pqRaw.subarray(0, 48 * 32 * 4))).toBe(0)
-      const rgba8 = f0.toRgba8()
-      const manual = unpackRgb10A2ToRgba8(f0.pixels, 48 * 32)
-      expect(rgba8).toEqual(manual)
-      pqClip.close()
+      const single = await decodeQuaLixFrame(bytes, 5)
+      const rgba = Buffer.from(single.rgba8.buffer, single.rgba8.byteOffset, single.rgba8.byteLength)
+      expect(Buffer.compare(rgba, original.subarray(5 * frameBytes, 6 * frameBytes))).toBe(0)
+    })
 
-      // Verify single-frame convenience API
-      const single = await decodeQuaLixFrame(losslessBytes, 5)
-      expect(Buffer.compare(Buffer.from(single.rgba8.buffer, single.rgba8.byteOffset, single.rgba8.byteLength), originalRaw.subarray(5 * frameBytes, 6 * frameBytes))).toBe(0)
-    }
-    finally {
-      await rm(work, { recursive: true, force: true })
-    }
+    it.each(rateCases)('matches native $mode frames when seeking out of order', async ({ mode }) => {
+      const reference = await readFile(fixture(`${mode}.ref.raw`))
+      const bytes = new Uint8Array(await readFile(fixture(`${mode}.qlx`)))
+      const clip = getQuaLixRuntimeSync().openReader(bytes.byteLength, (offset, target) => {
+        const slice = bytes.subarray(offset, offset + target.byteLength)
+        target.set(slice)
+        return slice.byteLength
+      })
+      try {
+        expect(clip.info.quantization).toBe('adaptive')
+        for (const i of [11, 0, 7, 3, 11]) {
+          const expected = reference.subarray(i * frameBytes, (i + 1) * frameBytes)
+          expect(Buffer.compare(clip.decode(i).pixels, expected), `frame ${i}`).toBe(0)
+        }
+      }
+      finally {
+        clip.close()
+      }
+    })
+
+    it('preserves PQ10 HDR samples and unpacks the decoded frame to RGBA8', async () => {
+      const reference = await readFile(fixture('pq.raw'))
+      const clip = await openQuaLix(new Uint8Array(await readFile(fixture('pq.qlx'))))
+      try {
+        expect(clip.info.color).toBe('pq10')
+        expect(clip.info.isHdr).toBe(true)
+        const frame = clip.decode(0)
+        expect(Buffer.compare(frame.pixels, reference.subarray(0, 48 * 32 * 4))).toBe(0)
+        expect(frame.toRgba8()).toEqual(unpackRgb10A2ToRgba8(frame.pixels, 48 * 32))
+      }
+      finally {
+        clip.close()
+      }
+    })
   })
 
   it('drives QuaLixCanvasPlayer and attachQuaLixToVideoElement cleanly', async () => {
@@ -256,7 +263,7 @@ describe('@quajs/qualix header, WASM decoder, web player, and Quack pipeline', (
       const qlxBytes = await readFile(qlxPath)
 
       const mockVideo = Buffer.from('not-a-real-mp4-video')
-      const result = await packVideoAssetsWithQuaLix([
+      const result = await packVideoAssetsWithQuaLix<QuackAssetLike>([
         {
           name: 'intro/sample.qlx',
           path: qlxPath,
@@ -299,7 +306,7 @@ describe('@quajs/qualix header, WASM decoder, web player, and Quack pipeline', (
       const demoMp4 = resolve(ROOT_DIR, '../../demo/assets/video/qa-media/motion.mp4')
       if (existsSync(demoMp4)) {
         const mp4Bytes = await readFile(demoMp4)
-        const packed = await packVideoAssetsWithQuaLix([
+        const packed = await packVideoAssetsWithQuaLix<QuackAssetLike>([
           {
             name: 'qa-media/motion.mp4',
             path: demoMp4,
