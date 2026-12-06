@@ -5,7 +5,7 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import {
   decodeQuaLixFrame,
   getQuaLixRuntimeSync,
@@ -51,10 +51,16 @@ function makeRawClip(width: number, height: number, frames: number, hdr = false)
 }
 
 describe('@quajs/qualix header, WASM decoder, web player, and Quack pipeline', () => {
+  let cli: string
+
+  beforeAll(async () => {
+    // A source checkout builds the release encoder on first use.
+    cli = await resolveQuaLixCliBinary()
+  }, 180_000)
+
   it('parses QLX headers and rejects unsupported signatures or malformed headers', async () => {
     const work = await mkdtemp(join(tmpdir(), 'qualix-test-hdr-'))
     try {
-      const cli = await resolveQuaLixCliBinary()
       const rawPath = join(work, 'clip.raw')
       const qlxPath = join(work, 'clip.qlx')
       execFileSync(cli, ['synth', rawPath, '64', '48', '8', 'srgb8', 'ui'])
@@ -88,7 +94,6 @@ describe('@quajs/qualix header, WASM decoder, web player, and Quack pipeline', (
   it('decodes lossless, VBR, CBR, and PQ10 HDR QLX bitstreams via WASM with bit-exact Rust CLI parity', async () => {
     const work = await mkdtemp(join(tmpdir(), 'qualix-test-wasm-'))
     try {
-      const cli = await resolveQuaLixCliBinary()
       const rawPath = join(work, 'synth.raw')
       const losslessPath = join(work, 'lossless.qlx')
       const vbrPath = join(work, 'vbr.qlx')
@@ -167,7 +172,6 @@ describe('@quajs/qualix header, WASM decoder, web player, and Quack pipeline', (
   it('drives QuaLixCanvasPlayer and attachQuaLixToVideoElement cleanly', async () => {
     const work = await mkdtemp(join(tmpdir(), 'qualix-test-web-'))
     try {
-      const cli = await resolveQuaLixCliBinary()
       const rawPath = join(work, 'web.raw')
       const qlxPath = join(work, 'web.qlx')
       const raw = makeRawClip(32, 24, 6, false)
@@ -245,7 +249,6 @@ describe('@quajs/qualix header, WASM decoder, web player, and Quack pipeline', (
   it('transcodes real video via packVideoAssetsWithQuaLix and preserves muxed-audio or mock passthrough', async () => {
     const work = await mkdtemp(join(tmpdir(), 'qualix-test-quack-'))
     try {
-      const cli = await resolveQuaLixCliBinary()
       const rawPath = join(work, 'sample.raw')
       const qlxPath = join(work, 'sample.qlx')
       execFileSync(cli, ['synth', rawPath, '64', '36', '10', 'srgb8', 'ui'])
