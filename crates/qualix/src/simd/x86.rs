@@ -7,7 +7,7 @@ use std::arch::x86_64::*;
 // SSE4.1 (128-bit) kernels — works on virtually all x86_64 CPUs since 2008
 // ============================================================================
 
-#[inline(always)]
+#[inline]
 #[target_feature(enable = "sse4.1")]
 unsafe fn transpose4x4_sse(r0: &mut __m128i, r1: &mut __m128i, r2: &mut __m128i, r3: &mut __m128i) {
     let t0 = _mm_unpacklo_epi32(*r0, *r1);
@@ -132,7 +132,7 @@ pub(crate) unsafe fn wiener_16bytes_avx2(
     }
 }
 
-#[inline(always)]
+#[inline]
 #[target_feature(enable = "sse4.1")]
 unsafe fn interp4_16bytes_sse41(
     p0: __m128i,
@@ -506,7 +506,7 @@ pub(crate) unsafe fn separate_lanes_sse41(
 // AVX2 (256-bit) DCT/IDCT kernels — 8 i32 lanes per instruction!
 // ============================================================================
 
-#[inline(always)]
+#[inline]
 #[target_feature(enable = "avx2")]
 unsafe fn inv8_8cols_low4_avx2(r: [__m256i; 4], shift_12: bool) -> [__m256i; 8] {
     let bias = _mm256_set1_epi32(if shift_12 { 2048 } else { 512 });
@@ -533,7 +533,7 @@ unsafe fn inv8_8cols_low4_avx2(r: [__m256i; 4], shift_12: bool) -> [__m256i; 8] 
     out
 }
 
-#[inline(always)]
+#[inline]
 #[target_feature(enable = "avx2")]
 unsafe fn inv8_8cols_full_avx2(r: [__m256i; 8], shift_12: bool) -> [__m256i; 8] {
     let bias = _mm256_set1_epi32(if shift_12 { 2048 } else { 512 });
@@ -570,7 +570,7 @@ unsafe fn inv8_8cols_full_avx2(r: [__m256i; 8], shift_12: bool) -> [__m256i; 8] 
     out
 }
 
-#[inline(always)]
+#[inline]
 #[target_feature(enable = "avx2")]
 unsafe fn transpose8x8_avx2(r: &mut [__m256i; 8]) {
     let t0 = _mm256_unpacklo_epi32(r[0], r[1]);
@@ -639,7 +639,7 @@ pub(crate) unsafe fn inverse8_2d_avx2(a: &mut [i32; 64], max_x: usize, max_y: us
     }
 }
 
-#[inline(always)]
+#[inline]
 #[target_feature(enable = "avx2")]
 unsafe fn inv16_8cols_low4_avx2(r: [__m256i; 4], shift_12: bool) -> [__m256i; 16] {
     let bias = _mm256_set1_epi32(if shift_12 { 2048 } else { 512 });
@@ -666,7 +666,7 @@ unsafe fn inv16_8cols_low4_avx2(r: [__m256i; 4], shift_12: bool) -> [__m256i; 16
     out
 }
 
-#[inline(always)]
+#[inline]
 #[target_feature(enable = "avx2")]
 unsafe fn inv16_8cols_low8_avx2(r: [__m256i; 8], shift_12: bool) -> [__m256i; 16] {
     let bias = _mm256_set1_epi32(if shift_12 { 2048 } else { 512 });
@@ -703,7 +703,7 @@ unsafe fn inv16_8cols_low8_avx2(r: [__m256i; 8], shift_12: bool) -> [__m256i; 16
     out
 }
 
-#[inline(always)]
+#[inline]
 #[target_feature(enable = "avx2")]
 unsafe fn inv16_8cols_full_avx2(r: [__m256i; 16], shift_12: bool) -> [__m256i; 16] {
     let bias = _mm256_set1_epi32(if shift_12 { 2048 } else { 512 });
@@ -813,7 +813,7 @@ pub(crate) unsafe fn inverse16_2d_avx2(a: &mut [i32; 256], max_x: usize, max_y: 
                 left[k] = _mm256_loadu_si256(ptr.add((by + k) * 16).cast());
             }
             transpose8x8_avx2(&mut left);
-            let mut out = if max_x < 4 {
+            let out = if max_x < 4 {
                 inv16_8cols_low4_avx2([left[0], left[1], left[2], left[3]], true)
             } else if max_x < 8 {
                 inv16_8cols_low8_avx2(left, true)
