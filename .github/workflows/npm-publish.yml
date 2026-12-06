@@ -80,7 +80,7 @@ jobs:
           version="$(node -p 'require("./package.json").version')"
           tarball="$(pnpm pack --json --pack-destination "$RUNNER_TEMP" | jq -er .filename)"
           if [ "$MODE" = validate ]; then
-            npm publish "$tarball" --access public --dry-run
+            npm pack "$tarball" --dry-run --json | jq -er --arg id "$package@$version" 'if .[0].id == $id then .[0].id else error("Unexpected tarball identity") end'
             exit 0
           fi
           code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "https://registry.npmjs.org/$package/$version")"
