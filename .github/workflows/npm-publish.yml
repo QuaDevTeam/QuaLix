@@ -1,0 +1,96 @@
+name: Publish npm package
+
+on:
+  push:
+    tags:
+      - 'npm-v*'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Action to perform for the version in package.json
+        type: choice
+        default: validate
+        options: [validate, verify-oidc, publish]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6.0.2
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6.0.7
+      - uses: actions/setup-node@v6.4.0
+        with:
+          node-version: 24.x
+          cache: pnpm
+      - name: Validate release version
+        if: github.event_name == 'push'
+        run: |
+          actual="$(node -p 'require("./package.json").version')"
+          expected="${GITHUB_REF_NAME#npm-v}"
+          if [ "$actual" != "$expected" ]; then
+            printf 'Tag expects %s, but package.json has %s\n' "$expected" "$actual" >&2
+            exit 1
+          fi
+      - name: Verify npm Trusted Publisher
+        if: inputs.mode == 'verify-oidc'
+        run: |
+          node --input-type=module <<'JS'
+          import { readFile } from 'node:fs/promises'
+
+          const { name } = JSON.parse(await readFile('package.json', 'utf8'))
+          const request = new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL)
+          request.searchParams.set('audience', 'npm:registry.npmjs.org')
+          const identity = await fetch(request, {
+            headers: { Authorization: `Bearer ${process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN}` },
+          })
+          if (!identity.ok) throw new Error(`GitHub OIDC token request failed with HTTP ${identity.status}`)
+          const { value } = await identity.json()
+          const exchange = await fetch(`https://registry.npmjs.org/-/npm/v1/oidc/token/exchange/package/${encodeURIComponent(name)}`, {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${value}` },
+          })
+          await exchange.body?.cancel()
+          if (exchange.status !== 201) throw new Error(`${name}: npm OIDC exchange failed with HTTP ${exchange.status}`)
+          console.log(`${name}: npm accepted this workflow`)
+          JS
+      - name: Build and test
+        if: inputs.mode != 'verify-oidc'
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm test
+      - name: Pack and publish
+        if: inputs.mode != 'verify-oidc'
+        env:
+          MODE: ${{ inputs.mode }}
+        run: |
+          package="$(node -p 'require("./package.json").name')"
+          version="$(node -p 'require("./package.json").version')"
+          tarball="$(pnpm pack --json --pack-destination "$RUNNER_TEMP" | jq -er .filename)"
+          if [ "$MODE" = validate ]; then
+            npm publish "$tarball" --access public --dry-run
+            exit 0
+          fi
+          code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "https://registry.npmjs.org/$package/$version")"
+          case "$code" in
+            200) printf '%s@%s is already published\n' "$package" "$version"; exit 0 ;;
+            404) ;;
+            *) printf 'npm registry version lookup failed with HTTP %s\n' "$code" >&2; exit 1 ;;
+          esac
+          tag=latest
+          if [[ "$version" == *-* ]]; then
+            tag=next
+          fi
+          npm publish "$tarball" --access public --tag "$tag"
