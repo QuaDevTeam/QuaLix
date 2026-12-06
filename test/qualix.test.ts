@@ -295,8 +295,8 @@ describe('@quajs/qualix header, WASM decoder, web player, and Quack pipeline', (
       expect(result[1]!.content).toEqual(mockVideo)
       expect(result[2]!.content).toEqual(mockVideo)
 
-      // Also verify real MP4 transcode if demo asset exists locally
-      const demoMp4 = '/Volumes/BRData/projects/QuaEngine/demo/assets/video/qa-media/motion.mp4'
+      // Exercise the engine's real media fixture when running inside a QuaEngine checkout.
+      const demoMp4 = resolve(ROOT_DIR, '../../demo/assets/video/qa-media/motion.mp4')
       if (existsSync(demoMp4)) {
         const mp4Bytes = await readFile(demoMp4)
         const packed = await packVideoAssetsWithQuaLix([
