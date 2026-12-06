@@ -59,7 +59,7 @@ async function checkWebKitPreview() {
         });
         await press(button);
         const output = page.locator('.preview-result');
-        const expectedBalanced = isEn ? 'QLX Balanced VBR' : 'QLX 均衡 VBR';
+        const expectedBalanced = 'QLX VBR 1.2M';
         await page.waitForFunction((expected) => {
           const text = document.querySelector('.preview-result')?.textContent ?? '';
           return text.includes(expected);
@@ -71,9 +71,9 @@ async function checkWebKitPreview() {
         await checkSource(page, 'Rust');
         assert.ok((await output.innerText()).includes(expectedBalanced));
 
-        // Switch profile mid-playback (High VBR)
+        // Switch profile mid-playback (VBR 2.4M)
         await press(page.locator('.profile-switch label').nth(1));
-        const expectedHigh = isEn ? 'QLX High VBR' : 'QLX 高画质 VBR';
+        const expectedHigh = 'QLX VBR 2.4M';
         await page.waitForFunction((expected) => {
           const text = document.querySelector('.preview-result')?.textContent ?? '';
           return text.includes(expected);
@@ -87,10 +87,10 @@ async function checkWebKitPreview() {
           const canvas = document.querySelector('.preview-canvas');
           return btn instanceof HTMLButtonElement && !btn.disabled && canvas instanceof HTMLCanvasElement && canvas.dataset.ready === '1';
         });
-        // Switch to Strict CBR and start playback
+        // Switch to CBR 1.2M and start playback
         await press(page.locator('.profile-switch label').nth(2));
         await press(button);
-        const expectedCbr = isEn ? 'QLX Strict CBR' : 'QLX 严格 CBR';
+        const expectedCbr = 'QLX CBR 1.2M';
         await page.waitForFunction((expected) => {
           const text = document.querySelector('.preview-result')?.textContent ?? '';
           return text.includes(expected);
@@ -255,7 +255,7 @@ try {
 
       // Verify frame stepping
       await page.locator('.step-next').click();
-      assert.ok((await page.locator('.live-frame-readout').innerText()).startsWith('02 / 48'));
+      assert.ok((await page.locator('.live-frame-readout').innerText()).startsWith('02/48'));
 
       // Verify language source tabs
       for (const author of ['TypeScript', 'Rust']) {
@@ -263,24 +263,24 @@ try {
         await checkSource(page, author);
       }
 
-      // Verify live WASM decoding across presets (Balanced VBR, High VBR, Strict CBR, Compact VBR, Lossless q0)
+      // Verify live WASM decoding across presets
       await page.locator('.profile-switch label').nth(0).click();
       await previewBtn.click();
       await page.waitForFunction(
         expected => (document.querySelector('.preview-result')?.textContent ?? '').includes(expected),
-        lang === 'en' ? 'QLX Balanced VBR' : 'QLX 均衡 VBR',
+        'QLX VBR 1.2M',
       );
 
       await page.locator('.profile-switch label').nth(2).click();
       await page.waitForFunction(
         expected => (document.querySelector('.preview-result')?.textContent ?? '').includes(expected),
-        lang === 'en' ? 'QLX Strict CBR' : 'QLX 严格 CBR',
+        'QLX CBR 1.2M',
       );
 
       await page.locator('.profile-switch label').nth(3).click();
       await page.waitForFunction(
         expected => (document.querySelector('.preview-result')?.textContent ?? '').includes(expected),
-        lang === 'en' ? 'QLX Compact VBR' : 'QLX 极限体积 VBR',
+        'QLX VBR 450k',
       );
 
       // Pause with Space key

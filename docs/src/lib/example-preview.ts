@@ -142,8 +142,8 @@ class QuaLixExample extends HTMLElement {
     const result = output?.querySelector<HTMLElement>('.preview-result') ?? null;
     const origBadge = this.querySelector<HTMLElement>('.stage-badge-left');
     const procBadge = this.querySelector<HTMLElement>('.stage-badge-right');
-    const liveDecodeEl = this.querySelector<HTMLElement>('.live-decode-ms');
-    const liveDeltaEl = this.querySelector<HTMLElement>('.live-delta-readout');
+    const liveDecodeEls = Array.from(this.querySelectorAll<HTMLElement>('.live-decode-ms'));
+    const liveDeltaEls = Array.from(this.querySelectorAll<HTMLElement>('.live-delta-readout'));
     const liveFrameEl = this.querySelector<HTMLElement>('.live-frame-readout');
 
     if (!stage || !canvas || !button || !output) return;
@@ -238,7 +238,7 @@ class QuaLixExample extends HTMLElement {
         .replace('{sec}', sec);
       timelineRange.setAttribute('aria-valuetext', frameText);
       if (liveFrameEl) {
-        liveFrameEl.textContent = `${String(currentFrame + 1).padStart(2, '0')} / ${totalFrames} · ${sec}s`;
+        liveFrameEl.textContent = `${String(currentFrame + 1).padStart(2, '0')}/${totalFrames}`;
       }
     };
 
@@ -274,18 +274,16 @@ class QuaLixExample extends HTMLElement {
     };
 
     const updateLiveTelemetry = () => {
-      if (liveDecodeEl && lastDecodeMs > 0) {
-        liveDecodeEl.textContent = `${lastDecodeMs.toFixed(1)} ms`;
+      if (lastDecodeMs > 0) {
+        const msText = `${lastDecodeMs.toFixed(1)} ms`;
+        for (const el of liveDecodeEls) el.textContent = msText;
       }
-      if (liveDeltaEl) {
-        if (this.activeProfile === 'lossless') {
-          liveDeltaEl.textContent = 'Δ 0 · Bit-Exact';
-        } else if (origFrameIndex === currentFrame) {
-          liveDeltaEl.textContent = `Peak Δ ${lastPeakDelta} · Mean ${lastMeanDelta.toFixed(2)}`;
-        } else {
-          liveDeltaEl.textContent = '…';
-        }
-      }
+      const deltaText = this.activeProfile === 'lossless'
+        ? 'Δ 0'
+        : origFrameIndex === currentFrame
+          ? `Δ ${lastPeakDelta}`
+          : '';
+      for (const el of liveDeltaEls) el.textContent = deltaText;
     };
 
     const announceStatus = (recordActivation: boolean) => {
