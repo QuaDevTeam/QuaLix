@@ -32,8 +32,8 @@ class ScenarioStudyTest(unittest.TestCase):
         self.assertEqual(y4m_plane_bytes(w, h, cs), 1280 * 720 * 3)
         self.assertEqual(y4m_plane_bytes(1920, 1080, b"420jpeg"), 1920 * 1080 * 3 // 2)
 
-    def test_only_v7_header_matches_signature(self):
+    def test_only_v8_header_matches_signature(self):
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp) / "hdr.qlx"
-            p.write_bytes(struct.pack("<4sHBB6I", b"QLX\x07", 32, 1, 255, 64, 64, 24, 1, 1, 24))
-            self.assertEqual(p.read_bytes()[:4], b"QLX\x07")
+            p.write_bytes(struct.pack("<4sHBB6I", b"QLX\x08", 32, 1, 255, 64, 64, 24, 1, 1, 24))
+            self.assertEqual(p.read_bytes()[:4], b"QLX\x08")

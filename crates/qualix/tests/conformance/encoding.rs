@@ -192,6 +192,16 @@ fn opcodes(bytes: &[u8]) -> [usize; 9] {
         if p < stop {
             number(&mut p);
             number(&mut p);
+            let tile_byte = bytes[p];
+            p += 1;
+            let tile_count = usize::from(tile_byte & 0x0f) + 1;
+            if tile_byte & 0x80 != 0 {
+                let tbl_len = number(&mut p);
+                p += tbl_len;
+            }
+            for _ in 1..tile_count {
+                number(&mut p);
+            }
             let mut covered = 0;
             while covered < pixels {
                 let header = number(&mut p);

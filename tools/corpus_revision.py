@@ -46,10 +46,10 @@ def build(args):
             "input_sha256"
         ]:
             raise ValueError(f"lossless output differs: {stream}")
-        if revision == "v7":
+        if revision == "v8":
             with stream.open("rb") as f:
                 signature = f.read(4)
-            if signature != b"QLX\x07":
+            if signature != b"QLX\x08":
                 raise ValueError(f"unexpected current bitstream version: {stream}")
             if family == "QLX CBR" and (
                 row["max_packet_bytes"] - row["min_packet_bytes"] > 1
@@ -77,7 +77,7 @@ def build(args):
             (stream,) = file.parent.glob("clip.*")
             is_qlx = row["family"].startswith("QLX ")
             if kind == "current":
-                revision = "v7" if is_qlx else "peer"
+                revision = "v8" if is_qlx else "peer"
             elif kind == "baseline":
                 if not is_qlx:
                     continue
@@ -103,8 +103,8 @@ def build(args):
         case = name + "-640"
         needed = list(range(10 if group == "screen" else 5))
         controls = [
-            ("v7", "QLX VBR"),
-            ("v7", "QLX CBR"),
+            ("v8", "QLX VBR"),
+            ("v8", "QLX CBR"),
             *(
                 [(baseline_label, "QLX VBR"), (baseline_label, "QLX CBR")]
                 if args.baseline_qlx
@@ -118,14 +118,14 @@ def build(args):
                 raise ValueError(
                     f"incomplete or duplicate measurements for {case}, {key}"
                 )
-        if len(series[case].get(("v7", "QLX lossless"), [])) != 1:
+        if len(series[case].get(("v8", "QLX lossless"), [])) != 1:
             raise ValueError(f"missing default lossless measurement for {case}")
 
     comparisons = {}
     for case, groups in series.items():
         case_result = {}
         for mode in ("QLX VBR", "QLX CBR"):
-            current = groups.get(("v7", mode), [])
+            current = groups.get(("v8", mode), [])
             if not current:
                 continue
             controls = ([(baseline_label, mode)] if args.baseline_qlx else []) + [
@@ -355,7 +355,7 @@ def main():
                 rows, key=lambda r: (r["case"], r["revision"], r["family"], r["level"])
             )
         )
-    revisions = ("v7", args.baseline_label, "peer") if args.baseline_qlx else ("v7", "peer")
+    revisions = ("v8", args.baseline_label, "peer") if args.baseline_qlx else ("v8", "peer")
     report["point_counts"] = {
         revision: sum(r["revision"] == revision for r in rows)
         for revision in revisions

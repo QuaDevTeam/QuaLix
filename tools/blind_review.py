@@ -18,7 +18,7 @@ from pathlib import Path
 def descriptor(path):
     with path.open("rb") as f:
         magic, size, color, _, w, h, num, den, count, _ = struct.unpack("<4sHBB6I", f.read(32))
-        if magic != b"QLX\x07" or size != 32:
+        if magic != b"QLX\x08" or size != 32:
             raise ValueError(f"invalid QLX header in {path}")
         f.seek(0)
         return (w, h, Fraction(num, den), count, color), hashlib.file_digest(f, "sha256").hexdigest()

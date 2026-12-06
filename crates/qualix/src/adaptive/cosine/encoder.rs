@@ -82,6 +82,9 @@ fn block_skip_dist(
     bw: usize,
     bh: usize,
 ) -> u64 {
+    if color == Color::Srgb8 {
+        return crate::simd::block_skip_dist_srgb8(s, recon, w, bx, by, bw, bh);
+    }
     let mut dist = 0u64;
     for j in 0..bh {
         for i in 0..bw {
@@ -107,26 +110,58 @@ fn to_ycocg(a: [u32; 3], b: [u32; 3]) -> [i32; 3] {
     [y, co, cg]
 }
 
-struct PlaneQuant {
-    q: Vec<i32>,
+struct PlaneQuant<const NN: usize> {
+    q: [i32; NN],
     last: usize,
     dc_q: i32,
     alpha: i32,
     cbf: bool,
-    dequant: Vec<i32>,
-    spatial: Vec<i32>,
+    dequant: [i32; NN],
+    spatial: [i32; NN],
     rate_q8: u32,
 }
 
-fn quantize_plane_fast(
-    raw: &[i32],
+#[allow(clippy::large_enum_variant)]
+enum Tx8Planes {
+    B8([PlaneQuant<64>; 3]),
+    B4 {
+        y: [PlaneQuant<16>; 4],
+        y_len: usize,
+        co: PlaneQuant<64>,
+        cg: PlaneQuant<64>,
+    },
+}
+
+impl Tx8Planes {
+    fn y_last(&self) -> usize {
+        match self {
+            Self::B8(pqs) => pqs[0].last,
+            Self::B4 { y, .. } => y[0].last,
+        }
+    }
+    fn any_coded(&self) -> bool {
+        match self {
+            Self::B8(pqs) => pqs.iter().any(|p| p.cbf || p.alpha != 0),
+            Self::B4 { y, y_len, co, cg } => {
+                y[..*y_len].iter().any(|p| p.cbf || p.alpha != 0)
+                    || co.cbf
+                    || co.alpha != 0
+                    || cg.cbf
+                    || cg.alpha != 0
+            }
+        }
+    }
+}
+
+fn quantize_plane_fast<const NN: usize>(
+    raw: &[i32; NN],
     c: usize,
     tx_idx: usize,
     step: i32,
     dc_pred: i32,
     cfl_y: Option<(&[i32], usize)>,
-) -> PlaneQuant {
-    let nn = raw.len();
+) -> PlaneQuant<NN> {
+    let nn = NN;
     let dc_s = spacing(step, c, true);
     let ac_s = spacing(step, c, false);
     let mut best_alpha = 0i32;
@@ -147,8 +182,8 @@ fn quantize_plane_fast(
         }
     }
 
-    let mut q = vec![0i32; nn];
-    let mut dequant = vec![0i32; nn];
+    let mut q = [0i32; NN];
+    let mut dequant = [0i32; NN];
     let dc_mul = (1u32 << 20).div_ceil(dc_s as u32);
     let dc_bias = (dc_s / 2) as u32;
     let ac_mul = (1u32 << 20).div_ceil(ac_s as u32);
@@ -232,12 +267,12 @@ fn quantize_plane_fast(
             alpha: 0,
             cbf: false,
             dequant,
-            spatial: vec![0; nn],
+            spatial: [0; NN],
             rate_q8: 256,
         };
     }
 
-    let mut spatial = dequant.clone();
+    let mut spatial = dequant;
     let eff_last = last.max(cfl_last);
     match tx_idx {
         0 => inverse4(spatial.as_mut_slice().try_into().unwrap(), eff_last),
@@ -263,8 +298,8 @@ fn quantize_plane_fast(
 }
 
 #[allow(clippy::too_many_arguments)]
-fn quantize_plane_rdoq(
-    raw: &[i32],
+fn quantize_plane_rdoq<const NN: usize>(
+    raw: &[i32; NN],
     c: usize,
     tx_idx: usize,
     step: i32,
@@ -273,8 +308,8 @@ fn quantize_plane_rdoq(
     w: &Writer,
     lambda_4x: u64,
     subtle_tex: bool,
-) -> PlaneQuant {
-    let nn = raw.len();
+) -> PlaneQuant<NN> {
+    let nn = NN;
     let t = usize::from(c != 0);
     let dc_s = spacing(step, c, true);
     let ac_s = spacing(step, c, false);
@@ -352,7 +387,7 @@ fn quantize_plane_rdoq(
     }
 
     // 2. Per-coefficient RDOQ + optimal last truncation
-    let mut q = vec![0i32; nn];
+    let mut q = [0i32; NN];
     let mut d_zero = [0u64; 256];
     let mut d_coded = [0u64; 256];
     let mut r_coded = [0u32; 256];
@@ -577,7 +612,7 @@ fn quantize_plane_rdoq(
     let mask_x = (1usize << shift_y) - 1;
     let mut max_x = 0usize;
     let mut max_y = 0usize;
-    let mut dequant = vec![0i32; nn];
+    let mut dequant = [0i32; NN];
     if final_cbf {
         dequant[0] = level(final_dc, dc_s).unwrap_or(0);
         for (i, &pos) in scan.iter().enumerate().take(final_last + 1).skip(1) {
@@ -605,7 +640,7 @@ fn quantize_plane_rdoq(
         }
     }
     let eff_last = final_last.max(cfl_last);
-    let mut spatial = dequant.clone();
+    let mut spatial = dequant;
     if final_cbf || best_alpha != 0 {
         match tx_idx {
             0 => inverse4(spatial.as_mut_slice().try_into().unwrap(), eff_last),
@@ -626,13 +661,13 @@ fn quantize_plane_rdoq(
     }
 }
 
-fn write_plane(
+fn write_plane<const NN: usize>(
     w: &mut Writer,
     c: usize,
     tx_idx: usize,
     dc_pred: i32,
     has_cfl_option: bool,
-    pq: &PlaneQuant,
+    pq: &PlaneQuant<NN>,
 ) {
     let t = usize::from(c != 0);
     w.bit(CTX_CBF + 4 * t + tx_idx, pq.cbf);
@@ -890,6 +925,7 @@ impl IbcTable {
         bw: usize,
         bh: usize,
         last_ibc: [i32; 2],
+        tile_y0: usize,
     ) -> Option<([i32; 2], u64)> {
         let (w, h) = (info.width as usize, info.height as usize);
         if bw < 8 || bh < 8 || (mx == 0 && mby == 0) {
@@ -931,8 +967,11 @@ impl IbcTable {
         let b = (Self::hash_8x8(src, w, bits, mask, bx, by) as usize) & (IBC_BUCKETS - 1);
         let cnt = usize::from(self.counts[b].min(4));
         for &(cx, cy) in &self.slots[b][..cnt] {
-            cands[n] = [i32::from(cx) - bx as i32, i32::from(cy) - by as i32];
-            n += 1;
+            let cyu = usize::from(cy);
+            if cyu >= tile_y0 && cyu < tile_y0 + h {
+                cands[n] = [i32::from(cx) - bx as i32, (cyu - tile_y0) as i32 - by as i32];
+                n += 1;
+            }
         }
         let mut best: Option<([i32; 2], u64)> = None;
         for &[dx, dy] in &cands[..n] {
@@ -1012,6 +1051,7 @@ pub(crate) struct CosineSearch {
     ibc_table: IbcTable,
     allow_ibc: bool,
     allow_ccc: bool,
+    tile_count: usize,
 }
 
 impl CosineSearch {
@@ -1026,164 +1066,177 @@ impl CosineSearch {
         let (w, h) = (info.width as usize, info.height as usize);
         let (bits, mask) = layout(info.color);
         let s = src.as_chunks::<4>().0;
-        let (ibc_table, allow_ibc) = IbcTable::new(s, info);
-        let (allow_ccc, strict_ccc) = if allow_ibc {
-            let mut sampled_blocks = 0usize;
-            let mut loose_ccc_blocks = 0usize;
-            let mut strict_ccc_blocks = 0usize;
-            let tol_loose = if bits == 8 { 12u32 } else { 48u32 };
-            let min_pair_loose = 32u32 << (bits - 8);
-            let tol_strict = if bits == 8 { 9u32 } else { 36u32 };
-            let min_pair_strict = 48u32 << (bits - 8);
-            for by in (0..h.saturating_sub(7)).step_by(16) {
-                for bx in (0..w.saturating_sub(7)).step_by(16) {
-                    sampled_blocks += 1;
-                    let is_ccc = |tol: u32, min_pair: u32| -> bool {
-                        let mut reps = [[0u32; 3]; 4];
-                        let mut n_rep = 0usize;
-                        for j in 0..8 {
-                            for i in 0..8 {
-                                let px = sample_rgb(&s[(by + j) * w + bx + i], bits, mask);
-                                let matched = reps[..n_rep].iter().any(|r| {
-                                    r[0].abs_diff(px[0])
-                                        + r[1].abs_diff(px[1])
-                                        + r[2].abs_diff(px[2])
-                                        <= tol
-                                });
-                                if !matched {
-                                    if n_rep < 4 {
-                                        reps[n_rep] = px;
-                                        n_rep += 1;
-                                    } else {
-                                        return false;
+        let mb_cols = w.div_ceil(16);
+        let mb_rows = h.div_ceil(16);
+
+        let analyze_intra = || {
+            let (ibc_table, allow_ibc) = IbcTable::new(s, info);
+            let (allow_ccc, strict_ccc) = if allow_ibc {
+                let mut sampled_blocks = 0usize;
+                let mut loose_ccc_blocks = 0usize;
+                let mut strict_ccc_blocks = 0usize;
+                let tol_loose = if bits == 8 { 12u32 } else { 48u32 };
+                let min_pair_loose = 32u32 << (bits - 8);
+                let tol_strict = if bits == 8 { 9u32 } else { 36u32 };
+                let min_pair_strict = 48u32 << (bits - 8);
+                for by in (0..h.saturating_sub(7)).step_by(16) {
+                    for bx in (0..w.saturating_sub(7)).step_by(16) {
+                        sampled_blocks += 1;
+                        let is_ccc = |tol: u32, min_pair: u32| -> bool {
+                            let mut reps = [[0u32; 3]; 4];
+                            let mut n_rep = 0usize;
+                            for j in 0..8 {
+                                for i in 0..8 {
+                                    let px = sample_rgb(&s[(by + j) * w + bx + i], bits, mask);
+                                    let matched = reps[..n_rep].iter().any(|r| {
+                                        r[0].abs_diff(px[0])
+                                            + r[1].abs_diff(px[1])
+                                            + r[2].abs_diff(px[2])
+                                            <= tol
+                                    });
+                                    if !matched {
+                                        if n_rep < 4 {
+                                            reps[n_rep] = px;
+                                            n_rep += 1;
+                                        } else {
+                                            return false;
+                                        }
                                     }
                                 }
                             }
-                        }
-                        if n_rep < 2 {
-                            return false;
-                        }
-                        let max_pair = (0..n_rep)
-                            .flat_map(|a| {
-                                ((a + 1)..n_rep).map(move |b| {
-                                    reps[a][0].abs_diff(reps[b][0])
-                                        + reps[a][1].abs_diff(reps[b][1])
-                                        + reps[a][2].abs_diff(reps[b][2])
+                            if n_rep < 2 {
+                                return false;
+                            }
+                            let max_pair = (0..n_rep)
+                                .flat_map(|a| {
+                                    ((a + 1)..n_rep).map(move |b| {
+                                        reps[a][0].abs_diff(reps[b][0])
+                                            + reps[a][1].abs_diff(reps[b][1])
+                                            + reps[a][2].abs_diff(reps[b][2])
+                                    })
                                 })
-                            })
-                            .max()
-                            .unwrap_or(0);
-                        max_pair >= min_pair
-                    };
-                    if is_ccc(tol_loose, min_pair_loose) {
-                        loose_ccc_blocks += 1;
+                                .max()
+                                .unwrap_or(0);
+                            max_pair >= min_pair
+                        };
+                        if is_ccc(tol_loose, min_pair_loose) {
+                            loose_ccc_blocks += 1;
+                        }
+                        if is_ccc(tol_strict, min_pair_strict) {
+                            strict_ccc_blocks += 1;
+                        }
                     }
-                    if is_ccc(tol_strict, min_pair_strict) {
-                        strict_ccc_blocks += 1;
+                }
+                (
+                    loose_ccc_blocks * 16 >= sampled_blocks.max(1),
+                    strict_ccc_blocks * 50 >= sampled_blocks.max(1),
+                )
+            } else {
+                (false, false)
+            };
+
+            let mut vars = Vec::with_capacity(mb_cols * mb_rows);
+            for mby in (0..h).step_by(16) {
+                for mx in (0..w).step_by(16) {
+                    let mut sum = 0i64;
+                    let mut sum2 = 0i64;
+                    let mut cnt = 0i64;
+                    let mut vmin8 = i64::MAX;
+                    for qy in [0, 8] {
+                        for qx in [0, 8] {
+                            if mby + qy >= h || mx + qx >= w {
+                                continue;
+                            }
+                            let mut qs = 0i64;
+                            let mut qs2 = 0i64;
+                            let mut qc = 0i64;
+                            for y in ((mby + qy)..(mby + qy + 8).min(h)).step_by(2) {
+                                for x in ((mx + qx)..(mx + qx + 8).min(w)).step_by(2) {
+                                    let [r, g, b] = sample_rgb(&s[y * w + x], bits, mask);
+                                    let luma = i64::from(r + 2 * g + b) >> (bits - 6);
+                                    qs += luma;
+                                    qs2 += luma * luma;
+                                    qc += 1;
+                                }
+                            }
+                            let qvar = (qs2 - (qs * qs) / qc.max(1)).max(0) / qc.max(1);
+                            vmin8 = vmin8.min(qvar);
+                            sum += qs;
+                            sum2 += qs2;
+                            cnt += qc;
+                        }
+                    }
+                    let var = (sum2 - (sum * sum) / cnt.max(1)).max(0) / cnt.max(1);
+                    vars.push((var, vmin8.min(var)));
+                }
+            }
+            let mut sorted: Vec<i64> = vars.iter().map(|&(v, _)| v).collect();
+            sorted.sort_unstable();
+            let median = sorted[sorted.len() / 2].max(8);
+            let p20 = sorted[sorted.len() / 5];
+            let p85 = sorted[sorted.len() * 85 / 100];
+            let natural_scene = !strict_ccc
+                && (!allow_ibc || (p20 >= 52 && median >= 150 && (median >= 260 || p85 > p20 * 11)));
+            let has_aq_contrast = median >= 16 && p85 > p20 * 3 + 24 && natural_scene;
+            let tex_ref = median.max(160);
+            let mut raw_aq: Vec<(usize, i64, i64, u8)> = vars
+                .iter()
+                .enumerate()
+                .map(|(idx, &(v, vmin8))| {
+                    let q = if (v >= 2 && v * 4 < median) || (v > tex_ref * 3 / 2 && vmin8 <= 12) {
+                        0u8 // 0.75x
+                    } else if (v >= 3 && v * 2 < median && vmin8 <= median / 2)
+                        || (v > tex_ref && vmin8 <= 20)
+                    {
+                        1u8 // 0.875x
+                    } else if vmin8 > tex_ref * 2 {
+                        4u8 // 1.25x
+                    } else if vmin8 > tex_ref {
+                        3u8 // 1.125x
+                    } else {
+                        2u8 // 1.00x default
+                    };
+                    (idx, v, vmin8, q)
+                })
+                .collect();
+            let cap0 = (vars.len() * 18) / 100;
+            let mut zeros: Vec<(usize, i64, i64)> = raw_aq
+                .iter()
+                .filter(|x| x.3 == 0)
+                .map(|&(idx, v, vm, _)| (idx, v, vm))
+                .collect();
+            if zeros.len() > cap0 {
+                zeros.sort_unstable_by_key(|&(idx, v, vm)| (vm, v, idx));
+                for &(idx, _, _) in &zeros[cap0..] {
+                    raw_aq[idx].3 = 1;
+                }
+            }
+            let cap01 = (vars.len() * 34) / 100;
+            let mut low_aq: Vec<(usize, i64, i64)> = raw_aq
+                .iter()
+                .filter(|x| x.3 <= 1)
+                .map(|&(idx, v, vm, _)| (idx, v, vm))
+                .collect();
+            if low_aq.len() > cap01 {
+                low_aq.sort_unstable_by_key(|&(idx, v, vm)| (raw_aq[idx].3, vm, v, idx));
+                for &(idx, _, _) in &low_aq[cap01..] {
+                    if raw_aq[idx].3 == 1 {
+                        raw_aq[idx].3 = 2;
                     }
                 }
             }
-            (
-                loose_ccc_blocks * 16 >= sampled_blocks.max(1),
-                strict_ccc_blocks * 50 >= sampled_blocks.max(1),
-            )
-        } else {
-            (false, false)
+            let aq_map: Vec<u8> = raw_aq.into_iter().map(|x| x.3).collect();
+            (ibc_table, allow_ibc, allow_ccc, aq_map, has_aq_contrast, natural_scene, median)
         };
 
-        let mb_cols = w.div_ceil(16);
-        let mb_rows = h.div_ceil(16);
-        let mut vars = Vec::with_capacity(mb_cols * mb_rows);
-        for mby in (0..h).step_by(16) {
-            for mx in (0..w).step_by(16) {
-                let mut sum = 0i64;
-                let mut sum2 = 0i64;
-                let mut cnt = 0i64;
-                let mut vmin8 = i64::MAX;
-                for qy in [0, 8] {
-                    for qx in [0, 8] {
-                        if mby + qy >= h || mx + qx >= w {
-                            continue;
-                        }
-                        let mut qs = 0i64;
-                        let mut qs2 = 0i64;
-                        let mut qc = 0i64;
-                        for y in ((mby + qy)..(mby + qy + 8).min(h)).step_by(2) {
-                            for x in ((mx + qx)..(mx + qx + 8).min(w)).step_by(2) {
-                                let [r, g, b] = sample_rgb(&s[y * w + x], bits, mask);
-                                let luma = i64::from(r + 2 * g + b) >> (bits - 6);
-                                qs += luma;
-                                qs2 += luma * luma;
-                                qc += 1;
-                            }
-                        }
-                        let qvar = (qs2 - (qs * qs) / qc.max(1)).max(0) / qc.max(1);
-                        vmin8 = vmin8.min(qvar);
-                        sum += qs;
-                        sum2 += qs2;
-                        cnt += qc;
-                    }
-                }
-                let var = (sum2 - (sum * sum) / cnt.max(1)).max(0) / cnt.max(1);
-                vars.push((var, vmin8.min(var)));
-            }
-        }
-        let mut sorted: Vec<i64> = vars.iter().map(|&(v, _)| v).collect();
-        sorted.sort_unstable();
-        let median = sorted[sorted.len() / 2].max(8);
-        let p20 = sorted[sorted.len() / 5];
-        let p85 = sorted[sorted.len() * 85 / 100];
-        let natural_scene = !strict_ccc
-            && (!allow_ibc || (p20 >= 52 && median >= 150 && (median >= 260 || p85 > p20 * 11)));
-        let has_aq_contrast = median >= 16 && p85 > p20 * 3 + 24 && natural_scene;
-        let tex_ref = median.max(160);
-        let mut raw_aq: Vec<(usize, i64, i64, u8)> = vars
-            .iter()
-            .enumerate()
-            .map(|(idx, &(v, vmin8))| {
-                let q = if (v >= 2 && v * 4 < median) || (v > tex_ref * 3 / 2 && vmin8 <= 12) {
-                    0u8 // 0.75x
-                } else if (v >= 3 && v * 2 < median && vmin8 <= median / 2)
-                    || (v > tex_ref && vmin8 <= 20)
-                {
-                    1u8 // 0.875x
-                } else if vmin8 > tex_ref * 2 {
-                    4u8 // 1.25x
-                } else if vmin8 > tex_ref {
-                    3u8 // 1.125x
-                } else {
-                    2u8 // 1.00x default
-                };
-                (idx, v, vmin8, q)
-            })
-            .collect();
-        let cap0 = (vars.len() * 18) / 100;
-        let mut zeros: Vec<(usize, i64, i64)> = raw_aq
-            .iter()
-            .filter(|x| x.3 == 0)
-            .map(|&(idx, v, vm, _)| (idx, v, vm))
-            .collect();
-        if zeros.len() > cap0 {
-            zeros.sort_unstable_by_key(|&(idx, v, vm)| (vm, v, idx));
-            for &(idx, _, _) in &zeros[cap0..] {
-                raw_aq[idx].3 = 1;
-            }
-        }
-        let cap01 = (vars.len() * 34) / 100;
-        let mut low_aq: Vec<(usize, i64, i64)> = raw_aq
-            .iter()
-            .filter(|x| x.3 <= 1)
-            .map(|&(idx, v, vm, _)| (idx, v, vm))
-            .collect();
-        if low_aq.len() > cap01 {
-            low_aq.sort_unstable_by_key(|&(idx, v, vm)| (raw_aq[idx].3, vm, v, idx));
-            for &(idx, _, _) in &low_aq[cap01..] {
-                if raw_aq[idx].3 == 1 {
-                    raw_aq[idx].3 = 2;
-                }
-            }
-        }
-        let aq_map: Vec<u8> = raw_aq.into_iter().map(|x| x.3).collect();
+        let ((ibc_table, allow_ibc, allow_ccc, aq_map, has_aq_contrast, natural_scene, median), cand_scroll) =
+            if old.is_empty() {
+                (analyze_intra(), None)
+            } else if w * h >= 200_000 {
+                crate::parallel::join(analyze_intra, || super::find_scroll::find(src, old, info))
+            } else {
+                (analyze_intra(), super::find_scroll::find(src, old, info))
+            };
 
         let mut scroll = None;
         let mut vectors = Vec::new();
@@ -1233,7 +1286,6 @@ impl CosineSearch {
         let warped = if old.is_empty() {
             Vec::new()
         } else {
-            let cand_scroll = super::find_scroll::find(src, old, info);
             let keep_long_scroll = cand_scroll.as_ref().is_some_and(|r| {
                 !natural_scene
                     || !fractional
@@ -1282,6 +1334,7 @@ impl CosineSearch {
             }
         };
 
+        let tile_count = crate::format::choose_tile_count(w, h, mb_rows);
         Ok(Self {
             src: src.to_vec(),
             warped,
@@ -1298,7 +1351,15 @@ impl CosineSearch {
             ibc_table,
             allow_ibc,
             allow_ccc,
+            tile_count,
         })
+    }
+
+    #[cfg(test)]
+    pub(crate) fn with_tile_count(mut self, tile_count: usize) -> Self {
+        let mb_rows = (self.info.height as usize).div_ceil(16);
+        self.tile_count = tile_count.clamp(1, mb_rows.min(16));
+        self
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -1389,7 +1450,7 @@ impl CosineSearch {
         rdoq: bool,
         lambda_4x: u64,
         intra: bool,
-    ) -> ([PlaneQuant; 3], [u8; 4 * 256], u64, u32) {
+    ) -> ([PlaneQuant<256>; 3], [u8; 4 * 256], u64, u32) {
         let width = self.info.width as usize;
         let (bits, mask) = layout(self.info.color);
         let mut raw_y = [0i32; 256];
@@ -1452,9 +1513,9 @@ impl CosineSearch {
         } else {
             quantize_plane_fast(&fcg, 2, 2, mstep, dc_pred[2], cfl_arg)
         };
-        let y_sp: [i32; 256] = pq_y.spatial.as_slice().try_into().unwrap();
-        let co_sp: [i32; 256] = pq_co.spatial.as_slice().try_into().unwrap();
-        let cg_sp: [i32; 256] = pq_cg.spatial.as_slice().try_into().unwrap();
+        let y_sp = pq_y.spatial;
+        let co_sp = pq_co.spatial;
+        let cg_sp = pq_cg.spatial;
         let chroma_ctx = CTX_CHROMA_ACT + 2 * usize::from(intra) + 1;
         let (block_out, dist, rate_q8) = self.pick_chroma_activity::<16, 256, 1024>(
             recon, s, w, bx, by, bw, bh, base, blend_pmc, chroma_ctx, lambda_4x, pq_y.rate_q8,
@@ -1481,8 +1542,8 @@ impl CosineSearch {
         y_sp: &[i32; NN],
         co_sp: &[i32; NN],
         cg_sp: &[i32; NN],
-        pq_co: &mut PlaneQuant,
-        pq_cg: &mut PlaneQuant,
+        pq_co: &mut PlaneQuant<NN>,
+        pq_cg: &mut PlaneQuant<NN>,
     ) -> ([u8; BYTES], u64, u32) {
         let (out_l, dist_l) = self.score_residual_block::<N, NN, BYTES>(
             recon, s, bx, by, bw, bh, base, blend_pmc, y_sp, co_sp, cg_sp, false,
@@ -1499,8 +1560,8 @@ impl CosineSearch {
             if rd_c < rd_l {
                 return (out_c, dist_c, rate_c);
             }
-            *pq_co = zero_pq(NN);
-            *pq_cg = zero_pq(NN);
+            *pq_co = zero_pq();
+            *pq_cg = zero_pq();
         }
         (out_l, dist_l, rate_l)
     }
@@ -1524,7 +1585,7 @@ impl CosineSearch {
         try_4x4: bool,
         lambda_4x: u64,
         intra: bool,
-    ) -> (bool, Vec<PlaneQuant>, [u8; 4 * 64], u64, u32) {
+    ) -> (bool, Tx8Planes, [u8; 4 * 64], u64, u32) {
         let width = self.info.width as usize;
         let (bits, mask) = layout(self.info.color);
         let mut raw_y = [0i32; 64];
@@ -1590,9 +1651,9 @@ impl CosineSearch {
             quantize_plane_fast(&fcg8, 2, 1, mstep, dc_pred[2], cfl_arg)
         };
 
-        let y8_sp: [i32; 64] = pq_y8.spatial.as_slice().try_into().unwrap();
-        let co8_sp: [i32; 64] = pq_co8.spatial.as_slice().try_into().unwrap();
-        let cg8_sp: [i32; 64] = pq_cg8.spatial.as_slice().try_into().unwrap();
+        let y8_sp = pq_y8.spatial;
+        let co8_sp = pq_co8.spatial;
+        let cg8_sp = pq_cg8.spatial;
         let flag_4_ctx = CTX_BLK_MODE + 5 + usize::from(intra);
         let can_4 = bw >= 5 && bh >= 5;
         let can_4_rate = if can_4 { w.est_bit(flag_4_ctx, false) } else { 0 };
@@ -1620,7 +1681,8 @@ impl CosineSearch {
 
         // Option B: 4×4 Y sub-blocks (when sharp edges/high energy make 4×4 worthwhile)
         if try_4x4 && can_4 && pq_y8.cbf && pq_y8.last >= 4 {
-            let mut sub_pqs = Vec::with_capacity(6);
+            let mut sub_y: [PlaneQuant<16>; 4] = std::array::from_fn(|_| zero_pq());
+            let mut y_len = 0usize;
             let mut y4_sp = [0i32; 64];
             let mut prev_dc4 = dc_pred[0] / 2;
             let mut rate4_y = w.est_bit(flag_4_ctx, true);
@@ -1640,15 +1702,16 @@ impl CosineSearch {
                         y4_sp[(sy + j) * 8 + sx + i] = pq4.spatial[j * 4 + i];
                     }
                 }
-                sub_pqs.push(pq4);
+                sub_y[y_len] = pq4;
+                y_len += 1;
             }
             // Re-quantize Co/Cg without CfL if Y used 4×4
             let (mut co4_pq, mut cg4_pq) = (
                 quantize_plane_rdoq(&fco8, 1, 1, mstep, dc_pred[1], None, w, lambda_4x, false),
                 quantize_plane_rdoq(&fcg8, 2, 1, mstep, dc_pred[2], None, w, lambda_4x, false),
             );
-            let co4_sp: [i32; 64] = co4_pq.spatial.as_slice().try_into().unwrap();
-            let cg4_sp: [i32; 64] = cg4_pq.spatial.as_slice().try_into().unwrap();
+            let co4_sp = co4_pq.spatial;
+            let cg4_sp = cg4_pq.spatial;
             let (out4, dist4, rate4) = self.pick_chroma_activity::<8, 64, 256>(
                 recon,
                 s,
@@ -1670,13 +1733,22 @@ impl CosineSearch {
             );
             let rd4 = dist4 + ((lambda_4x * u64::from(rate4)) >> 8);
             if rd4 < rd8 {
-                sub_pqs.push(co4_pq);
-                sub_pqs.push(cg4_pq);
-                return (true, sub_pqs, out4, dist4, rate4);
+                return (
+                    true,
+                    Tx8Planes::B4 {
+                        y: sub_y,
+                        y_len,
+                        co: co4_pq,
+                        cg: cg4_pq,
+                    },
+                    out4,
+                    dist4,
+                    rate4,
+                );
             }
         }
 
-        (false, vec![pq_y8, pq_co8, pq_cg8], out8, dist8, rate8)
+        (false, Tx8Planes::B8([pq_y8, pq_co8, pq_cg8]), out8, dist8, rate8)
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -1981,66 +2053,41 @@ impl CosineSearch {
         best_mode
     }
 
-    #[allow(clippy::too_many_arguments, clippy::type_complexity)]
-    fn packet(
+    #[allow(clippy::too_many_arguments)]
+    fn encode_tile_band(
         &self,
+        w_out: &mut Writer,
+        band_info: ClipInfo,
+        tile_y0: usize,
+        s: &[[u8; 4]],
+        recon: &mut [[u8; 4]],
+        aq_map: &[u8],
+        blk_info: &mut [u8],
         step: i32,
-        cap: usize,
+        band_cap: usize,
+        tail_fixed: usize,
         full_rdo: bool,
-        use_aq: bool,
-        use_cfl: bool,
-        use_ibc: bool,
+        aq_enabled: bool,
+        cfl_enabled: bool,
+        ibc_enabled: bool,
+        ccc_enabled: bool,
         allow_partial_skip: bool,
-    ) -> Result<(Vec<u8>, Vec<u8>, Vec<u8>), u64> {
-        let mut w_out = Writer::new();
-        let ibc_enabled = use_ibc && self.allow_ibc;
-        let ccc_enabled = ibc_enabled && self.allow_ccc;
-        if ibc_enabled {
-            w_out.raw(ccc_enabled);
-        }
-        if !self.vectors.is_empty() {
-            motion::write(&mut w_out, self.info, &self.vectors, self.mv_prec, self.obmc_on);
-        }
-        let (w, h) = (self.info.width as usize, self.info.height as usize);
-        let (bits, mask) = layout(self.info.color);
-        let s = self.src.as_chunks::<4>().0;
-        let mut recon_bytes = if self.intra {
-            vec![0u8; self.src.len()]
-        } else {
-            self.warped.clone()
-        };
-        // Sync destination alpha in recon buffer (matching read_alpha before cosine::decode)
-        for (dst, src) in recon_bytes
-            .as_chunks_mut::<4>()
-            .0
-            .iter_mut()
-            .zip(self.src.as_chunks::<4>().0)
-        {
-            super::super::set_alpha(
-                dst,
-                self.info.color,
-                super::super::alpha(src, self.info.color),
-            );
-        }
-        let recon = recon_bytes.as_chunks_mut::<4>().0;
-
+    ) -> Result<(), u64> {
+        let (w, h) = (band_info.width as usize, band_info.height as usize);
+        let (bits, mask) = layout(band_info.color);
         let mb_cols = w.div_ceil(16);
         let mb_rows = h.div_ceil(16);
         let total_mbs = mb_cols * mb_rows;
-        let hdr_len = if self.scroll.is_some() { 15 } else { 3 };
         let b8_cols = w.div_ceil(8);
         let b8_rows = h.div_ceil(8);
         let mut dc_mem = vec![0u8; b8_cols * 12];
         let mut dc = DcRow::from_slice(&mut dc_mem);
         let mut skip_above = vec![0u8; mb_cols];
         let mut imode_above = vec![0u8; b8_cols];
-        let mut blk_info = vec![0u8; b8_cols * b8_rows];
         let mut last_ibc = [0i32; 2];
         let mut pred_buf = [[0u32; 3]; 256];
         let mut pred_buf2 = [[0u32; 3]; 256];
         let mut any_ibc_used = false;
-        let aq_enabled = use_aq && self.has_aq_contrast;
-        let cfl_enabled = use_cfl;
 
         let write_recon = |recon: &mut [[u8; 4]], bx: usize, by: usize, bw: usize, bh: usize, px_bytes: &[u8]| {
             let src_px = px_bytes.as_chunks::<4>().0;
@@ -2055,18 +2102,18 @@ impl CosineSearch {
             let mut skip_left = 0u8;
             let mut imode_left = [0u8; 2];
             for (mbx_idx, mx) in (0..w).step_by(16).enumerate() {
-                if (!allow_partial_skip || self.intra) && w_out.len() + 4 > cap {
+                if (!allow_partial_skip || self.intra) && w_out.len() + 4 > band_cap {
                     let done = (mby_idx * mb_cols + mbx_idx).max(1) as u64;
                     return Err((w_out.len() as u64 + 4) * (total_mbs as u64) / done);
                 }
                 let rem_mbs = total_mbs - (mby_idx * mb_cols + mbx_idx);
-                let tail_reserve = hdr_len + 5 + rem_mbs / 16 + 2;
+                let tail_reserve = tail_fixed + rem_mbs / 16 + 2;
                 let mw = 16.min(w - mx);
                 let b8x = mbx_idx * 2;
                 let b8y = mby_idx * 2;
                 let can_split = mw > 8 || mh > 8;
                 let aq_idx = if aq_enabled {
-                    usize::from(self.aq_map[mby_idx * mb_cols + mbx_idx])
+                    usize::from(aq_map[mby_idx * mb_cols + mbx_idx])
                 } else {
                     2
                 };
@@ -2087,9 +2134,9 @@ impl CosineSearch {
                 if !self.intra {
                     let s_ctx =
                         usize::from(skip_left != 0) + usize::from(skip_above[mbx_idx] != 0);
-                    if allow_partial_skip && w_out.len() + tail_reserve + 4 > cap {
+                    if allow_partial_skip && w_out.len() + tail_reserve + 4 > band_cap {
                         emit_mb_skip(
-                            &mut w_out,
+                            w_out,
                             s_ctx,
                             mbx_idx,
                             b8x,
@@ -2122,7 +2169,7 @@ impl CosineSearch {
                                 w,
                                 bits,
                                 mask,
-                                self.info.color,
+                                band_info.color,
                                 bx,
                                 by,
                                 8.min(w - bx),
@@ -2137,7 +2184,7 @@ impl CosineSearch {
                     // Skip immediately only when total skip distortion cannot beat coding cost.
                     if skip_dist == 0 || (!mb_tex_collapse && skip_dist <= ((lambda_4x * 384) >> 8)) {
                         emit_mb_skip(
-                            &mut w_out,
+                            w_out,
                             s_ctx,
                             mbx_idx,
                             b8x,
@@ -2163,7 +2210,7 @@ impl CosineSearch {
                 let intra_mode_16 = self.best_intra_mode(
                     recon,
                     s,
-                    &w_out,
+                    w_out,
                     mx,
                     mby,
                     mw,
@@ -2189,7 +2236,7 @@ impl CosineSearch {
                 let (pqs_intra16, px_intra16, d_intra16, r_intra16) = self.encode_tx16(
                     recon,
                     s,
-                    &w_out,
+                    w_out,
                     mx,
                     mby,
                     mw,
@@ -2208,34 +2255,34 @@ impl CosineSearch {
                         * u64::from(
                             r_intra16
                                 + est_mode_bits(
-                                    &w_out,
+                                    w_out,
                                     intra_mode_16 as u8,
                                     mby > 0,
                                     mx > 0,
                                     imode_above[b8x],
                                     imode_left[0],
                                 )
-                                + if aq_enabled { est_aq_bits(&w_out, aq_idx) } else { 0 },
+                                + if aq_enabled { est_aq_bits(w_out, aq_idx) } else { 0 },
                         ))
                         >> 8);
 
                 // Check IBC 16x16
                 let ibc16_cand = if ibc_enabled && mw >= 8 && mh >= 8 {
                     self.ibc_table
-                        .search(s, recon, self.info, mx, mby, mx, mby, mw, mh, last_ibc)
-                        .map(|(mv, dist)| (mv, dist, est_ibc_mv_bits(&w_out, mv, last_ibc)))
+                        .search(s, recon, band_info, mx, mby, mx, mby, mw, mh, last_ibc, tile_y0)
+                        .map(|(mv, dist)| (mv, dist, est_ibc_mv_bits(w_out, mv, last_ibc)))
                 } else {
                     None
                 };
 
-                let aq_bits = if aq_enabled { est_aq_bits(&w_out, aq_idx) } else { 0 };
+                let aq_bits = if aq_enabled { est_aq_bits(w_out, aq_idx) } else { 0 };
                 let (inter16_opt, use_intra_mb) = if self.intra {
                     (None, true)
                 } else {
                     let res = self.encode_tx16(
                         recon,
                         s,
-                        &w_out,
+                        w_out,
                         mx,
                         mby,
                         mw,
@@ -2316,7 +2363,7 @@ impl CosineSearch {
                             let res_b = self.encode_tx16(
                                 recon,
                                 s,
-                                &w_out,
+                                w_out,
                                 mx,
                                 mby,
                                 mw,
@@ -2334,7 +2381,7 @@ impl CosineSearch {
                                 + aq_bits
                                 + w_out.est_bit(CTX_MB_MODE + 5, true)
                                 + est_mode_bits(
-                                    &w_out,
+                                    w_out,
                                     cand_mode as u8,
                                     mby > 0,
                                     mx > 0,
@@ -2379,9 +2426,9 @@ impl CosineSearch {
                                 u64::from(best_inter.0.3) + 1536
                             };
                             let est_bytes = ((est_q8 as usize) + 2047) >> 11;
-                            if w_out.len() + est_bytes + est_bytes / 8 + tail_reserve + 2 > cap {
+                            if w_out.len() + est_bytes + est_bytes / 8 + tail_reserve + 2 > band_cap {
                                 emit_mb_skip(
-                                    &mut w_out,
+                                    w_out,
                                     s_ctx,
                                     mbx_idx,
                                     b8x,
@@ -2414,7 +2461,7 @@ impl CosineSearch {
                             };
                             if skip_rd <= cmp_coded_rd {
                                 emit_mb_skip(
-                                    &mut w_out,
+                                    w_out,
                                     s_ctx,
                                     mbx_idx,
                                     b8x,
@@ -2457,11 +2504,11 @@ impl CosineSearch {
                         let (mv, d_nores, _) = ibc16_cand.unwrap();
                         any_ibc_used = true;
                         w_out.bit(CTX_MB_MODE + 1, true);
-                        write_ibc_mv(&mut w_out, mv, &mut last_ibc);
+                        write_ibc_mv(w_out, mv, &mut last_ibc);
                         let (sx, sy) = valid_ibc(mx, mby, mx, mby, mw, mh, w, h, mv[0], mv[1]).unwrap();
-                        copy_ibc(recon, self.info, sx, sy, mx, mby, mw, mh);
+                        copy_ibc(recon, band_info, sx, sy, mx, mby, mw, mh);
                         let (pqs, px_out, d_res, r_res) = self.encode_tx16(
-                            recon, s, &w_out, mx, mby, mw, mh, mstep, cfl_enabled, None, false,
+                            recon, s, w_out, mx, mby, mw, mh, mstep, cfl_enabled, None, false,
                             dc_pred_intra16, full_rdo, lambda_4x, true,
                         );
                         let has_res = (d_res + ((lambda_4x * u64::from(r_res + aq_bits + 256)) >> 8))
@@ -2471,10 +2518,10 @@ impl CosineSearch {
                         let _ = dc.predict(b8x, mby == 0, true);
                         let stored = if has_res {
                             if aq_enabled {
-                                write_aq(&mut w_out, aq_idx);
+                                write_aq(w_out, aq_idx);
                             }
                             write_tx16_planes(
-                                &mut w_out,
+                                w_out,
                                 dc_pred_intra16,
                                 cfl_enabled,
                                 true,
@@ -2507,7 +2554,7 @@ impl CosineSearch {
 
                     // Evaluate INTRA_8x8 if split is legal and helpful
                     let try_split_intra = can_split
-                        && !(allow_partial_skip && w_out.len() + tail_reserve + 64 > cap)
+                        && !(allow_partial_skip && w_out.len() + tail_reserve + 64 > band_cap)
                         && d_intra16 > 0
                         && if ccc_enabled || ibc_enabled {
                             !(pqs_intra16[0].last == 0 && d_intra16 <= smooth_thresh_16 / 4)
@@ -2553,7 +2600,7 @@ impl CosineSearch {
                             let m8 = self.best_intra_mode(
                                 recon,
                                 s,
-                                &w_out,
+                                w_out,
                                 bx,
                                 by,
                                 bw,
@@ -2579,7 +2626,7 @@ impl CosineSearch {
                             let (is4, pqs8, out8, d8, r8) = self.encode_tx8(
                                 recon,
                                 s,
-                                &w_out,
+                                w_out,
                                 bx,
                                 by,
                                 bw,
@@ -2595,7 +2642,7 @@ impl CosineSearch {
                                 true,
                             );
                             let mbits = est_mode_bits(
-                                &w_out,
+                                w_out,
                                 m8 as u8,
                                 by > 0,
                                 bx > 0,
@@ -2628,7 +2675,7 @@ impl CosineSearch {
                                 && let Some((mv, ibc_d)) = self.ibc_table.search(
                                     s,
                                     recon,
-                                    self.info,
+                                    band_info,
                                     mx,
                                     mby,
                                     bx,
@@ -2636,12 +2683,13 @@ impl CosineSearch {
                                     bw,
                                     bh,
                                     sim_last_ibc,
+                                    tile_y0,
                                 )
                             {
                                 let ibc_rd = ibc_d
                                     + ((lambda_4x
                                         * u64::from(
-                                            est_ibc_mv_bits(&w_out, mv, sim_last_ibc)
+                                            est_ibc_mv_bits(w_out, mv, sim_last_ibc)
                                                 + w_out.est_bit(CTX_BLK_MODE, true)
                                                 + 256,
                                         ))
@@ -2656,7 +2704,7 @@ impl CosineSearch {
                                 && ccc_enabled
                                 && d8 > 0
                                 && let Some((_, ccc_out, ccc_d, ccc_r)) = self.encode_ccc8(
-                                    recon, s, &w_out, bx, by, bw, bh, mstep, lambda_4x,
+                                    recon, s, w_out, bx, by, bw, bh, mstep, lambda_4x,
                                 )
                             {
                                 let ccc_rd = ccc_d
@@ -2683,7 +2731,7 @@ impl CosineSearch {
                                         mx, mby, bx, by, bw, bh, w, h, sim_ibc_mv[0], sim_ibc_mv[1],
                                     )
                                     .unwrap();
-                                    copy_ibc(recon, self.info, sx, sy, bx, by, bw, bh);
+                                    copy_ibc(recon, band_info, sx, sy, bx, by, bw, bh);
                                     sim_last_ibc = sim_ibc_mv;
                                     sim_dc = [0; 3];
                                     if qy_idx == 0 {
@@ -2732,7 +2780,7 @@ impl CosineSearch {
                     }
                     if !use_split {
                         write_mode(
-                            &mut w_out,
+                            w_out,
                             intra_mode_16 as u8,
                             mby > 0,
                             mx > 0,
@@ -2740,11 +2788,11 @@ impl CosineSearch {
                             imode_left[0],
                         );
                         if aq_enabled {
-                            write_aq(&mut w_out, aq_idx);
+                            write_aq(w_out, aq_idx);
                         }
                         let _ = dc.predict(b8x, mby == 0, true);
                         write_tx16_planes(
-                            &mut w_out,
+                            w_out,
                             dc_pred_intra16,
                             cfl_enabled,
                             true,
@@ -2776,7 +2824,7 @@ impl CosineSearch {
                         }
                     } else {
                         if aq_enabled {
-                            write_aq(&mut w_out, aq_idx);
+                            write_aq(w_out, aq_idx);
                         }
                         for (qy_idx, qx_idx) in [(0, 0), (0, 1), (1, 0), (1, 1)] {
                             let bx = mx + qx_idx * 8;
@@ -2792,7 +2840,7 @@ impl CosineSearch {
                             let m8 = self.best_intra_mode(
                                 recon,
                                 s,
-                                &w_out,
+                                w_out,
                                 bx,
                                 by,
                                 bw,
@@ -2818,7 +2866,7 @@ impl CosineSearch {
                             let (is_4x4, pqs8, out8, d8, r8) = self.encode_tx8(
                                 recon,
                                 s,
-                                &w_out,
+                                w_out,
                                 bx,
                                 by,
                                 bw,
@@ -2838,7 +2886,7 @@ impl CosineSearch {
                                     * u64::from(
                                         r8
                                             + est_mode_bits(
-                                                &w_out,
+                                                w_out,
                                                 m8 as u8,
                                                 by > 0,
                                                 bx > 0,
@@ -2849,7 +2897,7 @@ impl CosineSearch {
                                     >> 8);
                             let ccc_cand = if ccc_enabled && d8 > 0 {
                                 self.encode_ccc8(
-                                    recon, s, &w_out, bx, by, bw, bh, mstep, lambda_4x,
+                                    recon, s, w_out, bx, by, bw, bh, mstep, lambda_4x,
                                 )
                             } else {
                                 None
@@ -2882,12 +2930,12 @@ impl CosineSearch {
                             };
                             let ibc8 = if ibc_enabled && bw >= 8 && bh >= 8 {
                                 self.ibc_table
-                                    .search(s, recon, self.info, mx, mby, bx, by, bw, bh, last_ibc)
+                                    .search(s, recon, band_info, mx, mby, bx, by, bw, bh, last_ibc, tile_y0)
                                     .filter(|&(mv, ibc_d)| {
                                         let ibc_rd = ibc_d
                                             + ((lambda_4x
                                                 * u64::from(
-                                                    est_ibc_mv_bits(&w_out, mv, last_ibc)
+                                                    est_ibc_mv_bits(w_out, mv, last_ibc)
                                                         + w_out.est_bit(CTX_BLK_MODE, true)
                                                         + 256,
                                                 ))
@@ -2903,21 +2951,21 @@ impl CosineSearch {
                             if let Some((mv, d_nores)) = ibc8 {
                                 any_ibc_used = true;
                                 w_out.bit(CTX_BLK_MODE, true);
-                                write_ibc_mv(&mut w_out, mv, &mut last_ibc);
+                                write_ibc_mv(w_out, mv, &mut last_ibc);
                                 let (sx, sy) =
                                     valid_ibc(mx, mby, bx, by, bw, bh, w, h, mv[0], mv[1]).unwrap();
-                                copy_ibc(recon, self.info, sx, sy, bx, by, bw, bh);
+                                copy_ibc(recon, band_info, sx, sy, bx, by, bw, bh);
                                 let (ibc_4, ibc_pqs, ibc_out, d_res, r_res) = self.encode_tx8(
-                                    recon, s, &w_out, bx, by, bw, bh, mstep, cfl_enabled, None,
+                                    recon, s, w_out, bx, by, bw, bh, mstep, cfl_enabled, None,
                                     false, dc_pred, full_rdo, false, lambda_4x, true,
                                 );
                                 let has_res = (d_res + ((lambda_4x * u64::from(r_res + 256)) >> 8))
                                     < (d_nores + ((lambda_4x * 256) >> 8))
-                                    && ibc_pqs.iter().any(|p| p.cbf || p.alpha != 0);
+                                    && ibc_pqs.any_coded();
                                 w_out.bit(CTX_BLK_SKIP + 1, has_res);
                                 let stored = if has_res {
                                     write_tx8_planes(
-                                        &mut w_out,
+                                        w_out,
                                         bw,
                                         bh,
                                         dc_pred,
@@ -2942,7 +2990,7 @@ impl CosineSearch {
                                 if use_ccc {
                                     let (ccc_blk, ccc_out, _, _) = ccc_cand.unwrap();
                                     w_out.bit(CTX_BLK_MODE + 1, true);
-                                    write_ccc8(&mut w_out, bw, bh, &ccc_blk);
+                                    write_ccc8(w_out, bw, bh, &ccc_blk);
                                     write_recon(recon, bx, by, bw, bh, &ccc_out[..bw * bh * 4]);
                                     dc.store(qb8x, [0; 3]);
                                     imode_left[qy_idx] = 0;
@@ -2953,7 +3001,7 @@ impl CosineSearch {
                                         w_out.bit(CTX_BLK_MODE + 1, false);
                                     }
                                     write_mode(
-                                        &mut w_out,
+                                        w_out,
                                         m8 as u8,
                                         by > 0,
                                         bx > 0,
@@ -2961,7 +3009,7 @@ impl CosineSearch {
                                         imode_left[qy_idx],
                                     );
                                     write_tx8_planes(
-                                        &mut w_out,
+                                        w_out,
                                         bw,
                                         bh,
                                         dc_pred,
@@ -2988,7 +3036,7 @@ impl CosineSearch {
                     inter16_opt.unwrap();
                 w_out.bit(CTX_MB_MODE + 2, false);
                 let try_split_inter = can_split
-                    && !(allow_partial_skip && w_out.len() + tail_reserve + 64 > cap)
+                    && !(allow_partial_skip && w_out.len() + tail_reserve + 64 > band_cap)
                     && (localized
                         || !(pqs_inter16[0].last <= 1 && d_inter16 <= smooth_thresh_16))
                     && (full_rdo || localized || d_inter16 > qcell_16 * 3);
@@ -3002,7 +3050,7 @@ impl CosineSearch {
                     let mut rd8_sum = (lambda_4x
                         * u64::from(
                             w_out.est_bit(CTX_MB_MODE + 4, true)
-                                + if aq_enabled { est_aq_bits(&w_out, aq_idx) } else { 0 },
+                                + if aq_enabled { est_aq_bits(w_out, aq_idx) } else { 0 },
                         ))
                         >> 8;
                     let mut sim_dc = dc_pred_inter16;
@@ -3025,7 +3073,7 @@ impl CosineSearch {
                                         < sv
                             };
                         let skip_d =
-                            block_skip_dist(s, recon, w, bits, mask, self.info.color, bx, by, bw, bh);
+                            block_skip_dist(s, recon, w, bits, mask, band_info.color, bx, by, bw, bh);
                         let skip_rd = skip_d
                             + ((lambda_4x * u64::from(w_out.est_bit(CTX_BLK_SKIP + 2, false)))
                                 >> 8);
@@ -3039,7 +3087,7 @@ impl CosineSearch {
                         let (is4, pqs8, out8, d8, r8) = self.encode_tx8(
                             recon,
                             s,
-                            &w_out,
+                            w_out,
                             bx,
                             by,
                             bw,
@@ -3073,7 +3121,7 @@ impl CosineSearch {
                             && skip_rd > cmp_coded_rd
                             && d8 > 0
                             && let Some((_, ccc_out, ccc_d, ccc_r)) = self.encode_ccc8(
-                                recon, s, &w_out, bx, by, bw, bh, mstep, lambda_4x,
+                                recon, s, w_out, bx, by, bw, bh, mstep, lambda_4x,
                             )
                         {
                             let ccc_rd = ccc_d
@@ -3116,7 +3164,7 @@ impl CosineSearch {
                     w_out.bit(CTX_MB_MODE + 4, use_split_inter);
                 }
                 if aq_enabled {
-                    write_aq(&mut w_out, aq_idx);
+                    write_aq(w_out, aq_idx);
                 }
 
                 if !use_split_inter {
@@ -3125,7 +3173,7 @@ impl CosineSearch {
                     }
                     let m_used = if use_blend16 {
                         write_mode(
-                            &mut w_out,
+                            w_out,
                             blend_mode as u8,
                             mby > 0,
                             mx > 0,
@@ -3138,7 +3186,7 @@ impl CosineSearch {
                     };
                     let _ = dc.predict(b8x, mby == 0, false);
                     write_tx16_planes(
-                        &mut w_out,
+                        w_out,
                         dc_pred_inter16,
                         cfl_enabled,
                         false,
@@ -3181,12 +3229,12 @@ impl CosineSearch {
                         let qb8y = b8y + qy_idx;
 
                         let skip_d =
-                            block_skip_dist(s, recon, w, bits, mask, self.info.color, bx, by, bw, bh);
+                            block_skip_dist(s, recon, w, bits, mask, band_info.color, bx, by, bw, bh);
                         let dc_pred = dc.peek(qb8x, by == 0, false);
                         let (is4_i, pqs_i, out_i, d_i, r_i) = self.encode_tx8(
                             recon,
                             s,
-                            &w_out,
+                            w_out,
                             bx,
                             by,
                             bw,
@@ -3246,13 +3294,13 @@ impl CosineSearch {
 
                         let try_spatial_quad = (bx > 0 || by > 0)
                             && (ccc_enabled
-                                || chosen_pqs[0].last >= 2
+                                || chosen_pqs.y_last() >= 2
                                 || skip_d > (bw * bh) as u64 * 4 * (mstep as u64).pow(2));
                         if try_spatial_quad {
                             let m8 = self.best_intra_mode(
                                 recon,
                                 s,
-                                &w_out,
+                                w_out,
                                 bx,
                                 by,
                                 bw,
@@ -3276,7 +3324,7 @@ impl CosineSearch {
                                 &mut pred_buf[..bw * bh],
                             );
                             let mbits = est_mode_bits(
-                                &w_out,
+                                w_out,
                                 m8 as u8,
                                 by > 0,
                                 bx > 0,
@@ -3288,7 +3336,7 @@ impl CosineSearch {
                                 let (is4_b, pqs_b, out_b, d_b, r_b) = self.encode_tx8(
                                     recon,
                                     s,
-                                    &w_out,
+                                    w_out,
                                     bx,
                                     by,
                                     bw,
@@ -3334,7 +3382,7 @@ impl CosineSearch {
                             let (is4_s, pqs_s, out_s, d_s, r_s) = self.encode_tx8(
                                 recon,
                                 s,
-                                &w_out,
+                                w_out,
                                 bx,
                                 by,
                                 bw,
@@ -3374,7 +3422,7 @@ impl CosineSearch {
                             // Mode 2b: CCC
                             if ccc_enabled
                                 && let Some((ccc_blk, ccc_out, ccc_d, ccc_r)) = self.encode_ccc8(
-                                    recon, s, &w_out, bx, by, bw, bh, mstep, lambda_4x,
+                                    recon, s, w_out, bx, by, bw, bh, mstep, lambda_4x,
                                 )
                             {
                                 let ccc_rd = ccc_d
@@ -3400,12 +3448,12 @@ impl CosineSearch {
                             && bw >= 8
                             && bh >= 8
                             && let Some((mv, ibc_d)) =
-                                self.ibc_table.search(s, recon, self.info, mx, mby, bx, by, bw, bh, last_ibc)
+                                self.ibc_table.search(s, recon, band_info, mx, mby, bx, by, bw, bh, last_ibc, tile_y0)
                         {
                             let ibc_rd = ibc_d
                                 + ((lambda_4x
                                     * u64::from(
-                                        est_ibc_mv_bits(&w_out, mv, last_ibc)
+                                        est_ibc_mv_bits(w_out, mv, last_ibc)
                                             + w_out.est_bit(CTX_BLK_SKIP + 2, true)
                                             + w_out.est_bit(CTX_BLK_MODE + 2, true)
                                             + w_out.est_bit(CTX_BLK_MODE + 3, true)
@@ -3425,7 +3473,7 @@ impl CosineSearch {
                             0 => {
                                 w_out.bit(CTX_BLK_MODE + 2, false);
                                 write_tx8_planes(
-                                    &mut w_out,
+                                    w_out,
                                     bw,
                                     bh,
                                     dc_pred,
@@ -3438,14 +3486,14 @@ impl CosineSearch {
                                 dc.store(qb8x, dc8_of(chosen_4, &chosen_pqs));
                                 imode_left[qy_idx] = 0;
                                 imode_above[qb8x] = 0;
-                                let coded = chosen_pqs.iter().any(|p| p.cbf || p.alpha != 0);
+                                let coded = chosen_pqs.any_coded();
                                 blk_info[qb8y * b8_cols + qb8x] = u8::from(coded);
                             }
                             1 => {
                                 w_out.bit(CTX_BLK_MODE + 2, true);
                                 w_out.bit(CTX_BLK_MODE + 3, false);
                                 write_mode(
-                                    &mut w_out,
+                                    w_out,
                                     chosen_imode as u8,
                                     by > 0,
                                     bx > 0,
@@ -3453,7 +3501,7 @@ impl CosineSearch {
                                     imode_left[qy_idx],
                                 );
                                 write_tx8_planes(
-                                    &mut w_out,
+                                    w_out,
                                     bw,
                                     bh,
                                     dc_pred,
@@ -3477,7 +3525,7 @@ impl CosineSearch {
                                 }
                                 if let Some(ccc_blk) = chosen_ccc {
                                     w_out.bit(CTX_BLK_MODE + 1, true);
-                                    write_ccc8(&mut w_out, bw, bh, &ccc_blk);
+                                    write_ccc8(w_out, bw, bh, &ccc_blk);
                                     write_recon(recon, bx, by, bw, bh, &chosen_out[..bw * bh * 4]);
                                     dc.store(qb8x, [0; 3]);
                                     imode_left[qy_idx] = 0;
@@ -3488,7 +3536,7 @@ impl CosineSearch {
                                         w_out.bit(CTX_BLK_MODE + 1, false);
                                     }
                                     write_mode(
-                                        &mut w_out,
+                                        w_out,
                                         chosen_imode as u8,
                                         by > 0,
                                         bx > 0,
@@ -3496,7 +3544,7 @@ impl CosineSearch {
                                         imode_left[qy_idx],
                                     );
                                     write_tx8_planes(
-                                        &mut w_out,
+                                        w_out,
                                         bw,
                                         bh,
                                         dc_pred,
@@ -3519,21 +3567,21 @@ impl CosineSearch {
                                 w_out.bit(CTX_BLK_MODE + 2, true);
                                 w_out.bit(CTX_BLK_MODE + 3, true);
                                 w_out.bit(CTX_BLK_MODE + 4, true);
-                                write_ibc_mv(&mut w_out, mv, &mut last_ibc);
+                                write_ibc_mv(w_out, mv, &mut last_ibc);
                                 let (sx, sy) =
                                     valid_ibc(mx, mby, bx, by, bw, bh, w, h, mv[0], mv[1]).unwrap();
-                                copy_ibc(recon, self.info, sx, sy, bx, by, bw, bh);
+                                copy_ibc(recon, band_info, sx, sy, bx, by, bw, bh);
                                 let (ibc_4, ibc_pqs, ibc_out, d_res, r_res) = self.encode_tx8(
-                                    recon, s, &w_out, bx, by, bw, bh, mstep, cfl_enabled, None,
+                                    recon, s, w_out, bx, by, bw, bh, mstep, cfl_enabled, None,
                                     false, dc_pred, full_rdo, false, lambda_4x, true,
                                 );
                                 let has_res = (d_res + ((lambda_4x * u64::from(r_res + 256)) >> 8))
                                     < (d_nores + ((lambda_4x * 256) >> 8))
-                                    && ibc_pqs.iter().any(|p| p.cbf || p.alpha != 0);
+                                    && ibc_pqs.any_coded();
                                 w_out.bit(CTX_BLK_SKIP + 1, has_res);
                                 let stored = if has_res {
                                     write_tx8_planes(
-                                        &mut w_out,
+                                        w_out,
                                         bw,
                                         bh,
                                         dc_pred,
@@ -3557,20 +3605,212 @@ impl CosineSearch {
                 }
             }
         }
-
         let _ = any_ibc_used;
-        let arith = w_out.finish();
-        let mut data = (step as u16).to_le_bytes().to_vec();
+        Ok(())
+    }
+
+    #[allow(clippy::too_many_arguments, clippy::type_complexity)]
+    fn packet(
+        &self,
+        step: i32,
+        cap: usize,
+        full_rdo: bool,
+        use_aq: bool,
+        use_cfl: bool,
+        use_ibc: bool,
+        allow_partial_skip: bool,
+    ) -> Result<(Vec<u8>, Vec<u8>, Vec<u8>), u64> {
+        let ibc_enabled = use_ibc && self.allow_ibc;
+        let ccc_enabled = ibc_enabled && self.allow_ccc;
+        let aq_enabled = use_aq && self.has_aq_contrast;
+        let cfl_enabled = use_cfl;
+        let (w, h) = (self.info.width as usize, self.info.height as usize);
+        let s = self.src.as_chunks::<4>().0;
+        let mut recon_bytes = if self.intra {
+            vec![0u8; self.src.len()]
+        } else {
+            self.warped.clone()
+        };
+        // Sync destination alpha in recon buffer (matching read_alpha before cosine::decode)
+        for (dst, src) in recon_bytes
+            .as_chunks_mut::<4>()
+            .0
+            .iter_mut()
+            .zip(self.src.as_chunks::<4>().0)
+        {
+            super::super::set_alpha(
+                dst,
+                self.info.color,
+                super::super::alpha(src, self.info.color),
+            );
+        }
+
+        let mb_cols = w.div_ceil(16);
+        let mb_rows = h.div_ceil(16);
+        let b8_cols = w.div_ceil(8);
+        let b8_rows = h.div_ceil(8);
+        let mut blk_info = vec![0u8; b8_cols * b8_rows];
+        let hdr_len = if self.scroll.is_some() { 16 } else { 4 };
+        let tile_count = self.tile_count;
         let flags = u8::from(!self.vectors.is_empty())
             | (u8::from(self.scroll.is_some()) << 3)
             | (u8::from(aq_enabled) << 4)
             | (u8::from(cfl_enabled) << 6)
             | (u8::from(ibc_enabled) << 7);
+        let tile_byte = ((tile_count - 1) as u8) | (u8::from(ccc_enabled) << 4);
+
+        let mut data = Vec::new();
+        data.extend_from_slice(&(step as u16).to_le_bytes());
         data.push(flags);
+        data.push(tile_byte);
         if let Some(rect) = self.scroll {
             rect.write(&mut data);
         }
-        data.extend(arith);
+
+        if tile_count == 1 {
+            let mut w_out = Writer::new();
+            if !self.vectors.is_empty() {
+                motion::write(&mut w_out, self.info, &self.vectors, self.mv_prec, self.obmc_on);
+            }
+            self.encode_tile_band(
+                &mut w_out,
+                self.info,
+                0,
+                s,
+                recon_bytes.as_chunks_mut::<4>().0,
+                &self.aq_map,
+                &mut blk_info,
+                step,
+                cap,
+                hdr_len + 5,
+                full_rdo,
+                aq_enabled,
+                cfl_enabled,
+                ibc_enabled,
+                ccc_enabled,
+                allow_partial_skip,
+            )?;
+            data.extend(w_out.finish());
+        } else {
+            let motion_bytes = if !self.vectors.is_empty() {
+                let mut mw = Writer::new();
+                motion::write(&mut mw, self.info, &self.vectors, self.mv_prec, self.obmc_on);
+                mw.finish()
+            } else {
+                Vec::new()
+            };
+            let overhead = hdr_len
+                + if !self.vectors.is_empty() {
+                    4 + motion_bytes.len()
+                } else {
+                    0
+                }
+                + (tile_count - 1) * 4;
+            if overhead + tile_count * 4 > cap {
+                return Err((overhead + tile_count * 4) as u64);
+            }
+            let tiles_cap = cap - overhead;
+
+            struct TileTask<'a> {
+                band_info: ClipInfo,
+                tile_y0: usize,
+                src: &'a [[u8; 4]],
+                recon: &'a mut [[u8; 4]],
+                aq_map: &'a [u8],
+                blk_info: &'a mut [u8],
+                band_cap: usize,
+                band_mbs: usize,
+                out: Result<Vec<u8>, u64>,
+            }
+            let mut tasks: Vec<TileTask<'_>> = Vec::with_capacity(tile_count);
+            let mut rem_recon = recon_bytes.as_chunks_mut::<4>().0;
+            let mut rem_blk = &mut blk_info[..];
+            for t in 0..tile_count {
+                let mb_y0 = t * mb_rows / tile_count;
+                let mb_y1 = (t + 1) * mb_rows / tile_count;
+                let y0 = mb_y0 * 16;
+                let y1 = (mb_y1 * 16).min(h);
+                let band_h = y1 - y0;
+                let band_b8_rows = band_h.div_ceil(8);
+                let (recon_band, rest_recon) = rem_recon.split_at_mut(band_h * w);
+                rem_recon = rest_recon;
+                let (blk_band, rest_blk) = rem_blk.split_at_mut(band_b8_rows * b8_cols);
+                rem_blk = rest_blk;
+                let band_mbs = (mb_y1 - mb_y0) * mb_cols;
+                let band_cap = if allow_partial_skip && !self.intra {
+                    let c0 = tiles_cap * mb_y0 / mb_rows;
+                    let c1 = tiles_cap * mb_y1 / mb_rows;
+                    c1 - c0
+                } else {
+                    tiles_cap
+                };
+                tasks.push(TileTask {
+                    band_info: ClipInfo {
+                        height: band_h as u32,
+                        ..self.info
+                    },
+                    tile_y0: y0,
+                    src: &s[y0 * w..y1 * w],
+                    recon: recon_band,
+                    aq_map: &self.aq_map[mb_y0 * mb_cols..mb_y1 * mb_cols],
+                    blk_info: blk_band,
+                    band_cap,
+                    band_mbs,
+                    out: Ok(Vec::new()),
+                });
+            }
+            crate::parallel::for_each_mut(&mut tasks, |_, task| {
+                let mut w_out = Writer::new();
+                task.out = self
+                    .encode_tile_band(
+                        &mut w_out,
+                        task.band_info,
+                        task.tile_y0,
+                        task.src,
+                        task.recon,
+                        task.aq_map,
+                        task.blk_info,
+                        step,
+                        task.band_cap,
+                        5,
+                        full_rdo,
+                        aq_enabled,
+                        cfl_enabled,
+                        ibc_enabled,
+                        ccc_enabled,
+                        allow_partial_skip,
+                    )
+                    .map(|()| w_out.finish());
+            });
+            let total_mbs = mb_cols * mb_rows;
+            let mut tile_bufs: Vec<Vec<u8>> = Vec::with_capacity(tile_count);
+            for task in tasks {
+                match task.out {
+                    Ok(buf) => tile_bufs.push(buf),
+                    Err(est) => {
+                        let scaled = est * (total_mbs as u64) / (task.band_mbs.max(1) as u64);
+                        return Err(overhead as u64 + scaled);
+                    }
+                }
+            }
+            let tiles_total: usize = tile_bufs.iter().map(Vec::len).sum();
+            let total_len = overhead + tiles_total;
+            if total_len > cap {
+                return Err(total_len as u64);
+            }
+            data.reserve(total_len - data.len());
+            if !self.vectors.is_empty() {
+                data.extend_from_slice(&(motion_bytes.len() as u32).to_le_bytes());
+                data.extend_from_slice(&motion_bytes);
+            }
+            for buf in &tile_bufs[..tile_count - 1] {
+                data.extend_from_slice(&(buf.len() as u32).to_le_bytes());
+            }
+            for buf in &tile_bufs {
+                data.extend_from_slice(buf);
+            }
+        }
+
         if data.len() <= cap {
             Ok((data, recon_bytes, blk_info))
         } else {
@@ -3587,7 +3827,7 @@ impl CosineSearch {
         cap: usize,
     ) -> (Vec<u8>, Vec<u8>) {
         let base_err = distortion(&self.src, &recon_bytes, self.info.color);
-        let header_prefix = if self.scroll.is_some() { 15 } else { 3 };
+        let header_prefix = if self.scroll.is_some() { 16 } else { 4 };
         let mut deblocked = recon_bytes.clone();
         deblock(
             self.info,
@@ -3863,15 +4103,15 @@ impl CosineSearch {
     }
 }
 
-fn zero_pq(nn: usize) -> PlaneQuant {
+fn zero_pq<const NN: usize>() -> PlaneQuant<NN> {
     PlaneQuant {
-        q: vec![0; nn],
+        q: [0; NN],
         last: 0,
         dc_q: 0,
         alpha: 0,
         cbf: false,
-        dequant: vec![0; nn],
-        spatial: vec![0; nn],
+        dequant: [0; NN],
+        spatial: [0; NN],
         rate_q8: 0,
     }
 }
@@ -3993,7 +4233,7 @@ fn write_tx16_planes(
     dc_pred: [i32; 3],
     cfl_enabled: bool,
     intra: bool,
-    pqs: &[PlaneQuant; 3],
+    pqs: &[PlaneQuant<256>; 3],
 ) {
     let cfl_on = cfl_enabled && pqs[0].cbf && pqs[0].last > 0;
     write_plane(w_out, 0, 2, dc_pred[0], false, &pqs[0]);
@@ -4014,55 +4254,59 @@ fn write_tx8_planes(
     cfl_enabled: bool,
     intra: bool,
     is_4x4: bool,
-    pqs: &[PlaneQuant],
+    pqs: &Tx8Planes,
 ) {
     let can_4 = bw >= 5 && bh >= 5;
     if can_4 {
         w_out.bit(CTX_BLK_MODE + 5 + usize::from(intra), is_4x4);
     }
-    let idx = if !is_4x4 {
-        write_plane(w_out, 0, 1, dc_pred[0], false, &pqs[0]);
-        1usize
-    } else {
-        let mut prev_dc4 = dc_pred[0] / 2;
-        let mut idx = 0usize;
-        for (sx, sy) in [(0, 0), (4, 0), (0, 4), (4, 4)] {
-            if sx >= bw || sy >= bh {
-                continue;
+    match pqs {
+        Tx8Planes::B8(arr) => {
+            write_plane(w_out, 0, 1, dc_pred[0], false, &arr[0]);
+            let cfl_on = cfl_enabled && arr[0].cbf && arr[0].last > 0;
+            let chroma_act = arr[1].cbf || arr[1].alpha != 0 || arr[2].cbf || arr[2].alpha != 0;
+            w_out.bit(CTX_CHROMA_ACT + 2 * usize::from(intra), chroma_act);
+            if chroma_act {
+                write_plane(w_out, 1, 1, dc_pred[1], cfl_on, &arr[1]);
+                write_plane(w_out, 2, 1, dc_pred[2], cfl_on, &arr[2]);
             }
-            write_plane(w_out, 0, 0, prev_dc4, false, &pqs[idx]);
-            prev_dc4 = if idx == 0 && !pqs[idx].cbf {
-                0
-            } else {
-                pqs[idx].dc_q
-            };
-            idx += 1;
         }
-        idx
-    };
-    let cfl_on = !is_4x4 && cfl_enabled && pqs[0].cbf && pqs[0].last > 0;
-    let chroma_act = pqs[idx].cbf
-        || pqs[idx].alpha != 0
-        || pqs[idx + 1].cbf
-        || pqs[idx + 1].alpha != 0;
-    w_out.bit(CTX_CHROMA_ACT + 2 * usize::from(intra), chroma_act);
-    if chroma_act {
-        write_plane(w_out, 1, 1, dc_pred[1], cfl_on, &pqs[idx]);
-        write_plane(w_out, 2, 1, dc_pred[2], cfl_on, &pqs[idx + 1]);
+        Tx8Planes::B4 { y, co, cg, .. } => {
+            let mut prev_dc4 = dc_pred[0] / 2;
+            let mut idx = 0usize;
+            for (sx, sy) in [(0, 0), (4, 0), (0, 4), (4, 4)] {
+                if sx >= bw || sy >= bh {
+                    continue;
+                }
+                write_plane(w_out, 0, 0, prev_dc4, false, &y[idx]);
+                prev_dc4 = if idx == 0 && !y[idx].cbf {
+                    0
+                } else {
+                    y[idx].dc_q
+                };
+                idx += 1;
+            }
+            let chroma_act = co.cbf || co.alpha != 0 || cg.cbf || cg.alpha != 0;
+            w_out.bit(CTX_CHROMA_ACT + 2 * usize::from(intra), chroma_act);
+            if chroma_act {
+                write_plane(w_out, 1, 1, dc_pred[1], false, co);
+                write_plane(w_out, 2, 1, dc_pred[2], false, cg);
+            }
+        }
     }
 }
 
-fn dc8_of(is_4x4: bool, pqs: &[PlaneQuant]) -> [i32; 3] {
-    if !is_4x4 {
-        [pqs[0].dc_q, pqs[1].dc_q, pqs[2].dc_q]
-    } else {
-        let n = pqs.len();
-        let dc_y = if n >= 3 && pqs[n - 3].cbf {
-            pqs[n - 3].dc_q * 2
-        } else {
-            0
-        };
-        [dc_y, pqs[n - 2].dc_q, pqs[n - 1].dc_q]
+fn dc8_of(_is_4x4: bool, pqs: &Tx8Planes) -> [i32; 3] {
+    match pqs {
+        Tx8Planes::B8(arr) => [arr[0].dc_q, arr[1].dc_q, arr[2].dc_q],
+        Tx8Planes::B4 { y, y_len, co, cg } => {
+            let dc_y = if *y_len > 0 && y[*y_len - 1].cbf {
+                y[*y_len - 1].dc_q * 2
+            } else {
+                0
+            };
+            [dc_y, co.dc_q, cg.dc_q]
+        }
     }
 }
 

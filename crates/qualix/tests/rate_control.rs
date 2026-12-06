@@ -152,7 +152,7 @@ fn vbr_stops_at_exact_samples_and_cbr_pads_the_same_picture() {
 }
 
 fn one_frame(body: &[u8], w: u32, height: u32) -> Vec<u8> {
-    let mut b = b"QLX\x07\x20\x00\x01\xff".to_vec();
+    let mut b = b"QLX\x08\x20\x00\x01\xff".to_vec();
     for v in [w, height, 24, 1, 1, 1] {
         b.extend(v.to_le_bytes());
     }
@@ -165,7 +165,8 @@ fn one_frame(body: &[u8], w: u32, height: u32) -> Vec<u8> {
 #[test]
 fn independent_adaptive_vectors_and_invalid_boundaries() {
     // Minimal cosine key packet: Dc intra with zero residuals fills midpoint 128 grey.
-    let tile = one_frame(&[8, 1, 127, 4, 0, 0, 0, 0, 0, 0, 0], 3, 2);
+    // [kind=8, alpha_mode=1, alpha=127, step=4u16, flags=0, tile_byte=0, arith 5B]
+    let tile = one_frame(&[8, 1, 127, 4, 0, 0, 0, 0, 0, 0, 0, 0], 3, 2);
     let frame = [128, 128, 128, 127].repeat(6);
     assert_eq!(
         Decoder::open(Cursor::new(&tile), DEFAULT_BUDGET)
@@ -196,13 +197,16 @@ fn independent_adaptive_vectors_and_invalid_boundaries() {
         [11, 22, 33, 90].repeat(6)
     );
     for body in [
-        &[8, 1, 255, 0, 0, 0][..],                       // step = 0
-        &[8, 1, 255, 1, 0, 0, 0, 0, 0, 0, 0],            // step = 1 (< 2)
-        &[8, 1, 0, 4, 0, 1, 0, 0, 0, 0, 0],              // prediction = 1 on key
-        &[8, 1, 0, 4, 0, 8, 0, 0, 0, 0, 0],              // scroll on key
-        &[8, 1, 0, 4, 0, 32, 0, 0, 0, 0, 0, 0, 0, 0],    // invalid wiener thresh = 0
-        &[8, 1, 0, 4, 0, 32, 25, 0, 1, 0, 0, 0, 0, 0],   // invalid wiener |t0| > 24
-        &[8, 1, 127, 4, 0, 0, 0, 0, 0, 0, 0, 99],        // trailing cosine data
+        &[8, 1, 255, 0, 0, 0, 0][..],                       // step = 0
+        &[8, 1, 255, 1, 0, 0, 0, 0, 0, 0, 0, 0],            // step = 1 (< 2)
+        &[8, 1, 0, 4, 0, 1, 0, 0, 0, 0, 0, 0],              // prediction = 1 on key
+        &[8, 1, 0, 4, 0, 8, 0, 0, 0, 0, 0, 0],              // scroll on key
+        &[8, 1, 0, 4, 0, 0, 0x20, 0, 0, 0, 0, 0],           // reserved tile_byte bit
+        &[8, 1, 0, 4, 0, 0, 0x10, 0, 0, 0, 0, 0],           // ccc without ibc
+        &[8, 1, 0, 4, 0, 0, 0x01, 0, 0, 0, 0, 0],           // tile_count = 2 > mb_rows (1)
+        &[8, 1, 0, 4, 0, 32, 0, 0, 0, 0, 0, 0, 0, 0, 0],    // invalid wiener thresh = 0
+        &[8, 1, 0, 4, 0, 32, 0, 25, 0, 1, 0, 0, 0, 0, 0],   // invalid wiener |t0| > 24
+        &[8, 1, 127, 4, 0, 0, 0, 0, 0, 0, 0, 0, 99],        // trailing cosine data
         &[5, 1, 0, 0, 0, 1, 0, 0],
         &[5, 1, 0, 1, 0, 1, 0, 0, 0, 16],
         &[6, 0, 0, 0, 0, 0],

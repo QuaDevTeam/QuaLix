@@ -1,7 +1,7 @@
 //! Bounded-rate pictures. Grid anchors live on the existing output surface.
 //! Expand between them after all predictors have read the previous picture.
 use crate::{ClipInfo, Color, invalid};
-use std::io::{self, Read};
+use std::io::{self, BufRead, Read};
 
 mod cosine;
 mod regions;
@@ -163,7 +163,7 @@ fn read_alpha(
 
 pub(crate) fn decode(
     kind: u8,
-    r: &mut impl Read,
+    r: &mut io::Take<impl BufRead>,
     info: ClipInfo,
     surface: &mut [u8],
     key: bool,
@@ -262,8 +262,38 @@ fn interpolate(p: &mut [[u8; 4]], w: usize, h: usize, gw: usize, gh: usize, bits
         let mut top = 0;
         for j in 1..gh {
             let bottom = anchor(j, gh, h);
-            for x in 0..w {
-                between(p, top * w + x, w, bottom - top, bits, mask);
+            let len = bottom - top;
+            if len > 1 {
+                // Row-major vertical interpolation for sequential cache access.
+                let mut slopes = vec![[0i32; 3]; w];
+                let mut sums = vec![[0i32; 3]; w];
+                for x in 0..w {
+                    let a = rgb(&p[top * w + x], bits, mask);
+                    let b = rgb(&p[bottom * w + x], bits, mask);
+                    slopes[x] = [
+                        ((b[0] as i32 - a[0] as i32) << 12) / len as i32,
+                        ((b[1] as i32 - a[1] as i32) << 12) / len as i32,
+                        ((b[2] as i32 - a[2] as i32) << 12) / len as i32,
+                    ];
+                    sums[x] = [
+                        (a[0] as i32) * 4096 + 2048,
+                        (a[1] as i32) * 4096 + 2048,
+                        (a[2] as i32) * 4096 + 2048,
+                    ];
+                }
+                for y in top + 1..bottom {
+                    let row = &mut p[y * w..(y + 1) * w];
+                    for ((dst, sum), slope) in row.iter_mut().zip(&mut sums).zip(&slopes) {
+                        sum[0] += slope[0];
+                        sum[1] += slope[1];
+                        sum[2] += slope[2];
+                        put_rgb(
+                            dst,
+                            bits,
+                            [(sum[0] >> 12) as u32, (sum[1] >> 12) as u32, (sum[2] >> 12) as u32],
+                        );
+                    }
+                }
             }
             top = bottom;
         }

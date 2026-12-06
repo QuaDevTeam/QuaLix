@@ -38,6 +38,8 @@ pub(super) struct BlockCompressor {
     pub(super) offer_new: bool,
     /// The packet being written has not yet carried the new table set.
     pub(super) tables_pending: bool,
+    /// Whether any span in the current pass emitted a `RESIDUAL` block.
+    pub(super) used_residual: bool,
     /// Which reference the spans are coded against, for the LZ4 cache.
     pub(super) context: u8,
     /// Byte-compressed outcome per block of the current frame. Code tables
@@ -66,6 +68,7 @@ impl BlockCompressor {
             offered: None,
             offer_new: false,
             tables_pending: false,
+            used_residual: false,
             context: 0,
             cache: HashMap::new(),
             entropy_body: Vec::new(),
@@ -319,6 +322,7 @@ impl BlockCompressor {
             }
         }
         if use_residual {
+            self.used_residual = true;
             command(out, RESIDUAL, count);
             varint(out, self.entropy_body.len() as u64);
             out.extend_from_slice(&self.entropy_body);
@@ -365,9 +369,8 @@ fn source<'a>(
 
 fn separate_lanes(words: &[u8], lanes: &mut [u8]) {
     let count = words.len() / 4;
-    for (lane, bytes) in lanes.chunks_exact_mut(count).enumerate() {
-        for (b, p) in bytes.iter_mut().zip(words.as_chunks::<4>().0.iter()) {
-            *b = p[lane];
-        }
-    }
+    let (r, rest) = lanes.split_at_mut(count);
+    let (g, rest) = rest.split_at_mut(count);
+    let (b, a) = rest.split_at_mut(count);
+    crate::simd::separate_lanes(words.as_chunks::<4>().0, r, g, b, a);
 }

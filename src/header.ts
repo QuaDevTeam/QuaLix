@@ -1,5 +1,5 @@
 export const QLX_SIGNATURE_ASCII = 'QLX'
-export const QLX_FORMAT_VERSION = 7
+export const QLX_FORMAT_VERSION = 8
 export const QLX_HEADER_SIZE = 32
 export const QLX_MAX_FRAMES = 1 << 24
 export const QLX_MAX_DIMENSION = 16384
@@ -75,7 +75,7 @@ export function colorProfileToCode(color: QuaLixColorProfile): 1 | 2 | 3 {
 }
 
 /**
- * Fast signature check for QLX streams (`51 4C 58 07`).
+ * Fast signature check for QLX streams (`51 4C 58 08`).
  * Zero WASM or DOM dependencies; safe in bare JS/QuickJS realms.
  */
 export function isQuaLix(input: ArrayBufferView | ArrayBuffer): boolean {

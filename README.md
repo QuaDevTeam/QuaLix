@@ -45,7 +45,7 @@ pub fn decode_opening(bytes: &[u8]) -> std::io::Result<()> {
 }
 ```
 
-Playback-only native targets depend on `qualix = { ..., default-features = false }` (`#![forbid(unsafe_code)]`, only `lz4_flex` block decompression). `Decoder::open_into` / `qlx_open_into` also accept a caller-owned GPU pixel buffer (such as an Apple Silicon `MTLBuffer`) so frames reconstruct directly into shared memory without an extra copy. See the [Rust & C ABI guide](https://qualix.quaengine.com/docs/en/rust/).
+Playback-only native targets depend on `qualix = { ..., default-features = false }` (`#![deny(unsafe_code)]` with isolated bit-exact SIMD for AArch64 NEON, runtime x86_64 AVX2/SSE4.1, and WASM SIMD128, plus a zero-dependency worker pool and `lz4_flex` block decompression). `Decoder::open_into` / `qlx_open_into` also accept a caller-owned GPU pixel buffer (such as an Apple Silicon `MTLBuffer`) so frames reconstruct directly into shared memory without an extra copy. See the [Rust & C ABI guide](https://qualix.quaengine.com/docs/en/rust/).
 
 ## Bundle by default in Quack
 
@@ -70,11 +70,11 @@ Logical asset names (e.g. `opening/title-motion.mp4`) remain intact unless `rewr
 
 | Mode / Capability | Format Flag | Key Techniques |
 | --- | --- | --- |
-| Lossless q0 (UI / Pixel Art) | `--quality 0` | Whole-frame `(dx, dy)` translation, shared materialized keys, LZ4 lanes/diffs + bounded prefix residuals |
-| Adaptive Perceptual VBR / Strict CBR | `--vbr` / `--cbr` (`drop_bits = 255`) | Exact straight alpha, bilinear grids (`Tag 5`), piecewise planar (`Tag 9`), `4×4`/`8×8`/`16×16` cosine (`Tag 8`) with causal 2-px OBMC, IBC, `8×8` CCC, CfL, 5-level AQ, deblocking & 5-tap Wiener loop filter |
+| Lossless q0 (UI / Pixel Art) | `--quality 0` | Horizontal row-band tiles (`1..=16`), whole-frame `(dx, dy)` translation, shared materialized keys, LZ4 lanes/diffs + bounded prefix residuals |
+| Adaptive Perceptual VBR / Strict CBR | `--vbr` / `--cbr` (`drop_bits = 255`) | Exact straight alpha, bilinear grids (`Tag 5`), piecewise planar (`Tag 9`), tiled `4×4`/`8×8`/`16×16` cosine (`Tag 8`) with causal 2-px OBMC, IBC, `8×8` CCC, CfL, 5-level AQ, deblocking & 5-tap Wiener loop filter |
 | 10-bit Wide Gamut HDR | `pq10` / `hlg10` | BT.2020 `R10G10B10A2` with straight 2-bit alpha & Metal `RGBA16Float` EDR reference player |
 
-Measured on Apple M5 Max (`2026-12-02`, 22-source corpus + 7 game captures at `GOP = 24`, single software thread, full logs in [22-source corpus report](benchmarks/corpus-v7.md) & [game scenarios](benchmarks/game-scenarios-v7.md)):
+Measured on Apple M5 Max (`GOP = 24`, see [benchmarks](https://qualix.quaengine.com/docs/en/benchmarks/) for HD/4K SIMD + multi-core tile throughput — **1.99 ms/frame (~503 FPS)** at 1080p VBR, **5.33 ms/frame (~188 FPS)** at 4K VBR, and **5.93 ms/frame (~169 FPS)** at 1080p lossless):
 
 | Comparison vs QLX | Same RGB PSNR BD-rate | Same SSIM BD-rate | Notes |
 | --- | ---: | ---: | --- |

@@ -5,7 +5,7 @@ image: "/brand/qualix.png"
 order: 0
 ---
 
-QuaLix (`@quajs/qualix` / `qualix`) is a single-track constant-frame-rate (CFR) game video codec and cross-engine runtime built for QuaEngine. Its core decoder is written in `#![forbid(unsafe_code)]` Rust and targets native crates, C ABI static/shared libraries, CLI tooling, and a self-contained WebAssembly runtime embedded directly in the npm package.
+QuaLix (`@quajs/qualix` / `qualix`) is a single-track constant-frame-rate (CFR) game video codec and cross-engine runtime built for QuaEngine. Its core decoder is written in `#![deny(unsafe_code)]` Rust with bit-exact cross-CPU SIMD (NEON, runtime AVX2/SSE4.1, WASM SIMD128) and horizontal-tile multi-core execution, targeting native crates, C ABI static/shared libraries, CLI tooling, and a self-contained WebAssembly runtime embedded directly in the npm package.
 
 ## Decoder capabilities
 

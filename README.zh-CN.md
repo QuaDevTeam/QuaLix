@@ -45,7 +45,7 @@ pub fn decode_opening(bytes: &[u8]) -> std::io::Result<()> {
 }
 ```
 
-仅用于播放端的原生项目只需引入 `qualix = { ..., default-features = false }`（`#![forbid(unsafe_code)]`，仅依赖 `lz4_flex` 安全块解码）。传入 `Decoder::open_into` 或 `qlx_open_into` 还可把 Apple Silicon `MTLBuffer` 等外部像素画布直接借给解码器零拷贝重建。详见 [Rust 与 C ABI 指南](https://qualix.quaengine.com/docs/rust/)。
+仅用于播放端的原生项目只需引入 `qualix = { ..., default-features = false }`（`#![deny(unsafe_code)]`，内置与标量逐位一致的 AArch64 NEON / x86_64 动态 AVX2·SSE4.1 / WASM SIMD128 与零外部依赖多核线程池，运行时仅依赖 `lz4_flex` 安全块解码）。传入 `Decoder::open_into` 或 `qlx_open_into` 还可把 Apple Silicon `MTLBuffer` 等外部像素画布直接借给解码器零拷贝重建。详见 [Rust 与 C ABI 指南](https://qualix.quaengine.com/docs/rust/)。
 
 ## 默认接入 Quack 构建管线
 
@@ -70,11 +70,11 @@ export default defineConfig({
 
 | 编码模式 | CLI 标志 | 核心技术构成 |
 | --- | --- | --- |
-| 无损 q0（UI / 像素风） | `--quality 0` | 整帧重叠平移、组间共享具体化关键帧、LZ4 通道分层/差分与有界规范前缀码残差 |
-| 自适应 VBR / 严格 CBR | `--vbr` / `--cbr`（`drop_bits = 255`） | 精确 Straight Alpha、双线性网格（Tag 5）、分段平面（Tag 9）、`4×4`/`8×8`/`16×16` 余弦变换（Tag 8）配 2px 因果 OBMC、IBC、`8×8` CCC、CfL、5 档 AQ、去块与对称 5 抽头维纳滤波 |
+| 无损 q0（UI / 像素风） | `--quality 0` | 水平行带分片（`1..=16`）、整帧重叠平移、组间共享具体化关键帧、LZ4 通道分层/差分与有界规范前缀码残差 |
+| 自适应 VBR / 严格 CBR | `--vbr` / `--cbr`（`drop_bits = 255`） | 精确 Straight Alpha、双线性网格（Tag 5）、分段平面（Tag 9）、水平分片 `4×4`/`8×8`/`16×16` 余弦变换（Tag 8）配 2px 因果 OBMC、IBC、`8×8` CCC、CfL、5 档 AQ、去块与对称 5 抽头维纳滤波 |
 | 10-bit 广色域 HDR | `pq10` / `hlg10` | BT.2020 `R10G10B10A2`（含 2-bit Straight Alpha）与 macOS Metal `RGBA16Float` EDR 参考播放器 |
 
-2026-12-02 Apple M5 Max 实测汇总（22 段主语料 + 7 款游戏录屏，`GOP = 24`、单线程软件解码；完整数据见 [22 段片源测试报告](benchmarks/corpus-v7.md) 与 [游戏场景报告](benchmarks/game-scenarios-v7.md)）：
+Apple M5 Max 实测汇总（`GOP = 24`，完整 HD/4K SIMD 与多核分片吞吐见[性能实测文档](https://qualix.quaengine.com/docs/benchmarks/)：1080p VBR 均值解码 **1.99 ms/帧（~503 FPS）**、4K VBR **5.33 ms/帧（~188 FPS）**、1080p 无损 **5.93 ms/帧（~169 FPS）**）：
 
 | 对比基准 | 同 RGB PSNR 码率差 | 同 SSIM 码率差 | 实测摘要 |
 | --- | ---: | ---: | --- |

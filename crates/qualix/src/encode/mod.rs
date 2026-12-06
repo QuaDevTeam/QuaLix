@@ -22,6 +22,8 @@ pub struct Encoder<W> {
     packet: Vec<u8>,
     alternate: Vec<u8>,
     blocks: BlockCompressor,
+    tile_count: usize,
+    tile_blocks: Vec<BlockCompressor>,
     index: Vec<u64>,
     number: u32,
     offset: u64,
@@ -46,6 +48,8 @@ impl<W: Write> Encoder<W> {
             return Err(invalid("fixed encoder requires RGB quantization 0..4"));
         }
         info.write(&mut writer)?;
+        let tile_count =
+            choose_tile_count(info.width as usize, info.height as usize, info.height as usize);
         Ok(Self {
             writer,
             info,
@@ -53,6 +57,8 @@ impl<W: Write> Encoder<W> {
             packet: Vec::new(),
             alternate: Vec::new(),
             blocks: BlockCompressor::new(info),
+            tile_count,
+            tile_blocks: Vec::new(),
             index: Vec::new(),
             number: 0,
             offset: HEADER_BYTES,
@@ -99,6 +105,13 @@ impl<W: Write> Encoder<W> {
         self.blocks.dense = true;
         self.residuals = true;
         self.blocks.search.get_or_insert_with(BlockSearch::new);
+        self
+    }
+
+    #[cfg(test)]
+    pub(crate) fn with_tile_count(mut self, tile_count: usize) -> Self {
+        self.tile_count = tile_count.clamp(1, (self.info.height as usize).min(16));
+        self.tile_blocks.clear();
         self
     }
 
@@ -169,6 +182,9 @@ impl<W: Write> Encoder<W> {
             self.blocks.collect = true;
         }
         self.blocks.begin_frame();
+        for tb in &mut self.tile_blocks {
+            tb.begin_frame();
+        }
         self.blocks.offered = if entropy { self.held.take() } else { None };
         self.blocks.offer_new = false;
         let mut shared = self.picture(current, key, pan, patch);
@@ -228,7 +244,6 @@ impl<W: Write> Encoder<W> {
         } else {
             Some(self.previous.as_slice())
         };
-        write_pan(&mut self.packet, dx, dy);
         if key
             && current
                 .as_chunks::<4>()
@@ -236,20 +251,28 @@ impl<W: Write> Encoder<W> {
                 .iter()
                 .all(|p| p == &current[..4])
         {
+            write_pan(&mut self.packet, dx, dy);
+            self.packet.push(0);
             command(&mut self.packet, FILL, current.len() / 4);
             self.packet.extend_from_slice(&current[..4]);
         } else if key && self.raw_keys {
+            write_pan(&mut self.packet, dx, dy);
+            self.packet.push(0);
             command(&mut self.packet, RAW, current.len() / 4);
             self.packet.extend_from_slice(current);
         } else {
-            encode_spans(
+            self.packet_sends = encode_picture_spans(
+                self.info,
+                self.tile_count,
+                &mut self.blocks,
+                &mut self.tile_blocks,
                 current,
                 reference,
                 &mut self.packet,
-                &mut self.blocks,
+                dx,
+                dy,
                 BLOCK_BYTES,
             );
-            self.packet_sends = self.blocks.sends();
             let row = self.info.width as usize * 4;
             let aligned = BLOCK_BYTES / row * row;
             if self.blocks.dense
@@ -258,28 +281,47 @@ impl<W: Write> Encoder<W> {
                 && current.len() > aligned
             {
                 self.alternate.clear();
-                write_pan(&mut self.alternate, dx, dy);
                 let standard = std::mem::take(&mut self.blocks.training);
-                encode_spans(
+                let standard_tiles: Vec<_> = self
+                    .tile_blocks
+                    .iter_mut()
+                    .map(|b| std::mem::take(&mut b.training))
+                    .collect();
+                let alt_sends = encode_picture_spans(
+                    self.info,
+                    self.tile_count,
+                    &mut self.blocks,
+                    &mut self.tile_blocks,
                     current,
                     reference,
                     &mut self.alternate,
-                    &mut self.blocks,
+                    dx,
+                    dy,
                     aligned,
                 );
                 if self.alternate.len() < self.packet.len() {
                     std::mem::swap(&mut self.packet, &mut self.alternate);
-                    self.packet_sends = self.blocks.sends();
+                    self.packet_sends = alt_sends;
                 } else {
                     self.blocks.training = standard;
+                    for (b, saved) in self.tile_blocks.iter_mut().zip(standard_tiles) {
+                        b.training = saved;
+                    }
                 }
             }
-            self.blocks.gather(current, reference);
+            gather_picture_stats(
+                self.info,
+                self.tile_count,
+                &mut self.blocks,
+                &mut self.tile_blocks,
+                current,
+                reference,
+            );
         }
         // Bound expansion for incompressible material.
-        if self.packet.len() > current.len() + 7 {
+        if self.packet.len() > current.len() + 8 {
             self.packet.clear();
-            self.packet.extend_from_slice(&[0, 0]);
+            self.packet.extend_from_slice(&[0, 0, 0]);
             command(&mut self.packet, RAW, current.len() / 4);
             self.packet.extend_from_slice(current);
             self.packet_sends = false;
@@ -319,22 +361,33 @@ impl<W: Write> Encoder<W> {
         };
         self.alternate.clear();
         varint(&mut self.alternate, back.into());
-        write_pan(&mut self.alternate, shift.0, shift.1);
         // The patch codes against the key, not the previous picture.
         self.blocks.context = 1;
-        encode_spans(
+        let alt_sends = encode_picture_spans(
+            self.info,
+            self.tile_count,
+            &mut self.blocks,
+            &mut self.tile_blocks,
             current,
             Some(reference),
             &mut self.alternate,
-            &mut self.blocks,
+            shift.0,
+            shift.1,
             BLOCK_BYTES,
         );
-        self.blocks.gather(current, Some(reference));
+        gather_picture_stats(
+            self.info,
+            self.tile_count,
+            &mut self.blocks,
+            &mut self.tile_blocks,
+            current,
+            Some(reference),
+        );
         self.blocks.context = 0;
         let smaller = self.alternate.len() < self.packet.len();
         if smaller {
             std::mem::swap(&mut self.packet, &mut self.alternate);
-            self.packet_sends = self.blocks.sends();
+            self.packet_sends = alt_sends;
         }
         smaller
     }
@@ -374,5 +427,198 @@ impl<W: Write> Encoder<W> {
 fn write_pan(out: &mut Vec<u8>, dx: i32, dy: i32) {
     for v in [dx, dy] {
         varint(out, u64::from(((v << 1) ^ (v >> 31)) as u32));
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn encode_picture_spans(
+    info: ClipInfo,
+    tile_count: usize,
+    blocks: &mut BlockCompressor,
+    tile_blocks: &mut Vec<BlockCompressor>,
+    current: &[u8],
+    reference: Option<&[u8]>,
+    out: &mut Vec<u8>,
+    dx: i32,
+    dy: i32,
+    block_bytes: usize,
+) -> bool {
+    if tile_count == 1 {
+        write_pan(out, dx, dy);
+        out.push(0);
+        encode_spans(current, reference, out, blocks, block_bytes);
+        return blocks.sends();
+    }
+
+    let (w, h) = (info.width as usize, info.height as usize);
+    let row_bytes = w * 4;
+    if tile_blocks.len() != tile_count {
+        tile_blocks.clear();
+        tile_blocks.reserve(tile_count);
+        let has_search = blocks.search.is_some();
+        let dense = blocks.dense;
+        for t in 0..tile_count {
+            let y0 = t * h / tile_count;
+            let y1 = (t + 1) * h / tile_count;
+            let mut tb = BlockCompressor::new(ClipInfo {
+                height: (y1 - y0) as u32,
+                ..info
+            });
+            if !has_search {
+                tb.search = None;
+            }
+            tb.dense = dense;
+            tile_blocks.push(tb);
+        }
+    }
+
+    let collect = blocks.collect;
+    let context = blocks.context;
+    let offered = blocks.offered.as_ref();
+    let mut tile_jobs: Vec<(&mut BlockCompressor, Vec<u8>, usize, usize)> = tile_blocks
+        .iter_mut()
+        .enumerate()
+        .map(|(t, tb)| {
+            let y0 = t * h / tile_count;
+            let y1 = (t + 1) * h / tile_count;
+            tb.collect = collect;
+            tb.context = context;
+            tb.offer_new = false;
+            tb.offered = offered.cloned();
+            (tb, Vec::new(), y0 * row_bytes, y1 * row_bytes)
+        })
+        .collect();
+
+    crate::parallel::for_each_mut(&mut tile_jobs, |_, (tb, tile_out, start, end)| {
+        let band_cur = &current[*start..*end];
+        let band_ref = reference.map(|r| &r[*start..*end]);
+        encode_spans(band_cur, band_ref, tile_out, tb, block_bytes);
+    });
+
+    let any_res = tile_jobs.iter().any(|(tb, _, _, _)| tb.used_residual);
+    let send_tables = blocks.offer_new && blocks.offered.is_some() && any_res;
+    write_pan(out, dx, dy);
+    out.push(((tile_count - 1) as u8) | if send_tables { 0x80 } else { 0 });
+    if send_tables {
+        let tbl = blocks.offered.as_ref().unwrap().encode_header();
+        varint(out, tbl.len() as u64);
+        out.extend_from_slice(&tbl);
+    }
+    for (_, tile_out, _, _) in &tile_jobs[..tile_count - 1] {
+        varint(out, tile_out.len() as u64);
+    }
+    for (_, tile_out, _, _) in &tile_jobs {
+        out.extend_from_slice(tile_out);
+    }
+    send_tables
+}
+
+fn gather_picture_stats(
+    info: ClipInfo,
+    tile_count: usize,
+    blocks: &mut BlockCompressor,
+    tile_blocks: &mut [BlockCompressor],
+    current: &[u8],
+    reference: Option<&[u8]>,
+) {
+    if tile_count == 1 {
+        blocks.gather(current, reference);
+        return;
+    }
+    let (w, h) = (info.width as usize, info.height as usize);
+    let row_bytes = w * 4;
+    let ctx = usize::from(blocks.context);
+    crate::parallel::for_each_mut(tile_blocks, |t, tb| {
+        tb.stats[ctx].clear();
+        let y0 = t * h / tile_count;
+        let y1 = (t + 1) * h / tile_count;
+        let band_cur = &current[y0 * row_bytes..y1 * row_bytes];
+        let band_ref = reference.map(|r| &r[y0 * row_bytes..y1 * row_bytes]);
+        tb.gather(band_cur, band_ref);
+    });
+    for tb in tile_blocks {
+        if !tb.stats[ctx].is_empty() {
+            blocks.stats[ctx].merge(&tb.stats[ctx], 1);
+            tb.stats[ctx].clear();
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{DEFAULT_BUDGET, Decoder};
+    use std::io::Cursor;
+
+    #[test]
+    fn multi_tile_fixed_quality_round_trips_lossless_quantized_and_shared_keys() {
+        for (color, drop_bits, dense) in [
+            (Color::Srgb8, 0, false),
+            (Color::Srgb8, 0, true),
+            (Color::Srgb8, 2, false),
+            (Color::Pq10, 0, false),
+        ] {
+            let info = ClipInfo {
+                width: 97,
+                height: 61,
+                frames: 7,
+                fps_num: 30,
+                fps_den: 1,
+                key_interval: 3,
+                color,
+                drop_bits,
+            };
+            let fb = info.frame_bytes().unwrap();
+            let mut seed = 1337u32;
+            let mut make_frame = |shift: u32, badge: u8| -> Vec<u8> {
+                let mut out = Vec::with_capacity(fb);
+                for y in 0..info.height {
+                    for x in 0..info.width {
+                        seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
+                        let noise = (seed >> 28) as u8;
+                        let r = ((x.wrapping_add(shift) * 5 + y * 3) as u8).wrapping_add(noise);
+                        let g = ((x * 2 + y.wrapping_add(shift) * 4) as u8).wrapping_add(noise / 2);
+                        let b = if x < 12 && y < 10 { badge } else { ((x ^ y) as u8).wrapping_add(noise) };
+                        let a = 255u8;
+                        out.extend_from_slice(&[r, g, b, a]);
+                    }
+                }
+                out
+            };
+            // Frame 0: key; 1: pan/delta; 2: hold; 3: identical shared key; 4: delta; 5: delta; 6: patched key
+            let f0 = make_frame(0, 10);
+            let f1 = make_frame(2, 10);
+            let f2 = f1.clone();
+            let f3 = f0.clone();
+            let f4 = make_frame(4, 20);
+            let f5 = make_frame(5, 30);
+            let f6 = make_frame(0, 99);
+            let frames = [f0, f1, f2, f3, f4, f5, f6];
+
+            let mut coded = Vec::new();
+            let mut enc = Encoder::new(&mut coded, info).unwrap().with_tile_count(4);
+            if dense {
+                enc = enc.with_dense_search();
+            }
+            for f in &frames {
+                enc.write_frame(f).unwrap();
+            }
+            enc.finish().unwrap();
+
+            let mut dec = Decoder::open(Cursor::new(&coded), DEFAULT_BUDGET).unwrap();
+            for (idx, orig) in frames.iter().enumerate() {
+                let expected = quantize(orig, color, drop_bits);
+                let got = dec.decode(idx as u32).unwrap();
+                assert_eq!(got.pixels, expected.as_ref(), "mismatch on frame {idx} ({color:?}, q={drop_bits})");
+                if idx == 2 {
+                    assert_eq!(got.dirty_rows, 0..0);
+                }
+            }
+            // Random-access seeks across GOPs and shared keys
+            for idx in [6u32, 3, 1, 5, 0, 4, 2] {
+                let expected = quantize(&frames[idx as usize], color, drop_bits);
+                assert_eq!(dec.decode(idx).unwrap().pixels, expected.as_ref());
+            }
+        }
     }
 }

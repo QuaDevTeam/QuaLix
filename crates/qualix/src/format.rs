@@ -6,7 +6,7 @@ use std::io::{self, Read};
 /// First three header bytes. The fourth is the bitstream version.
 pub const SIGNATURE: [u8; 3] = *b"QLX";
 /// The bitstream version this library reads and writes.
-pub const FORMAT_VERSION: u8 = 7;
+pub const FORMAT_VERSION: u8 = 8;
 /// Header value for pictures with individually selected rate-control representations.
 pub const ADAPTIVE_QUANTIZATION: u8 = 255;
 pub const MAX_FRAMES: u32 = 1 << 24;
@@ -24,6 +24,24 @@ pub(crate) const LEFT_LANES: u8 = 6;
 pub(crate) const TIME_LANES: u8 = 7;
 pub(crate) const RESIDUAL: u8 = 8;
 pub(crate) const KEY_SHARED: u32 = 1 << 31;
+
+/// Choose horizontal tile count from picture dimensions.
+/// Small frames (< ~720p) keep 1 tile for zero overhead; HD/FHD/4K split into
+/// independent horizontal bands so encode and decode scale across CPU cores.
+#[cfg(feature = "encode")]
+pub(crate) fn choose_tile_count(w: usize, h: usize, max_tiles: usize) -> usize {
+    let px = w.saturating_mul(h);
+    let want = if px < 500_000 || h < 512 {
+        1
+    } else if px < 1_500_000 {
+        4
+    } else if px < 4_500_000 {
+        8
+    } else {
+        12
+    };
+    want.min(max_tiles).clamp(1, 16)
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[repr(u8)]

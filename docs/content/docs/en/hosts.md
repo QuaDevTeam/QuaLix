@@ -5,7 +5,7 @@ image: "/brand/qualix.png"
 order: 4
 ---
 
-The host engine coordinates play, pause, seek, loop transitions, and QPK lifecycles. After inspecting the four-byte `51 4C 58 07` (`QLX\x07`) signature, the host dispatches playback to the matching binding, requests `floor(seconds * fps_num / fps_den)`, uploads decoded rows `[firstRow, endRow)` to its texture target, and emits completion events.
+The host engine coordinates play, pause, seek, loop transitions, and QPK lifecycles. After inspecting the four-byte `51 4C 58 08` (`QLX\x08`) signature, the host dispatches playback to the matching binding, requests `floor(seconds * fps_num / fps_den)`, uploads decoded rows `[firstRow, endRow)` to its texture target, and emits completion events.
 
 ## Five build targets
 

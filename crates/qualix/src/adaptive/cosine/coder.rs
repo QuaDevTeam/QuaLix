@@ -1,7 +1,7 @@
 //! Binary arithmetic coding with a byte-normalized interval and 4 KiB read buffering.
 //! Contexts are local to one picture. Equal-probability bits bypass probability updates.
 use crate::invalid;
-use std::io::{self, Read};
+use std::io;
 
 pub(super) const CONTEXTS: usize = 512;
 const SCALE: u32 = 4096;
@@ -299,52 +299,32 @@ impl Writer {
     }
 }
 
-pub(super) struct Reader<'a, R> {
+pub(super) struct Reader<'a> {
     model: Model,
     code: u32,
-    buf: [u8; 1024],
+    data: &'a [u8],
     pos: usize,
-    end: usize,
     eof: bool,
-    r: &'a mut R,
 }
-impl<'a, R: Read> Reader<'a, R> {
-    pub fn new(r: &'a mut R) -> io::Result<Self> {
-        let mut b = [0; 5];
-        r.read_exact(&mut b)?;
-        if b[0] != 0 {
+impl<'a> Reader<'a> {
+    pub fn new(data: &'a [u8]) -> io::Result<Self> {
+        if data.len() < 5 {
+            return Err(io::Error::from(io::ErrorKind::UnexpectedEof));
+        }
+        if data[0] != 0 {
             return Err(invalid("invalid arithmetic prefix"));
         }
-        let code = u32::from_be_bytes(b[1..].try_into().unwrap());
+        let code = u32::from_be_bytes(data[1..5].try_into().unwrap());
         if code == u32::MAX {
             return Err(invalid("arithmetic value outside interval"));
         }
         Ok(Self {
             model: Model::new(),
             code,
-            buf: [0; 1024],
-            pos: 0,
-            end: 0,
+            data,
+            pos: 5,
             eof: false,
-            r,
         })
-    }
-    #[cold]
-    fn refill(&mut self) -> u8 {
-        match self.r.read(&mut self.buf) {
-            Ok(n) if n > 0 => {
-                self.pos = 1;
-                self.end = n;
-                self.buf[0]
-            }
-            _ => {
-                self.eof = true;
-                self.pos = 1;
-                self.end = 1;
-                self.buf[0] = 0;
-                0
-            }
-        }
     }
     #[inline(always)]
     fn select(&mut self, split: u32) -> bool {
@@ -354,12 +334,13 @@ impl<'a, R: Read> Reader<'a, R> {
         self.model.range = (split & !mask) | (self.model.range.wrapping_sub(split) & mask);
         if self.model.range < NORMAL {
             self.model.range <<= 8;
-            let b = if self.pos < self.end {
-                let b = self.buf[self.pos];
+            let b = if self.pos < self.data.len() {
+                let b = self.data[self.pos];
                 self.pos += 1;
                 b
             } else {
-                self.refill()
+                self.eof = true;
+                0
             };
             self.code = (self.code << 8) | u32::from(b);
         }
@@ -423,7 +404,7 @@ impl<'a, R: Read> Reader<'a, R> {
         if self.eof {
             return Err(io::Error::from(io::ErrorKind::UnexpectedEof));
         }
-        if self.code == 0 && self.pos == self.end && self.r.read(&mut [0])? == 0 {
+        if self.code == 0 && self.pos == self.data.len() {
             Ok(())
         } else {
             Err(invalid("invalid arithmetic termination"))
@@ -443,14 +424,12 @@ mod tests {
                 w.uint(16, ((i * 199) % 1307) as u32);
             }
             let bytes = w.finish();
-            let mut buf = &bytes[..];
-            let mut r = Reader::new(&mut buf).unwrap();
+            let mut r = Reader::new(&bytes).unwrap();
             for i in 0..len {
                 assert_eq!(r.bit(0), i % 619 == 0);
                 assert_eq!(r.uint(16, 1307).unwrap(), ((i * 199) % 1307) as u32);
             }
             r.finish().unwrap();
-            assert!(buf.is_empty());
         }
     }
 }

@@ -176,7 +176,6 @@ fn activity_of<const HDR: bool>(left: [i32; 4], up: [i32; 4], corner: [i32; 4]) 
 const ACTIVITY: [u32; 3] = [0, 6, 30];
 
 /// Coded channel widths of a clip.
-#[cfg(feature = "encode")]
 pub(crate) fn coded_widths(info: crate::ClipInfo) -> [u8; 4] {
     if info.color == Color::Srgb8 {
         Grid::new::<false>(info.drop_bits).widths
@@ -186,7 +185,7 @@ pub(crate) fn coded_widths(info: crate::ClipInfo) -> [u8; 4] {
 }
 
 mod reader;
-pub(crate) use reader::decode;
+pub(crate) use reader::{decode, decode_shared};
 #[cfg(feature = "encode")]
 mod encoder;
 #[cfg(feature = "encode")]

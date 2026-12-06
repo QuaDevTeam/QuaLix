@@ -2,7 +2,7 @@
 use super::super::rgb;
 use super::coder::{CTX_INTRA_MPM, Reader};
 use crate::{ClipInfo, Color, invalid};
-use std::io::{self, Read};
+use std::io;
 
 pub(super) const INTRA_MODES: usize = 7;
 
@@ -45,7 +45,7 @@ pub(super) fn mpms(top: u8, left: u8) -> [u8; 2] {
 }
 
 pub(super) fn read_mode(
-    r: &mut Reader<'_, impl Read>,
+    r: &mut Reader<'_>,
     has_top: bool,
     has_left: bool,
     top: u8,

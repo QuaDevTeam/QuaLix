@@ -5,7 +5,22 @@ image: "/brand/qualix.png"
 order: 9
 ---
 
-Results below were recorded on Apple M5 Max (`2026-12-02`) using frozen `target/release/qualix` (`SHA-256 = 40e6ecfde2d979c4e215211560489fd2afbc46d7883e7849440c7d5b5ed5af8b`). All codecs ingest identical normalized RGBA8 / R10G10B10A2 frames with fixed `GOP = 24` and single-threaded software decode.
+Results below were recorded on Apple M5 Max over public and project corpora using identical normalized RGBA8 / R10G10B10A2 inputs and `GOP = 24`.
+
+## Cross-CPU SIMD & horizontal-tile throughput (Apple M5 Max)
+
+Preserving bounded single-surface memory and bit-exact ST/MT determinism (identical encoded and decoded SHA-256 across thread counts), the SIMD + horizontal-tile pipeline achieves:
+
+| Scenario | Tiles | Encode (ST → MT) | Mean Decode (ST → MT) | Decode FPS (MT) | Quality |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `euro-truck-640` VBR 2M | 1 | 16.04s → 15.85s | 1.00 ms → **1.02 ms** | ~980 FPS | 31.40 dB |
+| `four-people-720p` VBR 4M | 4 | 20.62s → **7.25s** | 2.09 ms → **1.05 ms** | ~952 FPS | 39.00 dB |
+| `four-people-720p` Lossless q0 | 4 | 2.24s → **0.68s** | 16.26 ms → **4.77 ms** | ~210 FPS | Bit-exact |
+| `pdf-1280` VBR 3M | 4 | 13.84s → **5.97s** | 1.46 ms → **0.72 ms** | ~1,389 FPS | 36.64 dB |
+| `csgo-1080p` VBR 8M | 8 | 59.97s → **13.02s** | 7.18 ms → **1.99 ms** | **~503 FPS** | 28.61 dB |
+| `csgo-1080p` Lossless q0 | 8 | 6.96s → **1.36s** | 40.53 ms → **5.93 ms** | **~169 FPS** | Bit-exact |
+| `uhd-4k` VBR 20M (12f) | 12 | 143.00s → **17.78s** | 14.52 ms → **5.33 ms** | **~188 FPS** | 46.63 dB |
+| `uhd-4k` Lossless q0 (12f) | 12 | 0.81s → **0.13s** | 11.70 ms → **1.64 ms** | **~610 FPS** | Bit-exact |
 
 ## 22-source corpus BD-rate summary (negative = smaller than reference)
 

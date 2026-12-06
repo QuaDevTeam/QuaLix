@@ -15,15 +15,16 @@ Tag 5 encodes sparse color grid anchors along causal row/temporal predictors and
 
 ## Cosine picture (Tag 8)
 
-Reads base step `S ∈ 2..16384` (quarter code units) followed by a `flags` byte:
+Reads base step `S ∈ 2..16384` (quarter code units) followed by a `flags` byte and a `tile_byte`:
 
-- **bits 0–1**: Prediction mode (`0` black key / zero-MV ref, `1` local motion field from ref, `2` delta scene-cut black reset)
-- **bit 2 (`4`)**: Boundary deblocking filter
-- **bit 3 (`8`)**: Rectangular scroll copy `(x, y, width, height)` by signed `(dx, dy)` before motion compensation (preserving destination alpha)
-- **bit 4 (`16`)**: Per-macroblock **5-level Adaptive Quantization (AQ)** (`[0.75×, 0.875×, 1.00×, 1.125×, 1.25×]`)
-- **bit 5 (`32`)**: Separable **symmetric 5-tap edge-clamped Wiener filter** (`t0 ∈ -24..24`, `t1 ∈ -32..32`, $128 - 2t_0 - 2t_1 > 0$, `thresh ≥ 1`)
-- **bit 6 (`64`)**: Linear **Chroma-from-Luma (CfL)** AC prediction (`α ∈ ±1..8` × 1/8)
-- **bit 7 (`128`)**: Causal single-canvas **Intra Block Copy (IBC)** and 8×8 **Color-Cell Compression (CCC)**
+- **`flags` bits 0–1**: Prediction mode (`0` black key / zero-MV ref, `1` local motion field from ref, `2` delta scene-cut black reset)
+- **`flags` bit 2 (`4`)**: Boundary deblocking filter
+- **`flags` bit 3 (`8`)**: Rectangular scroll copy `(x, y, width, height)` by signed `(dx, dy)` before motion compensation (preserving destination alpha)
+- **`flags` bit 4 (`16`)**: Per-macroblock **5-level Adaptive Quantization (AQ)** (`[0.75×, 0.875×, 1.00×, 1.125×, 1.25×]`)
+- **`flags` bit 5 (`32`)**: Separable **symmetric 5-tap edge-clamped Wiener filter** (`t0 ∈ -24..24`, `t1 ∈ -32..32`, $128 - 2t_0 - 2t_1 > 0$, `thresh ≥ 1`)
+- **`flags` bit 6 (`64`)**: Linear **Chroma-from-Luma (CfL)** AC prediction (`α ∈ ±1..8` × 1/8)
+- **`flags` bit 7 (`128`)**: Causal single-canvas **Intra Block Copy (IBC)**
+- **`tile_byte`**: Low 4 bits encode horizontal macroblock-row tile count `T = (tile_byte & 0x0f) + 1` (`1..=16`, `T ≤ ceil(height / 16)`); bit 4 (`0x10`) enables 8×8 **Color-Cell Compression (CCC)** (valid only when `ibc_enabled`); bits 5–7 must be zero. When `T == 1`, a single arithmetic stream carries motion and macroblocks. When `T > 1`, an optional `u32` motion-stream length + motion arithmetic stream precedes `(T - 1) × u32` tile byte lengths and `T` independent horizontal macroblock-band arithmetic streams—scaling single-frame entropy coding, inverse transforms, intra prediction, IBC, and CCC across CPU cores before full-frame deblocking and Wiener filtering.
 
 ### Sub-pixel motion & causal 2-pixel OBMC
 

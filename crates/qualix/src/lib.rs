@@ -1,6 +1,6 @@
 //! QuaLix game video. Pass a buffered file for streaming playback or a
 //! `Cursor<&[u8]>` for a borrowed asset inside a pack or executable.
-#![forbid(unsafe_code)]
+#![deny(unsafe_code)]
 
 mod adaptive;
 #[cfg(feature = "encode")]
@@ -10,7 +10,9 @@ mod decode;
 mod encode;
 mod entropy;
 mod format;
+mod parallel;
 mod residual;
+mod simd;
 
 pub use decode::{Decoder, Frame, MemoryUsage};
 #[cfg(feature = "encode")]

@@ -11,7 +11,7 @@ Every QLX stream contains a single constant-frame-rate video track starting at b
 
 | Offset | Type | Field |
 | ---: | --- | --- |
-| 0–3 | 4 bytes | Fixed QLX signature `51 4C 58 07` |
+| 0–3 | 4 bytes | Fixed QLX signature `51 4C 58 08` |
 | 4 | u16 | Header size (`32`) |
 | 6 | u8 | Color profile (`1` = `Srgb8`, `2` = `Pq10`, `3` = `Hlg10`) |
 | 7 | u8 | Fixed quantization `0..4`, or `255` for adaptive framing |
@@ -34,7 +34,7 @@ Fixed quantization (`q > 0`) rounds RGB once before reference generation to near
 
 ## Fixed-quality packets (`0..4`) & opcodes
 
-Each packet starts with a `u32` word (low 31 bits = payload size; bit 31 = shared-key flag legal on group starts only, followed by a 1..5-byte LEB128 materialized-group distance). Zero-length delta packets hold the canvas unchanged. Ordinary pictures encode ZigZag `(dx, dy)` pan offsets before raster spans `(count - 1) × 16 + opcode`:
+Each packet starts with a `u32` word (low 31 bits = payload size; bit 31 = shared-key flag legal on group starts only, followed by a 1..5-byte LEB128 materialized-group distance). Zero-length delta packets hold the canvas unchanged. Ordinary pictures encode ZigZag `(dx, dy)` pan offsets followed by a 1-byte `tile_byte`: low 4 bits encode horizontal tile count `T = (tile_byte & 0x0f) + 1` (`1..=16`, `T ≤ height`), bit 7 (`0x80`) signals frame-level shared prefix tables (LEB128 length + table payload loaded once read-only before tiles), and bits 4..6 must be zero. When `T == 1`, raster spans `(count - 1) × 16 + opcode` follow inline; when `T > 1`, `T - 1` LEB128 tile lengths precede `T` independent horizontal row-band tile payloads covering rows `[⌊t·H/T⌋, ⌊(t+1)·H/T⌋)` (inline `HAS_TABLES` is forbidden inside multi-tile spans):
 
 | Opcode | Payload | Reconstruction |
 | ---: | --- | --- |

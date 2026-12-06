@@ -191,29 +191,8 @@ pub(super) fn inverse4(a: &mut [i32; 16], last: usize) {
 }
 
 #[cfg(feature = "encode")]
-#[inline(always)]
-fn forward_line8(a: [i32; 8], row_pass: bool) -> [i32; 8] {
-    let sum = [a[0] + a[7], a[1] + a[6], a[2] + a[5], a[3] + a[4]];
-    let diff = [a[0] - a[7], a[1] - a[6], a[2] - a[5], a[3] - a[4]];
-    std::array::from_fn(|k| {
-        let v = if k % 2 == 0 { sum } else { diff };
-        let b = BASIS8[k];
-        let dot = b[0] * v[0] + b[1] * v[1] + b[2] * v[2] + b[3] * v[3];
-        if row_pass { rounded_q8(dot) } else { rounded(dot) }
-    })
-}
-
-#[cfg(feature = "encode")]
 pub(super) fn forward8(mut a: [i32; 64]) -> [i32; 64] {
-    for line in a.as_chunks_mut::<8>().0 {
-        *line = forward_line8(*line, true);
-    }
-    for x in 0..8 {
-        let p = forward_line8(std::array::from_fn(|i| a[i * 8 + x]), false);
-        for (y, v) in p.into_iter().enumerate() {
-            a[y * 8 + x] = v;
-        }
-    }
+    crate::simd::forward8_2d(&mut a);
     SCAN8.map(|i| a[usize::from(i)])
 }
 
@@ -257,52 +236,6 @@ fn inverse8_low4(a: [i32; 4], row_pass: bool) -> [i32; 8] {
     out
 }
 
-#[inline(always)]
-fn inv8_cols_low4<const W: usize>(a: &mut [i32; 64], max_x: usize) {
-    let mut r = [[0i32; W]; 4];
-    for ry in 0..4 {
-        r[ry][..=max_x].copy_from_slice(&a[ry * 8..ry * 8 + max_x + 1]);
-    }
-    for y in 0..4 {
-        let b0 = BASIS8[0][y];
-        let b1 = BASIS8[1][y];
-        let b2 = BASIS8[2][y];
-        let b3 = BASIS8[3][y];
-        let mut top = [0i32; W];
-        let mut bot = [0i32; W];
-        for x in 0..W {
-            let even = b0 * r[0][x] + b2 * r[2][x];
-            let odd = b1 * r[1][x] + b3 * r[3][x];
-            top[x] = rounded(even + odd);
-            bot[x] = rounded(even - odd);
-        }
-        a[y * 8..y * 8 + W].copy_from_slice(&top);
-        a[(7 - y) * 8..(7 - y) * 8 + W].copy_from_slice(&bot);
-    }
-}
-
-#[inline(always)]
-fn inv8_cols_full<const W: usize>(a: &mut [i32; 64], max_x: usize) {
-    let mut r = [[0i32; W]; 8];
-    for ry in 0..8 {
-        r[ry][..=max_x].copy_from_slice(&a[ry * 8..ry * 8 + max_x + 1]);
-    }
-    for y in 0..4 {
-        let (b0, b2, b4, b6) = (BASIS8[0][y], BASIS8[2][y], BASIS8[4][y], BASIS8[6][y]);
-        let (b1, b3, b5, b7) = (BASIS8[1][y], BASIS8[3][y], BASIS8[5][y], BASIS8[7][y]);
-        let mut top = [0i32; W];
-        let mut bot = [0i32; W];
-        for x in 0..W {
-            let even = b0 * r[0][x] + b2 * r[2][x] + b4 * r[4][x] + b6 * r[6][x];
-            let odd = b1 * r[1][x] + b3 * r[3][x] + b5 * r[5][x] + b7 * r[7][x];
-            top[x] = rounded(even + odd);
-            bot[x] = rounded(even - odd);
-        }
-        a[y * 8..y * 8 + W].copy_from_slice(&top);
-        a[(7 - y) * 8..(7 - y) * 8 + W].copy_from_slice(&bot);
-    }
-}
-
 pub(super) fn inverse8(a: &mut [i32; 64], max_x: usize, max_y: usize) {
     if max_x == 0 && max_y == 0 {
         let dc = rounded_q12(362 * rounded(362 * a[0]));
@@ -337,53 +270,12 @@ pub(super) fn inverse8(a: &mut [i32; 64], max_x: usize, max_y: usize) {
         }
         return;
     }
-    let col_w = if max_x < 4 { 4 } else { 8 };
-    match (max_y < 4, col_w) {
-        (true, 4) => inv8_cols_low4::<4>(a, max_x),
-        (true, _) => inv8_cols_low4::<8>(a, max_x),
-        (false, 4) => inv8_cols_full::<4>(a, max_x),
-        (false, _) => inv8_cols_full::<8>(a, max_x),
-    }
-    for row in a.as_chunks_mut::<8>().0 {
-        *row = if col_w == 4 {
-            inverse8_low4([row[0], row[1], row[2], row[3]], true)
-        } else {
-            inverse_line8(*row, true)
-        };
-    }
-}
-
-#[cfg(feature = "encode")]
-#[inline(always)]
-fn forward_line16(a: [i32; 16], row_pass: bool) -> [i32; 16] {
-    let sum: [i32; 8] = std::array::from_fn(|i| a[i] + a[15 - i]);
-    let diff: [i32; 8] = std::array::from_fn(|i| a[i] - a[15 - i]);
-    std::array::from_fn(|k| {
-        let v = if k % 2 == 0 { sum } else { diff };
-        let b = BASIS16[k];
-        let dot = b[0] * v[0]
-            + b[1] * v[1]
-            + b[2] * v[2]
-            + b[3] * v[3]
-            + b[4] * v[4]
-            + b[5] * v[5]
-            + b[6] * v[6]
-            + b[7] * v[7];
-        if row_pass { rounded_q8(dot) } else { rounded(dot) }
-    })
+    crate::simd::inverse8_2d(a, max_x, max_y);
 }
 
 #[cfg(feature = "encode")]
 pub(super) fn forward16(mut a: [i32; 256]) -> [i32; 256] {
-    for line in a.as_chunks_mut::<16>().0 {
-        *line = forward_line16(*line, true);
-    }
-    for x in 0..16 {
-        let p = forward_line16(std::array::from_fn(|i| a[i * 16 + x]), false);
-        for (y, v) in p.into_iter().enumerate() {
-            a[y * 16 + x] = v;
-        }
-    }
+    crate::simd::forward16_2d(&mut a);
     SCAN16.map(|i| a[usize::from(i)])
 }
 
@@ -458,97 +350,6 @@ fn inverse16_low8(a: [i32; 8], row_pass: bool) -> [i32; 16] {
     out
 }
 
-#[inline(always)]
-fn inv16_cols_low4<const W: usize>(a: &mut [i32; 256], max_x: usize) {
-    let mut r = [[0i32; W]; 4];
-    for ry in 0..4 {
-        r[ry][..=max_x].copy_from_slice(&a[ry * 16..ry * 16 + max_x + 1]);
-    }
-    for y in 0..8 {
-        let (b0, b1, b2, b3) = (BASIS16[0][y], BASIS16[1][y], BASIS16[2][y], BASIS16[3][y]);
-        let mut top = [0i32; W];
-        let mut bot = [0i32; W];
-        for x in 0..W {
-            let even = b0 * r[0][x] + b2 * r[2][x];
-            let odd = b1 * r[1][x] + b3 * r[3][x];
-            top[x] = rounded(even + odd);
-            bot[x] = rounded(even - odd);
-        }
-        a[y * 16..y * 16 + W].copy_from_slice(&top);
-        a[(15 - y) * 16..(15 - y) * 16 + W].copy_from_slice(&bot);
-    }
-}
-
-#[inline(always)]
-fn inv16_cols_low8<const W: usize>(a: &mut [i32; 256], max_x: usize) {
-    let mut r = [[0i32; W]; 8];
-    for ry in 0..8 {
-        r[ry][..=max_x].copy_from_slice(&a[ry * 16..ry * 16 + max_x + 1]);
-    }
-    for y in 0..8 {
-        let (b0, b2, b4, b6) = (BASIS16[0][y], BASIS16[2][y], BASIS16[4][y], BASIS16[6][y]);
-        let (b1, b3, b5, b7) = (BASIS16[1][y], BASIS16[3][y], BASIS16[5][y], BASIS16[7][y]);
-        let mut top = [0i32; W];
-        let mut bot = [0i32; W];
-        for x in 0..W {
-            let even = b0 * r[0][x] + b2 * r[2][x] + b4 * r[4][x] + b6 * r[6][x];
-            let odd = b1 * r[1][x] + b3 * r[3][x] + b5 * r[5][x] + b7 * r[7][x];
-            top[x] = rounded(even + odd);
-            bot[x] = rounded(even - odd);
-        }
-        a[y * 16..y * 16 + W].copy_from_slice(&top);
-        a[(15 - y) * 16..(15 - y) * 16 + W].copy_from_slice(&bot);
-    }
-}
-
-#[inline(always)]
-fn inv16_cols_full<const W: usize>(a: &mut [i32; 256], max_x: usize) {
-    let mut r = [[0i32; W]; 16];
-    for ry in 0..16 {
-        r[ry][..=max_x].copy_from_slice(&a[ry * 16..ry * 16 + max_x + 1]);
-    }
-    for y in 0..8 {
-        let (b0, b2, b4, b6) = (BASIS16[0][y], BASIS16[2][y], BASIS16[4][y], BASIS16[6][y]);
-        let (b8, b10, b12, b14) = (
-            BASIS16[8][y],
-            BASIS16[10][y],
-            BASIS16[12][y],
-            BASIS16[14][y],
-        );
-        let (b1, b3, b5, b7) = (BASIS16[1][y], BASIS16[3][y], BASIS16[5][y], BASIS16[7][y]);
-        let (b9, b11, b13, b15) = (
-            BASIS16[9][y],
-            BASIS16[11][y],
-            BASIS16[13][y],
-            BASIS16[15][y],
-        );
-        let mut top = [0i32; W];
-        let mut bot = [0i32; W];
-        for x in 0..W {
-            let even = b0 * r[0][x]
-                + b2 * r[2][x]
-                + b4 * r[4][x]
-                + b6 * r[6][x]
-                + b8 * r[8][x]
-                + b10 * r[10][x]
-                + b12 * r[12][x]
-                + b14 * r[14][x];
-            let odd = b1 * r[1][x]
-                + b3 * r[3][x]
-                + b5 * r[5][x]
-                + b7 * r[7][x]
-                + b9 * r[9][x]
-                + b11 * r[11][x]
-                + b13 * r[13][x]
-                + b15 * r[15][x];
-            top[x] = rounded(even + odd);
-            bot[x] = rounded(even - odd);
-        }
-        a[y * 16..y * 16 + W].copy_from_slice(&top);
-        a[(15 - y) * 16..(15 - y) * 16 + W].copy_from_slice(&bot);
-    }
-}
-
 pub(super) fn inverse16(a: &mut [i32; 256], max_x: usize, max_y: usize) {
     if max_x == 0 && max_y == 0 {
         let dc = rounded_q12(256 * rounded(256 * a[0]));
@@ -594,30 +395,7 @@ pub(super) fn inverse16(a: &mut [i32; 256], max_x: usize, max_y: usize) {
         }
         return;
     }
-    let y_tier = if max_y < 4 { 0 } else if max_y < 8 { 1 } else { 2 };
-    match (y_tier, col_w) {
-        (0, 4) => inv16_cols_low4::<4>(a, max_x),
-        (0, 8) => inv16_cols_low4::<8>(a, max_x),
-        (0, _) => inv16_cols_low4::<16>(a, max_x),
-        (1, 4) => inv16_cols_low8::<4>(a, max_x),
-        (1, 8) => inv16_cols_low8::<8>(a, max_x),
-        (1, _) => inv16_cols_low8::<16>(a, max_x),
-        (_, 4) => inv16_cols_full::<4>(a, max_x),
-        (_, 8) => inv16_cols_full::<8>(a, max_x),
-        (_, _) => inv16_cols_full::<16>(a, max_x),
-    }
-    for row in a.as_chunks_mut::<16>().0 {
-        *row = match col_w {
-            4 => inverse16_low4([row[0], row[1], row[2], row[3]], true),
-            8 => inverse16_low8(
-                [
-                    row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7],
-                ],
-                true,
-            ),
-            _ => inverse_line16(*row, true),
-        };
-    }
+    crate::simd::inverse16_2d(a, max_x, max_y);
 }
 
 #[cfg(test)]

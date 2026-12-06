@@ -114,78 +114,135 @@ pub(crate) fn deblock(info: ClipInfo, p: &mut [[u8; 4]], blk_info: &[u8], step: 
     let t_grad = s / 3 + 2;
     let t_delta = s + 2;
     let max_c = s / 4 + 2;
-    for by in 0..b8_rows {
-        let y0 = by * 8;
-        let y1 = (y0 + 8).min(h);
-        for bx in 1..b8_cols {
-            let x = bx * 8;
-            if x + 1 >= w {
+
+    let run_vert_band = |band_p: &mut [[u8; 4]], by0: usize, by1: usize| {
+        let base_y = by0 * 8;
+        for by in by0..by1 {
+            let y0 = by * 8 - base_y;
+            let y1 = ((by + 1) * 8).min(h) - base_y;
+            for bx in 1..b8_cols {
+                let x = bx * 8;
+                if x + 1 >= w {
+                    continue;
+                }
+                let l = blk_info[by * b8_cols + bx - 1];
+                let r = blk_info[by * b8_cols + bx];
+                if !filter_edge(l, r, bx % 2 == 1) {
+                    continue;
+                }
+                if srgb {
+                    for y in y0..y1 {
+                        let row = &mut band_p[y * w..(y + 1) * w];
+                        edge_srgb8(row, x, t_grad, t_delta, max_c);
+                    }
+                } else {
+                    for y in y0..y1 {
+                        let row = &mut band_p[y * w..(y + 1) * w];
+                        edge_hdr(row, x, 1, step);
+                    }
+                }
+            }
+        }
+    };
+
+    let run_horiz_band = |band_p: &mut [[u8; 4]], base_y: usize, by0: usize, by1: usize| {
+        for by in by0..by1 {
+            let y = by * 8;
+            if y + 1 >= h {
                 continue;
             }
-            let l = blk_info[by * b8_cols + bx - 1];
-            let r = blk_info[by * b8_cols + bx];
-            if !filter_edge(l, r, bx % 2 == 1) {
-                continue;
-            }
+            let ly = y - base_y;
             if srgb {
-                for y in y0..y1 {
-                    let row = &mut p[y * w..(y + 1) * w];
-                    edge_srgb8(row, x, t_grad, t_delta, max_c);
+                let (before, rest) = band_p.split_at_mut(ly * w);
+                let (_, band_top) = before.split_at_mut((ly - 2) * w);
+                let (rm2, rm1) = band_top.split_at_mut(w);
+                let (r0, rp1_full) = rest.split_at_mut(w);
+                let rp1 = &mut rp1_full[..w];
+                for bx in 0..b8_cols {
+                    let t = blk_info[(by - 1) * b8_cols + bx];
+                    let b = blk_info[by * b8_cols + bx];
+                    if !filter_edge(t, b, by % 2 == 1) {
+                        continue;
+                    }
+                    let x0 = bx * 8;
+                    let x1 = (x0 + 8).min(w);
+                    for (((pa, pb), pc), pe) in rm2[x0..x1]
+                        .iter_mut()
+                        .zip(&mut rm1[x0..x1])
+                        .zip(&mut r0[x0..x1])
+                        .zip(&mut rp1[x0..x1])
+                    {
+                        let (na, nb, nc, ne) =
+                            edge_srgb8_vals(*pa, *pb, *pc, *pe, t_grad, t_delta, max_c);
+                        *pa = na;
+                        *pb = nb;
+                        *pc = nc;
+                        *pe = ne;
+                    }
                 }
             } else {
-                for y in y0..y1 {
-                    let row = &mut p[y * w..(y + 1) * w];
-                    edge_hdr(row, x, 1, step);
+                for bx in 0..b8_cols {
+                    let t = blk_info[(by - 1) * b8_cols + bx];
+                    let b = blk_info[by * b8_cols + bx];
+                    if !filter_edge(t, b, by % 2 == 1) {
+                        continue;
+                    }
+                    let x0 = bx * 8;
+                    let x1 = (x0 + 8).min(w);
+                    for x in x0..x1 {
+                        edge_hdr(band_p, ly * w + x, w, step);
+                    }
                 }
             }
         }
-    }
-    for by in 1..b8_rows {
-        let y = by * 8;
-        if y + 1 >= h {
-            continue;
+    };
+
+    let threads = crate::parallel::num_threads();
+    if w * h >= 500_000 && threads > 1 && b8_rows >= 8 {
+        let bands = threads.min(12).min(b8_rows / 2);
+        // Pass 1: vertical edges across disjoint 8-row aligned horizontal bands.
+        let mut v_jobs: Vec<(&mut [[u8; 4]], usize, usize)> = Vec::with_capacity(bands);
+        let mut rem = &mut p[..];
+        for t in 0..bands {
+            let by0 = t * b8_rows / bands;
+            let by1 = (t + 1) * b8_rows / bands;
+            let y0 = by0 * 8;
+            let y1 = (by1 * 8).min(h);
+            let (slice, rest) = rem.split_at_mut((y1 - y0) * w);
+            rem = rest;
+            v_jobs.push((slice, by0, by1));
         }
-        if srgb {
-            let (before, rest) = p.split_at_mut(y * w);
-            let (_, band_top) = before.split_at_mut((y - 2) * w);
-            let (rm2, rm1) = band_top.split_at_mut(w);
-            let (r0, rp1_full) = rest.split_at_mut(w);
-            let rp1 = &mut rp1_full[..w];
-            for bx in 0..b8_cols {
-                let t = blk_info[(by - 1) * b8_cols + bx];
-                let b = blk_info[by * b8_cols + bx];
-                if !filter_edge(t, b, by % 2 == 1) {
-                    continue;
-                }
-                let x0 = bx * 8;
-                let x1 = (x0 + 8).min(w);
-                for (((pa, pb), pc), pe) in rm2[x0..x1]
-                    .iter_mut()
-                    .zip(&mut rm1[x0..x1])
-                    .zip(&mut r0[x0..x1])
-                    .zip(&mut rp1[x0..x1])
-                {
-                    let (na, nb, nc, ne) =
-                        edge_srgb8_vals(*pa, *pb, *pc, *pe, t_grad, t_delta, max_c);
-                    *pa = na;
-                    *pb = nb;
-                    *pc = nc;
-                    *pe = ne;
-                }
-            }
-        } else {
-            for bx in 0..b8_cols {
-                let t = blk_info[(by - 1) * b8_cols + bx];
-                let b = blk_info[by * b8_cols + bx];
-                if !filter_edge(t, b, by % 2 == 1) {
-                    continue;
-                }
-                let x0 = bx * 8;
-                let x1 = (x0 + 8).min(w);
-                for x in x0..x1 {
-                    edge_hdr(p, y * w + x, w, step);
-                }
-            }
+        crate::parallel::for_each_mut(&mut v_jobs, |_, (slice, by0, by1)| {
+            run_vert_band(slice, *by0, *by1);
+        });
+
+        // Pass 2: horizontal edges at y = by*8 touch only [by*8-2 .. by*8+2].
+        // Slicing `p` at row `by0*8 - 2` produces completely disjoint bands.
+        let h_edges = b8_rows - 1;
+        let h_bands = bands.min(h_edges);
+        let mut h_jobs: Vec<(&mut [[u8; 4]], usize, usize, usize)> = Vec::with_capacity(h_bands);
+        let mut rem = &mut p[6 * w..];
+        let mut cur_row = 6usize;
+        for t in 0..h_bands {
+            let by0 = 1 + t * h_edges / h_bands;
+            let by1 = 1 + (t + 1) * h_edges / h_bands;
+            let next_row = if t + 1 == h_bands {
+                h
+            } else {
+                by1 * 8 - 2
+            };
+            let (slice, rest) = rem.split_at_mut((next_row - cur_row) * w);
+            rem = rest;
+            h_jobs.push((slice, cur_row, by0, by1));
+            cur_row = next_row;
+        }
+        crate::parallel::for_each_mut(&mut h_jobs, |_, (slice, base_y, by0, by1)| {
+            run_horiz_band(slice, *base_y, *by0, *by1);
+        });
+    } else {
+        run_vert_band(p, 0, b8_rows);
+        if b8_rows > 1 {
+            run_horiz_band(p, 0, 1, b8_rows);
         }
     }
 }
@@ -251,32 +308,7 @@ fn wiener_16bytes(
     t1: i16,
     thresh: i16,
 ) -> [u8; 16] {
-    let mut res = [0u8; 16];
-    for k in 0..16 {
-        let cv = i16::from(bc[k]);
-        let mut d0 = i16::from(b0[k]) - cv;
-        if d0.abs() > thresh {
-            d0 = 0;
-        }
-        let mut d4 = i16::from(b4[k]) - cv;
-        if d4.abs() > thresh {
-            d4 = 0;
-        }
-        let mut d1 = i16::from(b1[k]) - cv;
-        if d1.abs() > thresh {
-            d1 = 0;
-        }
-        let mut d3 = i16::from(b3[k]) - cv;
-        if d3.abs() > thresh {
-            d3 = 0;
-        }
-        res[k] = (cv + ((t0 * (d0 + d4) + t1 * (d1 + d3) + 64) >> 7)).clamp(0, 255) as u8;
-    }
-    res[3] = bc[3];
-    res[7] = bc[7];
-    res[11] = bc[11];
-    res[15] = bc[15];
-    res
+    crate::simd::wiener_16bytes(b0, b1, bc, b3, b4, t0, t1, thresh)
 }
 
 /// Apply separable symmetric 5-tap edge-clamped Wiener filter in-place using a 5-row rolling buffer.
@@ -397,21 +429,13 @@ pub(super) fn wiener(
         }
     };
 
-    // Prime initial 3 rows (for y=0, 1, 2)
-    for r in 0..3 {
-        horiz_row(&p[r * w..(r + 1) * w], &mut ring[(r % 5) * w..(r % 5 + 1) * w]);
-    }
-    for y in 0..h {
-        if y + 2 < h && y + 2 >= 3 {
-            let r = y + 2;
-            horiz_row(&p[r * w..(r + 1) * w], &mut ring[(r % 5) * w..(r % 5 + 1) * w]);
-        }
-        let ym2 = (y.saturating_sub(2) % 5) * w;
-        let ym1 = (y.saturating_sub(1) % 5) * w;
-        let yc = (y % 5) * w;
-        let yp1 = ((y + 1).min(h - 1) % 5) * w;
-        let yp2 = ((y + 2).min(h - 1) % 5) * w;
-        let out_row = &mut p[y * w..(y + 1) * w];
+    let vert_row = |ring: &[[u8; 4]],
+                    ym2: usize,
+                    ym1: usize,
+                    yc: usize,
+                    yp1: usize,
+                    yp2: usize,
+                    out_row: &mut [[u8; 4]]| {
         if srgb {
             let r_m2 = &ring[ym2..ym2 + w];
             let r_m1 = &ring[ym1..ym1 + w];
@@ -454,6 +478,132 @@ pub(super) fn wiener(
                 put_rgb(&mut out_row[x], 10, out);
             }
         }
+    };
+
+    let threads = crate::parallel::num_threads();
+    if w * h >= 500_000 && threads > 1 && h >= 40 {
+        let bands = threads.min(12).min(h / 16);
+        struct Band<'a> {
+            y0: usize,
+            y1: usize,
+            top_halo: Vec<[u8; 4]>,
+            bot_halo: Vec<[u8; 4]>,
+            pixels: &'a mut [[u8; 4]],
+        }
+        struct Halo {
+            y0: usize,
+            y1: usize,
+            top: Vec<[u8; 4]>,
+            bot: Vec<[u8; 4]>,
+        }
+        // Snapshot the 2-row top/bottom halos before splitting `p` mutably.
+        let mut halos: Vec<Halo> = Vec::with_capacity(bands);
+        for t in 0..bands {
+            let y0 = t * h / bands;
+            let y1 = (t + 1) * h / bands;
+            let mut top_halo = vec![[0u8; 4]; 2 * w];
+            let mut bot_halo = vec![[0u8; 4]; 2 * w];
+            let tm2 = y0.saturating_sub(2);
+            let tm1 = y0.saturating_sub(1);
+            top_halo[..w].copy_from_slice(&p[tm2 * w..(tm2 + 1) * w]);
+            top_halo[w..2 * w].copy_from_slice(&p[tm1 * w..(tm1 + 1) * w]);
+            let bp0 = y1.min(h - 1);
+            let bp1 = (y1 + 1).min(h - 1);
+            bot_halo[..w].copy_from_slice(&p[bp0 * w..(bp0 + 1) * w]);
+            bot_halo[w..2 * w].copy_from_slice(&p[bp1 * w..(bp1 + 1) * w]);
+            halos.push(Halo {
+                y0,
+                y1,
+                top: top_halo,
+                bot: bot_halo,
+            });
+        }
+        let mut jobs: Vec<Band<'_>> = Vec::with_capacity(bands);
+        let mut rem = &mut p[..];
+        for h_item in halos {
+            let (slice, rest) = rem.split_at_mut((h_item.y1 - h_item.y0) * w);
+            rem = rest;
+            jobs.push(Band {
+                y0: h_item.y0,
+                y1: h_item.y1,
+                top_halo: h_item.top,
+                bot_halo: h_item.bot,
+                pixels: slice,
+            });
+        }
+        crate::parallel::for_each_mut(&mut jobs, |_, job| {
+            let mut local_ring = vec![[0u8; 4]; 5 * w];
+            let (y0, y1) = (job.y0, job.y1);
+            let mut primed_up_to: Option<usize> = None;
+            let prime_row = |gy: usize,
+                             pixels: &[[u8; 4]],
+                             ring: &mut [[u8; 4]],
+                             primed: &mut Option<usize>| {
+                if primed.is_some_and(|p_max| gy <= p_max) {
+                    return;
+                }
+                let src = if gy < y0 {
+                    if gy + 2 == y0 {
+                        &job.top_halo[..w]
+                    } else {
+                        &job.top_halo[w..2 * w]
+                    }
+                } else if gy >= y1 {
+                    if gy == y1 {
+                        &job.bot_halo[..w]
+                    } else {
+                        &job.bot_halo[w..2 * w]
+                    }
+                } else {
+                    let ly = gy - y0;
+                    &pixels[ly * w..(ly + 1) * w]
+                };
+                horiz_row(src, &mut ring[(gy % 5) * w..(gy % 5 + 1) * w]);
+                *primed = Some(gy);
+            };
+            let start_r = y0.saturating_sub(2);
+            let init_end = (y0 + 2).min(h - 1);
+            for r in start_r..=init_end {
+                prime_row(r, job.pixels, &mut local_ring, &mut primed_up_to);
+            }
+            for y in y0..y1 {
+                let r_next = (y + 2).min(h - 1);
+                prime_row(r_next, job.pixels, &mut local_ring, &mut primed_up_to);
+                let ym2 = (y.saturating_sub(2) % 5) * w;
+                let ym1 = (y.saturating_sub(1) % 5) * w;
+                let yc = (y % 5) * w;
+                let yp1 = ((y + 1).min(h - 1) % 5) * w;
+                let yp2 = ((y + 2).min(h - 1) % 5) * w;
+                let ly = y - y0;
+                vert_row(
+                    &local_ring,
+                    ym2,
+                    ym1,
+                    yc,
+                    yp1,
+                    yp2,
+                    &mut job.pixels[ly * w..(ly + 1) * w],
+                );
+            }
+        });
+        return;
+    }
+
+    // Prime initial 3 rows (for y=0, 1, 2)
+    for r in 0..3 {
+        horiz_row(&p[r * w..(r + 1) * w], &mut ring[(r % 5) * w..(r % 5 + 1) * w]);
+    }
+    for y in 0..h {
+        if y + 2 < h && y + 2 >= 3 {
+            let r = y + 2;
+            horiz_row(&p[r * w..(r + 1) * w], &mut ring[(r % 5) * w..(r % 5 + 1) * w]);
+        }
+        let ym2 = (y.saturating_sub(2) % 5) * w;
+        let ym1 = (y.saturating_sub(1) % 5) * w;
+        let yc = (y % 5) * w;
+        let yp1 = ((y + 1).min(h - 1) % 5) * w;
+        let yp2 = ((y + 2).min(h - 1) % 5) * w;
+        vert_row(ring, ym2, ym1, yc, yp1, yp2, &mut p[y * w..(y + 1) * w]);
     }
 }
 

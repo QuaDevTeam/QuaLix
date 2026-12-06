@@ -1052,9 +1052,10 @@ impl PictureSearch<'_> {
         } else {
             self.old.to_vec()
         };
+        let mut payload = (&body[1..]).take((body.len() - 1) as u64);
         adaptive::decode(
             kind,
-            &mut &body[1..],
+            &mut payload,
             self.info,
             &mut pixels,
             key,

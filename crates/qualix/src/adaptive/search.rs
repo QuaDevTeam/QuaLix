@@ -99,6 +99,12 @@ pub(crate) fn solid(source: &[u8], color: Color) -> [u8; 4] {
 /// Favor luminance detail and the colors that are visible after compositing.
 /// Full-frame scoring avoids ignoring a tiny moving sprite or an isolated edge.
 pub(crate) fn distortion(original: &[u8], recon: &[u8], color: Color) -> u64 {
+    if color == Color::Srgb8 {
+        return crate::simd::distortion_srgb8(
+            original.as_chunks::<4>().0,
+            recon.as_chunks::<4>().0,
+        );
+    }
     let (bits, mask) = layout(color);
     original
         .as_chunks::<4>()

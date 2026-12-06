@@ -5,7 +5,7 @@ image: "/brand/qualix.png"
 order: 2
 ---
 
-The core `qualix` crate is `#![forbid(unsafe_code)]` Rust with only one runtime dependency (`lz4_flex` block decompression). Native players depend on `qualix = { ..., default-features = false }` to exclude encoder search tables and minimize binary size.
+The core `qualix` crate is `#![deny(unsafe_code)]` Rust with only one runtime dependency (`lz4_flex` block decompression). Hot pixel kernels use isolated, bit-exact cross-CPU SIMD backends (AArch64 NEON, runtime-dispatched x86_64 AVX2/SSE4.1, WebAssembly SIMD128, and a safe scalar fallback), paired with a zero-dependency persistent worker pool for parallel horizontal tile, motion compensation, and loop-filter execution on native multi-core CPUs (configurable via `QUALIX_THREADS`). Native players depend on `qualix = { ..., default-features = false }` to exclude encoder search tables and minimize binary size.
 
 ## Pure-Rust playback & shared surface (`open_into`)
 

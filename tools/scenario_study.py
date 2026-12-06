@@ -84,9 +84,9 @@ def _slug(family):
     return family.replace(" ", "-").replace(":", "").lower()
 
 
-def _verify_qlx_v7(clip, mode, bps, frames, fps, raw_sha):
+def _verify_qlx_v8(clip, mode, bps, frames, fps, raw_sha):
     with clip.open("rb") as f:
-        if f.read(4) != b"QLX\x07":
+        if f.read(4) != b"QLX\x08":
             raise ValueError(f"expected QLX bitstream signature in {clip}")
     sizes, _ = packets(clip, frames)
     if mode in ("vbr", "cbr"):
@@ -247,7 +247,7 @@ def run_opaque_point(work, raw, info, family, level, fingerprint, env, peer_cach
             if prev.get("environment_sha256") != fingerprint:
                 raise ValueError(f"stale cached QLX point at {final}")
             with clips[0].open("rb") as f:
-                if f.read(4) != b"QLX\x07":
+                if f.read(4) != b"QLX\x08":
                     raise ValueError(f"stale QLX bitstream signature at {final}")
         else:
             if (prev.get("ffmpeg_sha256") and prev["ffmpeg_sha256"] != env["ffmpeg_sha256"]) or (
@@ -624,7 +624,7 @@ def _encode_qlx_or_floor(raw, clip, w, h, fps, color, frames, raw_sha, mode, bps
             print(f"[{tag}] skipped (below exact-alpha floor)", flush=True)
             return None
         raise
-    _verify_qlx_v7(clip, mode, bps, frames, fps, raw_sha)
+    _verify_qlx_v8(clip, mode, bps, frames, fps, raw_sha)
     return enc_cost
 
 

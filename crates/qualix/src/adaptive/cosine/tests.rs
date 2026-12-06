@@ -1,5 +1,21 @@
 use super::{CosineSearch, decode, scroll::Scroll};
 use crate::{ClipInfo, Color};
+use std::io::Read;
+
+fn decode_slice(
+    data: &[u8],
+    info: ClipInfo,
+    out: &mut [[u8; 4]],
+    key: bool,
+    scratch: &mut Vec<u8>,
+) -> std::io::Result<()> {
+    let mut r = data.take(data.len() as u64);
+    decode(&mut r, info, out, key, scratch)?;
+    if r.limit() != 0 {
+        return Err(crate::invalid("trailing bytes"));
+    }
+    Ok(())
+}
 
 fn info(color: Color, width: u32, height: u32) -> ClipInfo {
     ClipInfo {
@@ -74,7 +90,7 @@ fn scroll_reads_previous_rgb_and_keeps_destination_alpha() {
 }
 
 #[test]
-fn cosine_v7_round_trips_colors_and_rejects_malformed_headers() {
+fn cosine_v8_round_trips_colors_and_rejects_malformed_headers() {
     for color in [Color::Srgb8, Color::Pq10, Color::Hlg10] {
         // Odd dimensions exercise partial 8x8/16x16 blocks, intra, CfL, AQ, and loop filters.
         let info = info(color, 35, 27);
@@ -84,7 +100,7 @@ fn cosine_v7_round_trips_colors_and_rejects_malformed_headers() {
         let data = search.fit(16_384).unwrap();
         let mut out = surface(info);
         let orig_out = out.clone();
-        decode(&mut &data[..], info, &mut out, true, &mut Vec::new()).unwrap();
+        decode_slice(&data, info, &mut out, true, &mut Vec::new()).unwrap();
         // Decoder must preserve destination alpha samples untouched.
         let alpha_mask = if color == Color::Srgb8 {
             0xff00_0000
@@ -111,24 +127,27 @@ fn cosine_v7_round_trips_colors_and_rejects_malformed_headers() {
             .iter()
             .map(|p| ((u32::from_le_bytes(*p) & alpha_mask) | dirty_rgb).to_le_bytes())
             .collect();
-        decode(&mut &data[..], info, &mut zero_out, true, &mut Vec::new()).unwrap();
-        decode(&mut &data[..], info, &mut dirty_out, true, &mut Vec::new()).unwrap();
+        decode_slice(&data, info, &mut zero_out, true, &mut Vec::new()).unwrap();
+        decode_slice(&data, info, &mut dirty_out, true, &mut Vec::new()).unwrap();
         assert_eq!(zero_out, dirty_out, "dirty canvas leaked into {color:?} key decode");
 
-        // Invalid step/flags/scroll/wiener header combinations must be rejected.
+        // Invalid step/flags/tile_byte/scroll/wiener header combinations must be rejected.
         for bad_hdr in [
-            [0, 0, 0],     // step = 0
-            [1, 0, 0],     // step = 1 (< 2)
-            [1, 64, 0],    // step = 16385 (> 16384)
-            [48, 0, 3],    // prediction = 3
-            [48, 0, 1],    // key with prediction = 1
-            [48, 0, 2],    // key with prediction = 2
-            [48, 0, 8],    // key with has_scroll
-            [48, 0, 8 | 2], // intra with has_scroll
+            [0, 0, 0, 0],     // step = 0
+            [1, 0, 0, 0],     // step = 1 (< 2)
+            [1, 64, 0, 0],    // step = 16385 (> 16384)
+            [48, 0, 3, 0],    // prediction = 3
+            [48, 0, 1, 0],    // key with prediction = 1
+            [48, 0, 2, 0],    // key with prediction = 2
+            [48, 0, 8, 0],    // key with has_scroll
+            [48, 0, 8 | 2, 0], // intra with has_scroll
+            [48, 0, 0, 0x20], // reserved tile_byte bit set
+            [48, 0, 0, 0x10], // ccc_enabled without ibc_enabled
+            [48, 0, 0, 0x05], // tile_count = 6 > mb_rows (2)
         ] {
             let mut b = data.clone();
-            b[..3].copy_from_slice(&bad_hdr);
-            assert!(decode(&mut &b[..], info, &mut out, true, &mut Vec::new()).is_err());
+            b[..4].copy_from_slice(&bad_hdr);
+            assert!(decode_slice(&b, info, &mut out, true, &mut Vec::new()).is_err());
         }
         // Invalid Wiener filter parameters (flags |= 32).
         for wb in [
@@ -137,10 +156,10 @@ fn cosine_v7_round_trips_colors_and_rejects_malformed_headers() {
             [0, 33, 1],    // t1 > 32
             [20, 44, 1],   // center weight 128 - 2*t0 - 2*t1 <= 0
         ] {
-            let mut b = vec![48, 0, 32];
+            let mut b = vec![48, 0, 32, 0];
             b.extend_from_slice(&wb);
             b.extend_from_slice(&[0; 8]);
-            assert!(decode(&mut &b[..], info, &mut out, true, &mut Vec::new()).is_err());
+            assert!(decode_slice(&b, info, &mut out, true, &mut Vec::new()).is_err());
         }
     }
 
@@ -160,7 +179,7 @@ fn cosine_v7_round_trips_colors_and_rejects_malformed_headers() {
     let key_search = CosineSearch::new(&tile_px, &[], info, (0, 0), true, 8192).unwrap();
     let key_pkt = key_search.fit(8192).unwrap();
     let mut out = vec![[0u8; 4]; 64 * 32];
-    decode(&mut &key_pkt[..], info, &mut out, true, &mut Vec::new()).unwrap();
+    decode_slice(&key_pkt, info, &mut out, true, &mut Vec::new()).unwrap();
     let mse: u64 = tile_px
         .as_chunks::<4>()
         .0
@@ -214,8 +233,7 @@ fn wide_opposite_sign_ibc_vectors_round_trip() {
         last = mv;
     }
     let coded = writer.finish();
-    let mut slice = &coded[..];
-    let mut reader = Reader::new(&mut slice).unwrap();
+    let mut reader = Reader::new(&coded).unwrap();
     let mut dec_last = [0i32; 2];
     for &expected in &mvs {
         assert_eq!(read_ibc_mv(&mut reader, w, h, &mut dec_last).unwrap(), expected);
@@ -244,7 +262,7 @@ fn wide_opposite_sign_ibc_vectors_round_trip() {
     let search = CosineSearch::new(&src, &[], info, (0, 0), true, 8192).unwrap();
     let pkt = search.fit(8192).unwrap();
     let mut recon = vec![[0u8; 4]; w * h];
-    decode(&mut &pkt[..], info, &mut recon, true, &mut Vec::new()).unwrap();
+    decode_slice(&pkt, info, &mut recon, true, &mut Vec::new()).unwrap();
     let mse: u64 = frame
         .iter()
         .zip(&recon)
@@ -307,30 +325,40 @@ fn encoder_reconstruction_matches_decoder_bit_for_bit() {
 
         let f0 = make_frame(0);
         let f1 = make_frame(2);
-        let s0 = CosineSearch::new(&f0, &[], info, (0, 0), true, 12_000).unwrap();
-        let (pkt0, enc_recon0) = s0.fit_with_recon(12_000).unwrap();
-        let mut dec0: Vec<[u8; 4]> = vec![[0xaa, 0x55, 0x77, 0xff]; (w * h) as usize];
-        // Initialize decoder surface with source alpha so alpha channels match `enc_recon0`.
-        for (dst, src) in dec0.iter_mut().zip(f0.as_chunks::<4>().0.iter()) {
-            super::super::set_alpha(dst, color, super::super::alpha(src, color));
-        }
-        decode(&mut &pkt0[..], info, &mut dec0, true, &mut Vec::new()).unwrap();
-        let dec0_bytes: Vec<u8> = dec0.iter().flatten().copied().collect();
-        assert_eq!(enc_recon0, dec0_bytes, "keyframe drift on {color:?} {w}x{h}");
-
-        // Delta frame with low-to-medium cap to trigger CfL (!cbf and cbf), AQ, Deblock, Wiener, CCC, IBC.
-        for cap in [900usize, 3200, 9000] {
-            let s1 = CosineSearch::new(&f1, &dec0_bytes, info, (0, 0), true, cap).unwrap();
-            let (pkt1, enc_recon1) = s1.fit_with_recon(cap).unwrap();
-            let mut dec1 = dec0.clone();
-            for (dst, src) in dec1.iter_mut().zip(f1.as_chunks::<4>().0.iter()) {
+        for tile_count in [1usize, 3usize] {
+            let s0 = CosineSearch::new(&f0, &[], info, (0, 0), true, 12_000)
+                .unwrap()
+                .with_tile_count(tile_count);
+            let (pkt0, enc_recon0) = s0.fit_with_recon(12_000).unwrap();
+            let mut dec0: Vec<[u8; 4]> = vec![[0xaa, 0x55, 0x77, 0xff]; (w * h) as usize];
+            // Initialize decoder surface with source alpha so alpha channels match `enc_recon0`.
+            for (dst, src) in dec0.iter_mut().zip(f0.as_chunks::<4>().0.iter()) {
                 super::super::set_alpha(dst, color, super::super::alpha(src, color));
             }
-            if let Err(e) = decode(&mut &pkt1[..], info, &mut dec1, false, &mut Vec::new()) {
-                panic!("decode failed on {color:?} {w}x{h} cap={cap} step={} flags={:#04x}: {e:?}", u16::from_le_bytes([pkt1[0], pkt1[1]]), pkt1[2]);
+            decode_slice(&pkt0, info, &mut dec0, true, &mut Vec::new()).unwrap();
+            let dec0_bytes: Vec<u8> = dec0.iter().flatten().copied().collect();
+            assert_eq!(enc_recon0, dec0_bytes, "keyframe drift on {color:?} {w}x{h} tiles={tile_count}");
+
+            // Delta frame with low-to-medium cap to trigger CfL (!cbf and cbf), AQ, Deblock, Wiener, CCC, IBC.
+            for cap in [900usize, 3200, 9000] {
+                let s1 = CosineSearch::new(&f1, &dec0_bytes, info, (0, 0), true, cap)
+                    .unwrap()
+                    .with_tile_count(tile_count);
+                let (pkt1, enc_recon1) = s1.fit_with_recon(cap).unwrap();
+                let mut dec1 = dec0.clone();
+                for (dst, src) in dec1.iter_mut().zip(f1.as_chunks::<4>().0.iter()) {
+                    super::super::set_alpha(dst, color, super::super::alpha(src, color));
+                }
+                if let Err(e) = decode_slice(&pkt1, info, &mut dec1, false, &mut Vec::new()) {
+                    panic!(
+                        "decode failed on {color:?} {w}x{h} tiles={tile_count} cap={cap} step={} flags={:#04x}: {e:?}",
+                        u16::from_le_bytes([pkt1[0], pkt1[1]]),
+                        pkt1[2]
+                    );
+                }
+                let dec1_bytes: Vec<u8> = dec1.iter().flatten().copied().collect();
+                assert_eq!(enc_recon1, dec1_bytes, "delta frame drift on {color:?} {w}x{h} tiles={tile_count} cap={cap}");
             }
-            let dec1_bytes: Vec<u8> = dec1.iter().flatten().copied().collect();
-            assert_eq!(enc_recon1, dec1_bytes, "delta frame drift on {color:?} {w}x{h} cap={cap}");
         }
     }
 }
@@ -359,7 +387,7 @@ fn ibc_rejects_right_macroblock_in_current_row_and_matches_dirty_canvas() {
     let search = CosineSearch::new(&src, &[], info, (0, 0), true, 4096).unwrap();
     let (pkt, enc_recon) = search.fit_with_recon(4096).unwrap();
     let mut dec = vec![[0xab, 0xcd, 0xef, 0xff]; w * h];
-    decode(&mut &pkt[..], info, &mut dec, true, &mut Vec::new()).unwrap();
+    decode_slice(&pkt, info, &mut dec, true, &mut Vec::new()).unwrap();
     let dec_bytes: Vec<u8> = dec.iter().flatten().copied().collect();
     assert_eq!(enc_recon, dec_bytes);
 }

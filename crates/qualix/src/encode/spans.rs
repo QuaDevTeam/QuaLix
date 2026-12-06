@@ -24,6 +24,7 @@ pub(super) fn encode_spans(
     block_bytes: usize,
 ) {
     blocks.tables_pending = blocks.offered.is_some() && blocks.offer_new;
+    blocks.used_residual = false;
     let mut spans = Spans {
         frame: current,
         reference: previous,
@@ -87,6 +88,7 @@ impl Spans<'_> {
         let split_start = self.out.len();
         let sample_start = self.blocks.training.len();
         let pending = self.blocks.tables_pending;
+        let used_before = self.blocks.used_residual;
         let mut start = active.start;
         let mut equal = 0;
         let mut skipped_inside = 0;
@@ -119,7 +121,9 @@ impl Spans<'_> {
             // Both alternatives start from the same table state. The kept one
             // decides whether the packet still owes its tables.
             let split_pending = self.blocks.tables_pending;
+            let split_used = self.blocks.used_residual;
             self.blocks.tables_pending = pending;
+            self.blocks.used_residual = used_before;
             self.blocks
                 .emit(self.frame, self.reference, active, self.out);
             let merged_len = self.out.len() - split_end;
@@ -131,6 +135,7 @@ impl Spans<'_> {
                 self.out.truncate(split_end);
                 self.blocks.training.truncate(sample_end);
                 self.blocks.tables_pending = split_pending;
+                self.blocks.used_residual = split_used;
             }
         }
         self.skipped = trailing;

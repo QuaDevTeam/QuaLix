@@ -5,7 +5,7 @@ image: "/brand/qualix.png"
 order: 2
 ---
 
-核心库 `qualix` 使用 `#![forbid(unsafe_code)]` Rust 编写，运行时仅依赖纯安全的 `lz4_flex` 块解码接口；启用默认特性可同时进行无损或自适应编码，原生播放器只需要禁用默认编码特性（`default-features = false`）以保持最低依赖体积。
+核心库 `qualix` 以 `#![deny(unsafe_code)]` Rust 编写，运行时仅依赖纯安全的 `lz4_flex` 块解码接口；热点像素算子提供隔离且与标量参考逐位一致的跨 CPU SIMD 加速（AArch64 NEON、x86_64 运行时动态派发 AVX2/SSE4.1、WebAssembly SIMD128 与安全标量回退），并在原生多核 CPU 上通过零第三方依赖的持久化工作线程池并行执行水平分片、运动补偿与环路滤波（支持环境变量 `QUALIX_THREADS` 指定线程数）。启用默认特性可同时进行无损或自适应编码，原生播放器只需要禁用默认编码特性（`default-features = false`）以保持最低依赖体积。
 
 ## Rust 原生解锁与共享画布 (`open_into`)
 

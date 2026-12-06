@@ -5,7 +5,7 @@ image: "/brand/qualix.png"
 order: 0
 ---
 
-QuaLix（`@quajs/qualix` / `qualix`）是一套面向 QuaEngine 的单轨固定帧率（CFR）游戏视频编解码器与跨引擎播放运行时。核心解码器以零 `unsafe` 纯 Rust 实现，可编译为原生静态/动态库、独立 CLI 工具，以及直接内嵌进 npm 包的 WebAssembly 模块。
+QuaLix（`@quajs/qualix` / `qualix`）是一套面向 QuaEngine 的单轨固定帧率（CFR）游戏视频编解码器与跨引擎播放运行时。核心解码器以 `#![deny(unsafe_code)]` Rust 编写，内置跨 CPU 逐位一致 SIMD（NEON / 运行时 AVX2·SSE4.1 / WASM SIMD128）与水平分片多核并行管线，可编译为原生静态/动态库、独立 CLI 工具，以及直接内嵌进 npm 包的 WebAssembly 模块。
 
 ## 解码器能力
 

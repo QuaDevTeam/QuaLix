@@ -205,6 +205,17 @@ impl Decoding {
         self.defined != 0
     }
 
+    /// Replace the tables named by a frame-level table payload and verify
+    /// that no trailing non-zero bits or bytes remain.
+    pub(crate) fn read_frame_tables(&mut self, bytes: &[u8], widths: [u8; 4]) -> io::Result<()> {
+        let mut bits = Bits::new(bytes);
+        self.read(&mut bits, widths)?;
+        if !bits.exhausted() {
+            return Err(invalid("trailing entropy table data"));
+        }
+        Ok(())
+    }
+
     /// Replace the tables named by the set's mask. Others are kept.
     pub(crate) fn read(&mut self, bits: &mut Bits, widths: [u8; 4]) -> io::Result<()> {
         let low = u64::from(bits.read(32)?);
@@ -717,6 +728,20 @@ mod encoder {
                     }
                 }
             }
+        }
+
+        /// Serialize the table description (`self.send`) as a standalone payload
+        /// for frame-level multi-tile headers.
+        pub(crate) fn encode_header(&self) -> Vec<u8> {
+            let mut out = Vec::new();
+            let mut w = Writer {
+                out: &mut out,
+                acc: 0,
+                n: 0,
+            };
+            self.write(&mut w);
+            w.finish();
+            out
         }
 
         /// Append a residual body, or return false when a symbol has no

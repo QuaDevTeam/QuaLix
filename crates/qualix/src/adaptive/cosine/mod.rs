@@ -23,7 +23,7 @@ use coder::{
 };
 use filter::{BLK_CODED, BLK_IS16, Wiener, deblock, wiener};
 use intra::{copy_ibc, predict, read_mode, valid_ibc};
-use std::io::{self, Read};
+use std::io::{self, BufRead, Read};
 use transform::{NB4, NB8, NB16, SCAN4, SCAN8, SCAN16, inverse4, inverse8, inverse16};
 
 #[cfg(feature = "encode")]
@@ -64,7 +64,7 @@ fn level(v: i32, space: i32) -> io::Result<i32> {
     Ok(v * space)
 }
 
-fn read_cfl_alpha(r: &mut Reader<'_, impl Read>) -> io::Result<i32> {
+fn read_cfl_alpha(r: &mut Reader<'_>) -> io::Result<i32> {
     let neg = r.bit(CTX_CFL_ZERO);
     let mag = 1 + r.uint(CTX_CFL_ALPHA, 7)? as i32; // 1..=8
     Ok(if neg { -mag } else { mag })
@@ -139,7 +139,7 @@ fn clear_subblock<const NN: usize>(block: &mut [i32; NN], eff_last: usize) {
 
 #[allow(clippy::too_many_arguments)]
 fn decode_plane<const NN: usize>(
-    r: &mut Reader<'_, impl Read>,
+    r: &mut Reader<'_>,
     c: usize,
     tx_idx: usize,
     step: i32,
@@ -352,28 +352,7 @@ fn add_row_srgb<const W: usize, const HAS_CHROMA: bool>(
     pco: &[i32],
     pcg: &[i32],
 ) {
-    let row = &mut row[..W];
-    let py = &py[..W];
-    let pco = &pco[..W];
-    let pcg = &pcg[..W];
-    for i in 0..W {
-        let dst = &mut row[i];
-        let l = py[i];
-        let add = if HAS_CHROMA {
-            let (co, cg) = (pco[i], pcg[i]);
-            let t = l - (cg >> 1);
-            let bl = t - (co >> 1);
-            [bl + co, t + cg, bl]
-        } else {
-            [l, l, l]
-        };
-        *dst = [
-            (i32::from(dst[0]) + add[0]).clamp(0, 255) as u8,
-            (i32::from(dst[1]) + add[1]).clamp(0, 255) as u8,
-            (i32::from(dst[2]) + add[2]).clamp(0, 255) as u8,
-            dst[3],
-        ];
-    }
+    crate::simd::add_row_srgb::<W>(row, py, pco, pcg, HAS_CHROMA);
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -564,7 +543,7 @@ fn write_base(
     }
 }
 
-fn read_aq(r: &mut Reader<'_, impl Read>) -> usize {
+fn read_aq(r: &mut Reader<'_>) -> usize {
     if !r.bit(CTX_AQ) {
         2 // 1.00x default
     } else if !r.bit(CTX_AQ + 1) {
@@ -577,7 +556,7 @@ fn read_aq(r: &mut Reader<'_, impl Read>) -> usize {
 }
 
 fn read_ibc_mv(
-    r: &mut Reader<'_, impl Read>,
+    r: &mut Reader<'_>,
     w: usize,
     h: usize,
     last_ibc: &mut [i32; 2],
@@ -622,7 +601,7 @@ pub(super) fn ccc_ref_rgb(
 
 #[allow(clippy::too_many_arguments)]
 fn decode_ccc8(
-    r: &mut Reader<'_, impl Read>,
+    r: &mut Reader<'_>,
     p: &mut [[u8; 4]],
     info: ClipInfo,
     bx: usize,
@@ -720,7 +699,7 @@ static ZERO_PLANE: [i32; 256] = [0; 256];
 
 #[allow(clippy::too_many_arguments)]
 fn decode_tx16(
-    r: &mut Reader<'_, impl Read>,
+    r: &mut Reader<'_>,
     p: &mut [[u8; 4]],
     info: ClipInfo,
     bx: usize,
@@ -799,7 +778,7 @@ fn decode_tx16(
 
 #[allow(clippy::too_many_arguments)]
 fn decode_tx8(
-    r: &mut Reader<'_, impl Read>,
+    r: &mut Reader<'_>,
     p: &mut [[u8; 4]],
     info: ClipInfo,
     bx: usize,
@@ -910,77 +889,26 @@ fn decode_tx8(
     Ok(([dc_y, dc_co, dc_cg], any))
 }
 
-pub(super) fn decode(
-    r: &mut impl Read,
+#[allow(clippy::too_many_arguments)]
+fn decode_tile_band(
+    r: &mut Reader<'_>,
     info: ClipInfo,
     p: &mut [[u8; 4]],
-    key: bool,
-    scratch: &mut Vec<u8>,
+    dc_mem: &mut [u8],
+    skip_above: &mut [u8],
+    imode_above: &mut [u8],
+    blk_info: &mut [u8],
+    step: i32,
+    intra_pic: bool,
+    aq_enabled: bool,
+    cfl_enabled: bool,
+    ibc_enabled: bool,
+    ccc_enabled: bool,
 ) -> io::Result<()> {
-    let step = short(r)? as i32;
-    let flags = byte(r)?;
-    let prediction = flags & 3;
-    if !(2..=16384).contains(&step)
-        || prediction == 3
-        || (key && prediction != 0)
-        || (flags & 8 != 0 && (key || prediction == 2))
-    {
-        return Err(invalid("invalid cosine picture header"));
-    }
-    let deblock_on = flags & 4 != 0;
-    let has_scroll = flags & 8 != 0;
-    let aq_enabled = flags & 16 != 0;
-    let has_wiener = flags & 32 != 0;
-    let cfl_enabled = flags & 64 != 0;
-    let ibc_enabled = flags & 128 != 0;
-
-    if has_scroll {
-        scroll::Scroll::read(r, info)?.apply(p, info);
-    }
-    let wiener_params = if has_wiener {
-        let mut wb = [0u8; 3];
-        r.read_exact(&mut wb)?;
-        let t0 = wb[0] as i8;
-        let t1 = wb[1] as i8;
-        let thresh = wb[2];
-        if t0.abs() > 24
-            || t1.abs() > 32
-            || 128 - 2 * i32::from(t0) - 2 * i32::from(t1) <= 0
-            || thresh == 0
-        {
-            return Err(invalid("invalid wiener filter parameters"));
-        }
-        Some(Wiener { t0, t1, thresh })
-    } else {
-        None
-    };
-
-    let mut r = Reader::new(r)?;
-    let ccc_enabled = ibc_enabled && r.raw();
-    let intra_pic = key || prediction == 2;
-    if prediction == 1 {
-        motion::read(&mut r, info, p, scratch)?;
-    }
-
     let (w, h) = (info.width as usize, info.height as usize);
     let (bits, _) = layout(info.color);
-    let mb_cols = w.div_ceil(16);
     let b8_cols = w.div_ceil(8);
     let b8_rows = h.div_ceil(8);
-    let dc_bytes = b8_cols * 12;
-    let skip_bytes = mb_cols;
-    let imode_bytes = b8_cols;
-    let blk_bytes = b8_cols * b8_rows;
-    let need = dc_bytes + skip_bytes + imode_bytes + blk_bytes;
-    if scratch.len() < need {
-        scratch
-            .try_reserve_exact(need - scratch.len())
-            .map_err(io::Error::other)?;
-        scratch.resize(need, 0);
-    }
-    let (dc_mem, rest) = scratch[..need].split_at_mut(dc_bytes);
-    let (skip_above, rest) = rest.split_at_mut(skip_bytes);
-    let (imode_above, blk_info) = rest.split_at_mut(imode_bytes);
     skip_above.fill(0);
     imode_above.fill(0);
     blk_info.fill(0);
@@ -1030,19 +958,19 @@ pub(super) fn decode(
                 let is_ibc_16 = ibc_enabled && r.bit(CTX_MB_MODE + 1);
                 let split_8 = !is_ibc_16 && can_split && r.bit(CTX_MB_MODE);
                 if is_ibc_16 {
-                    let mv = read_ibc_mv(&mut r, w, h, &mut last_ibc)?;
+                    let mv = read_ibc_mv(r, w, h, &mut last_ibc)?;
                     let (sx, sy) = valid_ibc(mx, mby, mx, mby, mw, mh, w, h, mv[0], mv[1])?;
                     copy_ibc(p, info, sx, sy, mx, mby, mw, mh);
                     let has_res = r.bit(CTX_BLK_SKIP);
                     let dc_pred = dc.predict(b8x, mby == 0, true);
                     let (stored_dc, coded_res) = if has_res {
                         let mstep = if aq_enabled {
-                            aq_step(step, read_aq(&mut r))
+                            aq_step(step, read_aq(r))
                         } else {
                             step
                         };
                         decode_tx16(
-                            &mut r,
+                            r,
                             p,
                             info,
                             mx,
@@ -1080,7 +1008,7 @@ pub(super) fn decode(
                     }
                 } else if !split_8 {
                     let mode = read_mode(
-                        &mut r,
+                        r,
                         mby > 0,
                         mx > 0,
                         imode_above[b8x],
@@ -1098,13 +1026,13 @@ pub(super) fn decode(
                         &mut pred_buf[..mw * mh],
                     );
                     let mstep = if aq_enabled {
-                        aq_step(step, read_aq(&mut r))
+                        aq_step(step, read_aq(r))
                     } else {
                         step
                     };
                     let dc_pred = dc.predict(b8x, mby == 0, true);
                     let (stored_dc, coded_res) = decode_tx16(
-                        &mut r,
+                        r,
                         p,
                         info,
                         mx,
@@ -1141,7 +1069,7 @@ pub(super) fn decode(
                     }
                 } else {
                     let mstep = if aq_enabled {
-                        aq_step(step, read_aq(&mut r))
+                        aq_step(step, read_aq(r))
                     } else {
                         step
                     };
@@ -1158,13 +1086,13 @@ pub(super) fn decode(
                         let dc_pred = dc.predict(qb8x, by == 0, true);
                         let is_ibc = ibc_enabled && r.bit(CTX_BLK_MODE);
                         if is_ibc {
-                            let mv = read_ibc_mv(&mut r, w, h, &mut last_ibc)?;
+                            let mv = read_ibc_mv(r, w, h, &mut last_ibc)?;
                             let (sx, sy) = valid_ibc(mx, mby, bx, by, bw, bh, w, h, mv[0], mv[1])?;
                             copy_ibc(p, info, sx, sy, bx, by, bw, bh);
                             let has_res = r.bit(CTX_BLK_SKIP + 1);
                             let (stored_dc, coded_res) = if has_res {
                                 decode_tx8(
-                                    &mut r, p, info, bx, by, bw, bh, mstep, cfl_enabled, None,
+                                    r, p, info, bx, by, bw, bh, mstep, cfl_enabled, None,
                                     false, dc_pred, true, &mut blk8, &mut sig_buf,
                                 )?
                             } else {
@@ -1175,14 +1103,14 @@ pub(super) fn decode(
                             imode_above[qb8x] = 0;
                             blk_info[qb8y * b8_cols + qb8x] = u8::from(coded_res);
                         } else if ccc_enabled && r.bit(CTX_BLK_MODE + 1) {
-                            decode_ccc8(&mut r, p, info, bx, by, bw, bh, mstep)?;
+                            decode_ccc8(r, p, info, bx, by, bw, bh, mstep)?;
                             dc.store(qb8x, [0; 3]);
                             imode_left[qy_idx] = 0;
                             imode_above[qb8x] = 0;
                             blk_info[qb8y * b8_cols + qb8x] = 0;
                         } else {
                             let mode = read_mode(
-                                &mut r,
+                                r,
                                 by > 0,
                                 bx > 0,
                                 imode_above[qb8x],
@@ -1200,7 +1128,7 @@ pub(super) fn decode(
                                 &mut pred_buf[..bw * bh],
                             );
                             let (stored_dc, _) = decode_tx8(
-                                &mut r,
+                                r,
                                 p,
                                 info,
                                 bx,
@@ -1228,7 +1156,7 @@ pub(super) fn decode(
                 // Non-skipped Inter MB
                 let split_8 = can_split && r.bit(CTX_MB_MODE + 4);
                 let mstep = if aq_enabled {
-                    aq_step(step, read_aq(&mut r))
+                    aq_step(step, read_aq(r))
                 } else {
                     step
                 };
@@ -1237,7 +1165,7 @@ pub(super) fn decode(
                     let dc_pred = dc.predict(b8x, mby == 0, false);
                     let (stored_dc, coded_res, m_used) = if is_blend16 {
                         let mode = read_mode(
-                            &mut r,
+                            r,
                             mby > 0,
                             mx > 0,
                             imode_above[b8x],
@@ -1255,7 +1183,7 @@ pub(super) fn decode(
                             &mut pred_buf[..mw * mh],
                         );
                         let (sd, _) = decode_tx16(
-                            &mut r,
+                            r,
                             p,
                             info,
                             mx,
@@ -1274,7 +1202,7 @@ pub(super) fn decode(
                         (sd, true, mode as u8)
                     } else {
                         let (sd, cr) = decode_tx16(
-                            &mut r,
+                            r,
                             p,
                             info,
                             mx,
@@ -1340,7 +1268,7 @@ pub(super) fn decode(
                         match qmode {
                             0 => {
                                 let (stored_dc, coded_res) = decode_tx8(
-                                    &mut r, p, info, bx, by, bw, bh, mstep, cfl_enabled, None,
+                                    r, p, info, bx, by, bw, bh, mstep, cfl_enabled, None,
                                     false, dc_pred, false, &mut blk8, &mut sig_buf,
                                 )?;
                                 dc.store(qb8x, stored_dc);
@@ -1350,7 +1278,7 @@ pub(super) fn decode(
                             }
                             1 => {
                                 let mode = read_mode(
-                                    &mut r,
+                                    r,
                                     by > 0,
                                     bx > 0,
                                     imode_above[qb8x],
@@ -1368,7 +1296,7 @@ pub(super) fn decode(
                                     &mut pred_buf[..bw * bh],
                                 );
                                 let (stored_dc, _) = decode_tx8(
-                                    &mut r,
+                                    r,
                                     p,
                                     info,
                                     bx,
@@ -1392,14 +1320,14 @@ pub(super) fn decode(
                             }
                             2 => {
                                 if ccc_enabled && r.bit(CTX_BLK_MODE + 1) {
-                                    decode_ccc8(&mut r, p, info, bx, by, bw, bh, mstep)?;
+                                    decode_ccc8(r, p, info, bx, by, bw, bh, mstep)?;
                                     dc.store(qb8x, [0; 3]);
                                     imode_left[qy_idx] = 0;
                                     imode_above[qb8x] = 0;
                                     blk_info[qb8y * b8_cols + qb8x] = 0;
                                 } else {
                                     let mode = read_mode(
-                                        &mut r,
+                                        r,
                                         by > 0,
                                         bx > 0,
                                         imode_above[qb8x],
@@ -1417,7 +1345,7 @@ pub(super) fn decode(
                                         &mut pred_buf[..bw * bh],
                                     );
                                     let (stored_dc, _) = decode_tx8(
-                                        &mut r,
+                                        r,
                                         p,
                                         info,
                                         bx,
@@ -1441,14 +1369,14 @@ pub(super) fn decode(
                                 }
                             }
                             _ => {
-                                let mv = read_ibc_mv(&mut r, w, h, &mut last_ibc)?;
+                                let mv = read_ibc_mv(r, w, h, &mut last_ibc)?;
                                 let (sx, sy) =
                                     valid_ibc(mx, mby, bx, by, bw, bh, w, h, mv[0], mv[1])?;
                                 copy_ibc(p, info, sx, sy, bx, by, bw, bh);
                                 let has_res = r.bit(CTX_BLK_SKIP + 1);
                                 let (stored_dc, coded_res) = if has_res {
                                     decode_tx8(
-                                        &mut r, p, info, bx, by, bw, bh, mstep, cfl_enabled, None,
+                                        r, p, info, bx, by, bw, bh, mstep, cfl_enabled, None,
                                         false, dc_pred, true, &mut blk8, &mut sig_buf,
                                     )?
                                 } else {
@@ -1466,7 +1394,230 @@ pub(super) fn decode(
         }
     }
 
-    r.finish()?;
+    Ok(())
+}
+
+pub(super) fn decode(
+    r: &mut io::Take<impl BufRead>,
+    info: ClipInfo,
+    p: &mut [[u8; 4]],
+    key: bool,
+    scratch: &mut Vec<u8>,
+) -> io::Result<()> {
+    let step = short(r)? as i32;
+    let flags = byte(r)?;
+    let tile_byte = byte(r)?;
+    let prediction = flags & 3;
+    let (w, h) = (info.width as usize, info.height as usize);
+    let mb_rows = h.div_ceil(16);
+    let tile_count = usize::from(tile_byte & 0x0f) + 1;
+    let ccc_enabled = tile_byte & 0x10 != 0;
+    let ibc_enabled = flags & 128 != 0;
+    if !(2..=16384).contains(&step)
+        || prediction == 3
+        || (key && prediction != 0)
+        || (flags & 8 != 0 && (key || prediction == 2))
+        || tile_byte & 0xe0 != 0
+        || tile_count > mb_rows
+        || (ccc_enabled && !ibc_enabled)
+    {
+        return Err(invalid("invalid cosine picture header"));
+    }
+    let deblock_on = flags & 4 != 0;
+    let has_scroll = flags & 8 != 0;
+    let aq_enabled = flags & 16 != 0;
+    let has_wiener = flags & 32 != 0;
+    let cfl_enabled = flags & 64 != 0;
+
+    if has_scroll {
+        scroll::Scroll::read(r, info)?.apply(p, info);
+    }
+    let wiener_params = if has_wiener {
+        let mut wb = [0u8; 3];
+        r.read_exact(&mut wb)?;
+        let t0 = wb[0] as i8;
+        let t1 = wb[1] as i8;
+        let thresh = wb[2];
+        if t0.abs() > 24
+            || t1.abs() > 32
+            || 128 - 2 * i32::from(t0) - 2 * i32::from(t1) <= 0
+            || thresh == 0
+        {
+            return Err(invalid("invalid wiener filter parameters"));
+        }
+        Some(Wiener { t0, t1, thresh })
+    } else {
+        None
+    };
+
+    let rem = r.limit() as usize;
+    let mut owned = Vec::new();
+    let zero_copy = r.fill_buf()?.len() >= rem;
+    let payload: &[u8] = if zero_copy {
+        &r.fill_buf()?[..rem]
+    } else {
+        r.read_to_end(&mut owned)?;
+        if owned.len() != rem {
+            return Err(io::Error::new(
+                io::ErrorKind::UnexpectedEof,
+                "truncated cosine payload",
+            ));
+        }
+        &owned
+    };
+
+    let intra_pic = key || prediction == 2;
+    let mb_cols = w.div_ceil(16);
+    let b8_cols = w.div_ceil(8);
+    let b8_rows = h.div_ceil(8);
+    let dc_bytes = b8_cols * 12;
+    let skip_bytes = mb_cols;
+    let imode_bytes = b8_cols;
+    let blk_bytes = b8_cols * b8_rows;
+    let need = dc_bytes + skip_bytes + imode_bytes + blk_bytes;
+
+    if tile_count == 1 {
+        let mut ar = Reader::new(payload)?;
+        if prediction == 1 {
+            motion::read(&mut ar, info, p, scratch)?;
+        }
+        if scratch.len() < need {
+            scratch
+                .try_reserve_exact(need - scratch.len())
+                .map_err(io::Error::other)?;
+            scratch.resize(need, 0);
+        }
+        let (dc_mem, rest) = scratch[..need].split_at_mut(dc_bytes);
+        let (skip_above, rest) = rest.split_at_mut(skip_bytes);
+        let (imode_above, blk_info) = rest.split_at_mut(imode_bytes);
+        decode_tile_band(
+            &mut ar,
+            info,
+            p,
+            dc_mem,
+            skip_above,
+            imode_above,
+            blk_info,
+            step,
+            intra_pic,
+            aq_enabled,
+            cfl_enabled,
+            ibc_enabled,
+            ccc_enabled,
+        )?;
+        ar.finish()?;
+    } else {
+        let mut pos = 0usize;
+        if prediction == 1 {
+            if payload.len() < 4 {
+                return Err(invalid("truncated cosine motion length"));
+            }
+            let mlen = u32::from_le_bytes(payload[..4].try_into().unwrap()) as usize;
+            pos = 4;
+            if mlen > payload.len() - pos {
+                return Err(invalid("cosine motion payload exceeds packet"));
+            }
+            let mut mr = Reader::new(&payload[pos..pos + mlen])?;
+            motion::read(&mut mr, info, p, scratch)?;
+            mr.finish()?;
+            pos += mlen;
+        }
+        let sizes_bytes = (tile_count - 1) * 4;
+        if payload.len() - pos < sizes_bytes {
+            return Err(invalid("truncated cosine tile length table"));
+        }
+        let mut tile_lens = [0usize; 16];
+        let mut sum_lens = 0usize;
+        for slot in tile_lens.iter_mut().take(tile_count - 1) {
+            let len = u32::from_le_bytes(payload[pos..pos + 4].try_into().unwrap()) as usize;
+            pos += 4;
+            sum_lens = sum_lens
+                .checked_add(len)
+                .ok_or_else(|| invalid("cosine tile length overflow"))?;
+            *slot = len;
+        }
+        if sum_lens > payload.len() - pos {
+            return Err(invalid("cosine tile payloads exceed packet"));
+        }
+        tile_lens[tile_count - 1] = (payload.len() - pos) - sum_lens;
+
+        if scratch.len() < need {
+            scratch
+                .try_reserve_exact(need - scratch.len())
+                .map_err(io::Error::other)?;
+            scratch.resize(need, 0);
+        }
+        let blk_copy_start = dc_bytes + skip_bytes + imode_bytes;
+        let blk_slice = &mut scratch[blk_copy_start..blk_copy_start + blk_bytes];
+
+        struct TileJob<'a> {
+            tile_bytes: &'a [u8],
+            band_info: ClipInfo,
+            pixels: &'a mut [[u8; 4]],
+            blk_info: &'a mut [u8],
+            result: io::Result<()>,
+        }
+        let mut jobs: Vec<TileJob<'_>> = Vec::with_capacity(tile_count);
+        let mut rem_px = &mut p[..];
+        let mut rem_blk = &mut blk_slice[..];
+        let mut tile_off = pos;
+        for (t, &tlen) in tile_lens.iter().enumerate().take(tile_count) {
+            let mb_y0 = t * mb_rows / tile_count;
+            let mb_y1 = (t + 1) * mb_rows / tile_count;
+            let y0 = mb_y0 * 16;
+            let y1 = (mb_y1 * 16).min(h);
+            let band_h = y1 - y0;
+            let band_b8_rows = band_h.div_ceil(8);
+            let (px_band, rest_px) = rem_px.split_at_mut(band_h * w);
+            rem_px = rest_px;
+            let (blk_band, rest_blk) = rem_blk.split_at_mut(band_b8_rows * b8_cols);
+            rem_blk = rest_blk;
+            let tile_bytes = &payload[tile_off..tile_off + tlen];
+            tile_off += tlen;
+            jobs.push(TileJob {
+                tile_bytes,
+                band_info: ClipInfo {
+                    height: band_h as u32,
+                    ..info
+                },
+                pixels: px_band,
+                blk_info: blk_band,
+                result: Ok(()),
+            });
+        }
+        crate::parallel::for_each_mut(&mut jobs, |_, job| {
+            job.result = (|| -> io::Result<()> {
+                let mut ar = Reader::new(job.tile_bytes)?;
+                let mut dc_mem = vec![0u8; dc_bytes];
+                let mut skip_above = vec![0u8; skip_bytes];
+                let mut imode_above = vec![0u8; imode_bytes];
+                decode_tile_band(
+                    &mut ar,
+                    job.band_info,
+                    job.pixels,
+                    &mut dc_mem,
+                    &mut skip_above,
+                    &mut imode_above,
+                    job.blk_info,
+                    step,
+                    intra_pic,
+                    aq_enabled,
+                    cfl_enabled,
+                    ibc_enabled,
+                    ccc_enabled,
+                )?;
+                ar.finish()
+            })();
+        });
+        for job in jobs {
+            job.result?;
+        }
+    }
+
+    if zero_copy {
+        r.consume(rem);
+    }
+
     if deblock_on {
         let blk_copy_start = dc_bytes + skip_bytes + imode_bytes;
         deblock(

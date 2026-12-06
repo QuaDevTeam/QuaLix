@@ -26,7 +26,7 @@ function runCargoWasmBuild() {
     '--target',
     'wasm32-unknown-unknown',
   ]
-  const rustFlags = [process.env.RUSTFLAGS, '-C', 'strip=symbols'].filter(Boolean).join(' ')
+  const rustFlags = [process.env.RUSTFLAGS, '-C', 'target-feature=+simd128', '-C', 'strip=symbols'].filter(Boolean).join(' ')
   try {
     const rustupCargo = execFileSync('rustup', ['which', 'cargo'], { encoding: 'utf8' }).trim()
     const rustupRustc = execFileSync('rustup', ['which', 'rustc'], { encoding: 'utf8' }).trim()

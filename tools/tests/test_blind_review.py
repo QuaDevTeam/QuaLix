@@ -16,7 +16,7 @@ class BlindReviewTests(unittest.TestCase):
             path = Path(folder) / "header.qlx"
             for version in range(256):
                 path.write_bytes(struct.pack("<3sBHBB6I", b"QLX", version, 32, 1, 0, 1, 1, 24, 1, 1, 1))
-                if version == 7:
+                if version == 8:
                     descriptor(path)
                 else:
                     with self.assertRaises(ValueError):
@@ -27,7 +27,7 @@ class BlindReviewTests(unittest.TestCase):
             root = Path(folder)
             for name, q in [("a", 0), ("b", 2)]:
                 (root / f"{name}.qlx").write_bytes(
-                    struct.pack("<4sHBB6I", b"QLX\x07", 32, 1, q, 12, 12, 24, 1, 1, 1)
+                    struct.pack("<4sHBB6I", b"QLX\x08", 32, 1, q, 12, 12, 24, 1, 1, 1)
                 )
             manifest = root / "input.json"
             manifest.write_text(

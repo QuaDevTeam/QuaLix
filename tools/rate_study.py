@@ -29,7 +29,7 @@ CASES = (
 
 def packets(clip, count):
     with clip.open("rb") as f:
-        assert f.read(4) == b"QLX\x07"
+        assert f.read(4) == b"QLX\x08"
         f.seek(7)
         adaptive = f.read(1) == b"\xff"
         f.seek(32)

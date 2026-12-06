@@ -62,7 +62,7 @@ class MediaCase(unittest.TestCase):
         report = call(CLI, "encode", source, dest, *opts)
         with dest.open("rb") as stream:
             magic, size, *fields = struct.unpack("<4sHBB6I", stream.read(32))
-        self.assertEqual((magic, size), (b"QLX\x07", 32))
+        self.assertEqual((magic, size), (b"QLX\x08", 32))
         h = Header(*fields)
         pixels = call(CLI, "decode", dest, "-")
         self.assertEqual(len(pixels), h.width * h.height * h.count * 4)

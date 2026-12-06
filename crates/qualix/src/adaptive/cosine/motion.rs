@@ -5,7 +5,7 @@ use super::coder::{
     CTX_MV_DX, CTX_MV_DY, CTX_MV_KEEP, CTX_MV_SPLIT, CTX_MV_ZERO, CTX_MV8_KEEP, Reader,
 };
 use crate::{ClipInfo, Color, invalid};
-use std::io::{self, Read};
+use std::io;
 
 pub(super) const SIDE: usize = 16;
 pub(super) const RADIUS_X: usize = 96;
@@ -14,7 +14,6 @@ pub(super) const LIMIT_X: i32 = (RADIUS_X * 8) as i32;
 pub(super) const LIMIT_Y: i32 = (RADIUS_Y * 8) as i32;
 pub(super) type Vector = [i32; 2];
 
-#[cfg(feature = "encode")]
 #[derive(Clone)]
 pub(super) struct MotionBlock {
     pub mv: [Vector; 4], // 4 quadrants in 1/8-pixel units
@@ -48,6 +47,8 @@ struct Stripe<'a> {
     h: usize,
     rows: usize,
     saved: usize,
+    dest_y0: usize,
+    down_pad: usize,
 }
 impl<'a> Stripe<'a> {
     fn new(bytes: &'a mut [u8], w: usize, h: usize) -> Self {
@@ -58,14 +59,63 @@ impl<'a> Stripe<'a> {
             h,
             rows,
             saved: 0,
+            dest_y0: 0,
+            down_pad: RADIUS_Y + 2,
+        }
+    }
+    fn new_band(
+        bytes: &'a mut [u8],
+        w: usize,
+        h: usize,
+        dest_y0: usize,
+        start_saved: usize,
+        down_pad: usize,
+    ) -> Self {
+        let rows = bytes.len() / (w * 4);
+        Self {
+            bytes,
+            w,
+            h,
+            rows,
+            saved: start_saved,
+            dest_y0,
+            down_pad,
         }
     }
     fn save(&mut self, y: usize, surface: &[[u8; 4]]) {
-        let end = (y + SIDE + RADIUS_Y + 2).min(self.h);
+        let end = (y + SIDE + self.down_pad).min(self.h);
         for row in self.saved..end {
             let at = (row % self.rows) * self.w * 4;
             self.bytes[at..at + self.w * 4]
                 .copy_from_slice(surface[row * self.w..(row + 1) * self.w].as_flattened());
+        }
+        self.saved = end;
+    }
+    #[allow(clippy::too_many_arguments)]
+    fn save_band(
+        &mut self,
+        y: usize,
+        band_y0: usize,
+        band_y1: usize,
+        top_y0: usize,
+        top_halo: &[[u8; 4]],
+        band_px: &[[u8; 4]],
+        bot_halo: &[[u8; 4]],
+    ) {
+        let end = (y + SIDE + self.down_pad).min(self.h);
+        for row in self.saved..end {
+            let src = if row < band_y0 {
+                let r = row - top_y0;
+                &top_halo[r * self.w..(r + 1) * self.w]
+            } else if row >= band_y1 {
+                let r = row - band_y1;
+                &bot_halo[r * self.w..(r + 1) * self.w]
+            } else {
+                let r = row - band_y0;
+                &band_px[r * self.w..(r + 1) * self.w]
+            };
+            let at = (row % self.rows) * self.w * 4;
+            self.bytes[at..at + self.w * 4].copy_from_slice(src.as_flattened());
         }
         self.saved = end;
     }
@@ -91,23 +141,7 @@ fn copy_row<const W: usize>(src: &[[u8; 4]], dst_row: &mut [[u8; 4]]) {
 
 #[inline(always)]
 fn h_interp_row<const W: usize>(src: &[[u8; 4]], dst_row: &mut [[u8; 4]], f: [i32; 4]) {
-    let s = &src[..W + 3];
-    let row = &mut dst_row[..W];
-    for i in 0..W {
-        let (p0, p1, p2, p3) = (s[i], s[i + 1], s[i + 2], s[i + 3]);
-        let mut out = [0u8; 4];
-        for ch in 0..4 {
-            out[ch] = ((i32::from(p0[ch]) * f[0]
-                + i32::from(p1[ch]) * f[1]
-                + i32::from(p2[ch]) * f[2]
-                + i32::from(p3[ch]) * f[3]
-                + 64)
-                >> 7)
-                .clamp(0, 255) as u8;
-        }
-        out[3] = row[i][3];
-        row[i] = out;
-    }
+    crate::simd::h_interp_row::<W>(src, dst_row, f);
 }
 
 #[inline(always)]
@@ -119,70 +153,24 @@ fn v_interp_row<const W: usize>(
     dst_row: &mut [[u8; 4]],
     f: [i32; 4],
 ) {
-    let (r0, r1, r2, r3) = (&r0[..W], &r1[..W], &r2[..W], &r3[..W]);
-    let row = &mut dst_row[..W];
-    for i in 0..W {
-        let (p0, p1, p2, p3) = (r0[i], r1[i], r2[i], r3[i]);
-        let mut out = [0u8; 4];
-        for ch in 0..4 {
-            out[ch] = ((i32::from(p0[ch]) * f[0]
-                + i32::from(p1[ch]) * f[1]
-                + i32::from(p2[ch]) * f[2]
-                + i32::from(p3[ch]) * f[3]
-                + 64)
-                >> 7)
-                .clamp(0, 255) as u8;
-        }
-        out[3] = row[i][3];
-        row[i] = out;
-    }
+    crate::simd::v_interp_row::<W>(r0, r1, r2, r3, dst_row, f);
 }
 
 #[inline(always)]
-fn hv_horiz<const W: usize>(src: &[[u8; 4]], out: &mut [[i32; 3]], f: [i32; 4]) {
-    let s = &src[..W + 3];
-    for (i, dst) in out[..W].iter_mut().enumerate() {
-        let (p0, p1, p2, p3) = (s[i], s[i + 1], s[i + 2], s[i + 3]);
-        *dst = [
-            i32::from(p0[0]) * f[0]
-                + i32::from(p1[0]) * f[1]
-                + i32::from(p2[0]) * f[2]
-                + i32::from(p3[0]) * f[3],
-            i32::from(p0[1]) * f[0]
-                + i32::from(p1[1]) * f[1]
-                + i32::from(p2[1]) * f[2]
-                + i32::from(p3[1]) * f[3],
-            i32::from(p0[2]) * f[0]
-                + i32::from(p1[2]) * f[1]
-                + i32::from(p2[2]) * f[2]
-                + i32::from(p3[2]) * f[3],
-        ];
-    }
+fn hv_horiz<const W: usize>(src: &[[u8; 4]], out: &mut [[i32; 4]], f: [i32; 4]) {
+    crate::simd::hv_horiz::<W>(src, out, f);
 }
 
 #[inline(always)]
 fn hv_vert<const W: usize>(
-    l0: &[[i32; 3]],
-    l1: &[[i32; 3]],
-    l2: &[[i32; 3]],
-    l3: &[[i32; 3]],
+    l0: &[[i32; 4]],
+    l1: &[[i32; 4]],
+    l2: &[[i32; 4]],
+    l3: &[[i32; 4]],
     dst_row: &mut [[u8; 4]],
     f: [i32; 4],
 ) {
-    let (l0, l1, l2, l3) = (&l0[..W], &l1[..W], &l2[..W], &l3[..W]);
-    let row = &mut dst_row[..W];
-    for i in 0..W {
-        let (a0, a1, a2, a3) = (l0[i], l1[i], l2[i], l3[i]);
-        row[i] = [
-            ((a0[0] * f[0] + a1[0] * f[1] + a2[0] * f[2] + a3[0] * f[3] + 8192) >> 14)
-                .clamp(0, 255) as u8,
-            ((a0[1] * f[0] + a1[1] * f[1] + a2[1] * f[2] + a3[1] * f[3] + 8192) >> 14)
-                .clamp(0, 255) as u8,
-            ((a0[2] * f[0] + a1[2] * f[1] + a2[2] * f[2] + a3[2] * f[3] + 8192) >> 14)
-                .clamp(0, 255) as u8,
-            row[i][3],
-        ];
-    }
+    crate::simd::hv_vert::<W>(l0, l1, l2, l3, dst_row, f);
 }
 
 fn block_srgb8(
@@ -198,6 +186,7 @@ fn block_srgb8(
     let [fx, fy] = mv.map(|v| v.rem_euclid(8) as usize);
     let width = bw.min(s.w - x);
     let height = bh.min(s.h - y);
+    let y_out = y - s.dest_y0;
     let sx = x as i32 + dx;
     let sy = y as i32 + dy;
     let next_slot = |slot: usize| {
@@ -213,7 +202,7 @@ fn block_srgb8(
                 16 => {
                     for j in 0..height {
                         let src = &s.row_at(slot)[sxu..sxu + 16];
-                        let row = &mut dest[(y + j) * s.w + x..(y + j) * s.w + x + 16];
+                        let row = &mut dest[(y_out + j) * s.w + x..(y_out + j) * s.w + x + 16];
                         copy_row::<16>(src, row);
                         slot = next_slot(slot);
                     }
@@ -221,7 +210,7 @@ fn block_srgb8(
                 8 => {
                     for j in 0..height {
                         let src = &s.row_at(slot)[sxu..sxu + 8];
-                        let row = &mut dest[(y + j) * s.w + x..(y + j) * s.w + x + 8];
+                        let row = &mut dest[(y_out + j) * s.w + x..(y_out + j) * s.w + x + 8];
                         copy_row::<8>(src, row);
                         slot = next_slot(slot);
                     }
@@ -229,7 +218,7 @@ fn block_srgb8(
                 _ => {
                     for j in 0..height {
                         let src = &s.row_at(slot)[sxu..sxu + width];
-                        let row = &mut dest[(y + j) * s.w + x..(y + j) * s.w + x + width];
+                        let row = &mut dest[(y_out + j) * s.w + x..(y_out + j) * s.w + x + width];
                         for (dst, p) in row.iter_mut().zip(src) {
                             *dst = [p[0], p[1], p[2], dst[3]];
                         }
@@ -240,7 +229,7 @@ fn block_srgb8(
         } else {
             for j in 0..height {
                 let src = &s.row(sy + j as i32)[sxu..sxu + width];
-                let row = &mut dest[(y + j) * s.w + x..(y + j) * s.w + x + width];
+                let row = &mut dest[(y_out + j) * s.w + x..(y_out + j) * s.w + x + width];
                 for (dst, p) in row.iter_mut().zip(src) {
                     *dst = [p[0], p[1], p[2], dst[3]];
                 }
@@ -260,7 +249,7 @@ fn block_srgb8(
                 16 => {
                     for j in 0..height {
                         let src = &s.row_at(slot)[sxu - 1..sxu + 18];
-                        let row = &mut dest[(y + j) * s.w + x..(y + j) * s.w + x + 16];
+                        let row = &mut dest[(y_out + j) * s.w + x..(y_out + j) * s.w + x + 16];
                         h_interp_row::<16>(src, row, f);
                         slot = next_slot(slot);
                     }
@@ -268,7 +257,7 @@ fn block_srgb8(
                 8 => {
                     for j in 0..height {
                         let src = &s.row_at(slot)[sxu - 1..sxu + 10];
-                        let row = &mut dest[(y + j) * s.w + x..(y + j) * s.w + x + 8];
+                        let row = &mut dest[(y_out + j) * s.w + x..(y_out + j) * s.w + x + 8];
                         h_interp_row::<8>(src, row, f);
                         slot = next_slot(slot);
                     }
@@ -276,7 +265,7 @@ fn block_srgb8(
                 _ => {
                     for j in 0..height {
                         let src = &s.row_at(slot)[sxu - 1..sxu + width + 2];
-                        let row = &mut dest[(y + j) * s.w + x..(y + j) * s.w + x + width];
+                        let row = &mut dest[(y_out + j) * s.w + x..(y_out + j) * s.w + x + width];
                         for (i, dst) in row.iter_mut().enumerate() {
                             let (p0, p1, p2, p3) = (src[i], src[i + 1], src[i + 2], src[i + 3]);
                             *dst = [
@@ -323,7 +312,7 @@ fn block_srgb8(
                         let r1 = &s.row_at(s1)[sxu..sxu + 16];
                         let r2 = &s.row_at(s2)[sxu..sxu + 16];
                         let r3 = &s.row_at(s3)[sxu..sxu + 16];
-                        let row = &mut dest[(y + j) * s.w + x..(y + j) * s.w + x + 16];
+                        let row = &mut dest[(y_out + j) * s.w + x..(y_out + j) * s.w + x + 16];
                         v_interp_row::<16>(r0, r1, r2, r3, row, f);
                         s0 = s1;
                         s1 = s2;
@@ -337,7 +326,7 @@ fn block_srgb8(
                         let r1 = &s.row_at(s1)[sxu..sxu + 8];
                         let r2 = &s.row_at(s2)[sxu..sxu + 8];
                         let r3 = &s.row_at(s3)[sxu..sxu + 8];
-                        let row = &mut dest[(y + j) * s.w + x..(y + j) * s.w + x + 8];
+                        let row = &mut dest[(y_out + j) * s.w + x..(y_out + j) * s.w + x + 8];
                         v_interp_row::<8>(r0, r1, r2, r3, row, f);
                         s0 = s1;
                         s1 = s2;
@@ -351,7 +340,7 @@ fn block_srgb8(
                         let r1 = &s.row_at(s1)[sxu..sxu + width];
                         let r2 = &s.row_at(s2)[sxu..sxu + width];
                         let r3 = &s.row_at(s3)[sxu..sxu + width];
-                        let row = &mut dest[(y + j) * s.w + x..(y + j) * s.w + x + width];
+                        let row = &mut dest[(y_out + j) * s.w + x..(y_out + j) * s.w + x + width];
                         for i in 0..width {
                             let (p0, p1, p2, p3) = (r0[i], r1[i], r2[i], r3[i]);
                             row[i] = [
@@ -390,7 +379,7 @@ fn block_srgb8(
         }
         let fx_w = FILTER[fx];
         let fy_w = FILTER[fy];
-        let mut lines = [[[0i32; 3]; SIDE]; 4];
+        let mut lines = [[[0i32; 4]; SIDE]; 4];
         let mut slot = ((sy - 1) as usize) % s.rows;
         match width {
             16 => {
@@ -405,7 +394,7 @@ fn block_srgb8(
                         fx_w,
                     );
                     slot = next_slot(slot);
-                    let row = &mut dest[(y + j) * s.w + x..(y + j) * s.w + x + 16];
+                    let row = &mut dest[(y_out + j) * s.w + x..(y_out + j) * s.w + x + 16];
                     hv_vert::<16>(
                         &lines[j % 4],
                         &lines[(j + 1) % 4],
@@ -428,7 +417,7 @@ fn block_srgb8(
                         fx_w,
                     );
                     slot = next_slot(slot);
-                    let row = &mut dest[(y + j) * s.w + x..(y + j) * s.w + x + 8];
+                    let row = &mut dest[(y_out + j) * s.w + x..(y_out + j) * s.w + x + 8];
                     hv_vert::<8>(
                         &lines[j % 4],
                         &lines[(j + 1) % 4],
@@ -440,7 +429,7 @@ fn block_srgb8(
                 }
             }
             _ => {
-                let horizontal = |slot: usize, out: &mut [[i32; 3]; SIDE]| {
+                let horizontal = |slot: usize, out: &mut [[i32; 4]; SIDE]| {
                     let src = &s.row_at(slot)[sxu - 1..sxu + width + 2];
                     for (i, dst) in out[..width].iter_mut().enumerate() {
                         let (p0, p1, p2, p3) = (src[i], src[i + 1], src[i + 2], src[i + 3]);
@@ -457,6 +446,7 @@ fn block_srgb8(
                                 + i32::from(p1[2]) * fx_w[1]
                                 + i32::from(p2[2]) * fx_w[2]
                                 + i32::from(p3[2]) * fx_w[3],
+                            0,
                         ];
                     }
                 };
@@ -467,7 +457,7 @@ fn block_srgb8(
                 for j in 0..height {
                     horizontal(slot, &mut lines[(j + 3) % 4]);
                     slot = next_slot(slot);
-                    let row = &mut dest[(y + j) * s.w + x..(y + j) * s.w + x + width];
+                    let row = &mut dest[(y_out + j) * s.w + x..(y_out + j) * s.w + x + width];
                     let l0 = &lines[j % 4];
                     let l1 = &lines[(j + 1) % 4];
                     let l2 = &lines[(j + 2) % 4];
@@ -513,7 +503,7 @@ fn block_srgb8(
     if fy == 0 && fx == 0 {
         for j in 0..height {
             let r = s.row(sy + j as i32);
-            let row = &mut dest[(y + j) * s.w + x..(y + j) * s.w + x + width];
+            let row = &mut dest[(y_out + j) * s.w + x..(y_out + j) * s.w + x + width];
             for (dst, ix) in row.iter_mut().zip(&columns[..width]) {
                 let p = r[ix[1]];
                 *dst = [p[0], p[1], p[2], dst[3]];
@@ -549,7 +539,7 @@ fn block_srgb8(
     if fy == 0 {
         for j in 0..height {
             horizontal(sy + j as i32, &mut lines[0]);
-            let row = &mut dest[(y + j) * s.w + x..(y + j) * s.w + x + width];
+            let row = &mut dest[(y_out + j) * s.w + x..(y_out + j) * s.w + x + width];
             for (dst, v) in row.iter_mut().zip(&lines[0][..width]) {
                 *dst = [
                     ((v[0] + 64) >> 7).clamp(0, 255) as u8,
@@ -567,7 +557,7 @@ fn block_srgb8(
     let f = FILTER[fy];
     for j in 0..height {
         horizontal(sy + j as i32 + 2, &mut lines[(j + 3) % 4]);
-        let row = &mut dest[(y + j) * s.w + x..(y + j) * s.w + x + width];
+        let row = &mut dest[(y_out + j) * s.w + x..(y_out + j) * s.w + x + width];
         let l0 = &lines[j % 4];
         let l1 = &lines[(j + 1) % 4];
         let l2 = &lines[(j + 2) % 4];
@@ -628,13 +618,14 @@ fn block_hdr(
     };
     let mut lines = [[[0i32; 3]; SIDE]; 4];
     let sy = y as i32 + dy;
+    let y_out = y - s.dest_y0;
     if fy != 0 {
         for (k, l) in lines[..3].iter_mut().enumerate() {
             horizontal(sy + k as i32 - 1, l);
         }
     }
     for j in 0..height {
-        let row = &mut dest[(y + j) * s.w + x..(y + j) * s.w + x + width];
+        let row = &mut dest[(y_out + j) * s.w + x..(y_out + j) * s.w + x + width];
         if fy == 0 && fx == 0 {
             let r = s.row(sy + j as i32);
             for (dst, ix) in row.iter_mut().zip(&columns[..width]) {
@@ -786,12 +777,13 @@ fn blend_left_edge(
     sample_nb_strip(s, info, bx, by, 2, bh, left_mv, &mut nb);
     let w = info.width as usize;
     let srgb = info.color == Color::Srgb8;
+    let by_out = by - s.dest_y0;
     let cols = if bw >= 4 { 2 } else { 1 };
     for j in 0..bh {
         for i in 0..cols {
             let w_cur = if i == 0 { 5i32 } else { 7 };
             let w_nb = 8 - w_cur;
-            let dst = &mut p[(by + j) * w + bx + i];
+            let dst = &mut p[(by_out + j) * w + bx + i];
             let n = nb[j * 2 + i];
             if srgb {
                 for ch in 0..3 {
@@ -831,12 +823,13 @@ fn blend_top_edge(
     sample_nb_strip(s, info, bx, by, bw, 2, top_mv, &mut nb);
     let w = info.width as usize;
     let srgb = info.color == Color::Srgb8;
+    let by_out = by - s.dest_y0;
     let rows = if bh >= 4 { 2 } else { 1 };
     for j in 0..rows {
         let w_cur = if j == 0 { 5i32 } else { 7 };
         let w_nb = 8 - w_cur;
         for i in 0..bw {
-            let dst = &mut p[(by + j) * w + bx + i];
+            let dst = &mut p[(by_out + j) * w + bx + i];
             let n = nb[j * bw + i];
             if srgb {
                 for ch in 0..3 {
@@ -975,8 +968,16 @@ pub(super) fn median_pred(left: Vector, top: Vector, top_right: Vector, mbx: usi
     }
 }
 
+fn bot_sub_of(mb: &MotionBlock) -> [Vector; 2] {
+    if mb.split {
+        [mb.mv[2], mb.mv[3]]
+    } else {
+        [mb.mv[0], mb.mv[0]]
+    }
+}
+
 pub(super) fn read(
-    r: &mut Reader<'_, impl Read>,
+    r: &mut Reader<'_>,
     info: ClipInfo,
     p: &mut [[u8; 4]],
     scratch: &mut Vec<u8>,
@@ -986,8 +987,187 @@ pub(super) fn read(
     let lim_x = LIMIT_X >> prec;
     let lim_y = LIMIT_Y >> prec;
     let (w, h) = (info.width as usize, info.height as usize);
-    let sbytes = stripe_bytes(w, h);
     let mb_cols = w.div_ceil(SIDE);
+    let mb_rows = h.div_ceil(SIDE);
+
+    if w * h >= 500_000 && crate::parallel::num_threads() > 1 && mb_rows >= 8 {
+        let mut blocks = Vec::with_capacity(mb_cols * mb_rows);
+        let mut above = vec![[0i32; 2]; mb_cols];
+        let mut top_left = [0i32; 2];
+        let mut min_dy = 0i32;
+        let mut max_dy = 0i32;
+        for (mby, y) in (0..h).step_by(SIDE).enumerate() {
+            let mut left = [0i32; 2];
+            for (mbx, x) in (0..w).step_by(SIDE).enumerate() {
+                let top = above[mbx];
+                let top_right = if mby > 0 && mbx + 1 < mb_cols {
+                    above[mbx + 1]
+                } else if mby > 0 && mbx > 0 {
+                    top_left
+                } else {
+                    [0, 0]
+                };
+                let mvp = median_pred(left, top, top_right, mbx, mby);
+                let ctx_keep = if left == top {
+                    usize::from(left != [0, 0])
+                } else {
+                    2
+                };
+                let (mb_mv, split, q_mvs) = if !r.bit(CTX_MV_KEEP + ctx_keep) {
+                    let full_mv = [mvp[0] << prec, mvp[1] << prec];
+                    (mvp, false, [full_mv; 4])
+                } else if mvp != [0, 0]
+                    && r.bit(CTX_MV_ZERO + usize::from(left != [0, 0] && top != [0, 0]))
+                {
+                    ([0, 0], false, [[0, 0]; 4])
+                } else {
+                    let can_split = w - x > 8 && h - y > 8;
+                    let split = can_split && r.bit(CTX_MV_SPLIT + usize::from(left != top));
+                    if !split {
+                        let dx = r.signed(CTX_MV_DX, (2 * lim_x) as u32)?;
+                        let dy = r.signed(CTX_MV_DY, (2 * lim_y) as u32)?;
+                        let mv = [mvp[0] + dx, mvp[1] + dy];
+                        if mv[0].abs() > lim_x || mv[1].abs() > lim_y {
+                            return Err(invalid("motion vector outside window"));
+                        }
+                        let full_mv = [mv[0] << prec, mv[1] << prec];
+                        (mv, false, [full_mv; 4])
+                    } else {
+                        let mut prev_q = mvp;
+                        let mut q_mvs = [[0i32; 2]; 4];
+                        for (q, (qx, qy)) in [(0, 0), (8, 0), (0, 8), (8, 8)].into_iter().enumerate()
+                        {
+                            if x + qx >= w || y + qy >= h {
+                                continue;
+                            }
+                            if r.bit(CTX_MV8_KEEP + usize::from(q == 0)) {
+                                let dx = r.signed(CTX_MV_DX, (2 * lim_x) as u32)?;
+                                let dy = r.signed(CTX_MV_DY, (2 * lim_y) as u32)?;
+                                prev_q = [prev_q[0] + dx, prev_q[1] + dy];
+                                if prev_q[0].abs() > lim_x || prev_q[1].abs() > lim_y {
+                                    return Err(invalid("sub-block motion vector outside window"));
+                                }
+                            }
+                            q_mvs[q] = [prev_q[0] << prec, prev_q[1] << prec];
+                        }
+                        (prev_q, true, q_mvs)
+                    }
+                };
+                if split {
+                    for mv in q_mvs {
+                        let dy = mv[1].div_euclid(8);
+                        min_dy = min_dy.min(dy);
+                        max_dy = max_dy.max(dy);
+                    }
+                } else {
+                    let dy = q_mvs[0][1].div_euclid(8);
+                    min_dy = min_dy.min(dy);
+                    max_dy = max_dy.max(dy);
+                }
+                top_left = top;
+                above[mbx] = mb_mv;
+                left = mb_mv;
+                blocks.push(MotionBlock { mv: q_mvs, split });
+            }
+        }
+
+        let up_pad = (1 - min_dy).max(1) as usize;
+        let down_pad = (max_dy + 2).max(2) as usize;
+        let ring_rows = (up_pad + SIDE + down_pad + 1).min(h);
+        let bands = crate::parallel::num_threads().min(12).min(mb_rows / 4).max(1);
+
+        struct HaloBand {
+            mb_y0: usize,
+            mb_y1: usize,
+            y0: usize,
+            y1: usize,
+            top_y0: usize,
+            top_halo: Vec<[u8; 4]>,
+            bot_halo: Vec<[u8; 4]>,
+        }
+        let mut halos = Vec::with_capacity(bands);
+        for t in 0..bands {
+            let mb_y0 = t * mb_rows / bands;
+            let mb_y1 = (t + 1) * mb_rows / bands;
+            let y0 = mb_y0 * SIDE;
+            let y1 = (mb_y1 * SIDE).min(h);
+            let top_y0 = y0.saturating_sub(up_pad);
+            let bot_end = (y1 + down_pad).min(h);
+            halos.push(HaloBand {
+                mb_y0,
+                mb_y1,
+                y0,
+                y1,
+                top_y0,
+                top_halo: p[top_y0 * w..y0 * w].to_vec(),
+                bot_halo: p[y1 * w..bot_end * w].to_vec(),
+            });
+        }
+        struct WarpJob<'a> {
+            halo: HaloBand,
+            pixels: &'a mut [[u8; 4]],
+        }
+        let mut jobs = Vec::with_capacity(bands);
+        let mut rem = &mut p[..];
+        for halo in halos {
+            let (slice, rest) = rem.split_at_mut((halo.y1 - halo.y0) * w);
+            rem = rest;
+            jobs.push(WarpJob { halo, pixels: slice });
+        }
+        let blocks_ref = &blocks;
+        crate::parallel::for_each_mut(&mut jobs, |_, job| {
+            let mut ring_buf = vec![0u8; ring_rows * w * 4];
+            let mut stripe = Stripe::new_band(
+                &mut ring_buf,
+                w,
+                h,
+                job.halo.y0,
+                job.halo.top_y0,
+                down_pad,
+            );
+            let mut above_sub: Vec<[Vector; 2]> = if job.halo.mb_y0 > 0 {
+                let prev_row = (job.halo.mb_y0 - 1) * mb_cols;
+                (0..mb_cols)
+                    .map(|mbx| bot_sub_of(&blocks_ref[prev_row + mbx]))
+                    .collect()
+            } else {
+                vec![[[0, 0]; 2]; mb_cols]
+            };
+            for mby in job.halo.mb_y0..job.halo.mb_y1 {
+                let y = mby * SIDE;
+                stripe.save_band(
+                    y,
+                    job.halo.y0,
+                    job.halo.y1,
+                    job.halo.top_y0,
+                    &job.halo.top_halo,
+                    job.pixels,
+                    &job.halo.bot_halo,
+                );
+                let mut left_sub = [[0i32; 2]; 2];
+                for (mbx, x) in (0..w).step_by(SIDE).enumerate() {
+                    let mb = &blocks_ref[mby * mb_cols + mbx];
+                    let (new_left_sub, new_bot_sub) = reconstruct_mb(
+                        &stripe,
+                        job.pixels,
+                        info,
+                        x,
+                        y,
+                        obmc_on,
+                        mb.split,
+                        mb.mv,
+                        left_sub,
+                        above_sub[mbx],
+                    );
+                    above_sub[mbx] = new_bot_sub;
+                    left_sub = new_left_sub;
+                }
+            }
+        });
+        return Ok(());
+    }
+
+    let sbytes = stripe_bytes(w, h);
     let need = sbytes + mb_cols * 8;
     if scratch.len() < need {
         scratch
@@ -1082,6 +1262,76 @@ pub(super) fn apply(
     let mut p = old.to_vec();
     let (w, h) = (info.width as usize, info.height as usize);
     let cols = w.div_ceil(SIDE);
+    let mb_rows = h.div_ceil(SIDE);
+    if w * h >= 500_000 && crate::parallel::num_threads() > 1 && mb_rows >= 8 {
+        let mut min_dy = 0i32;
+        let mut max_dy = 0i32;
+        for mb in blocks {
+            if mb.split {
+                for mv in mb.mv {
+                    let dy = mv[1].div_euclid(8);
+                    min_dy = min_dy.min(dy);
+                    max_dy = max_dy.max(dy);
+                }
+            } else {
+                let dy = mb.mv[0][1].div_euclid(8);
+                min_dy = min_dy.min(dy);
+                max_dy = max_dy.max(dy);
+            }
+        }
+        let up_pad = (1 - min_dy).max(1) as usize;
+        let down_pad = (max_dy + 2).max(2) as usize;
+        let ring_rows = (up_pad + SIDE + down_pad + 1).min(h);
+        let bands = crate::parallel::num_threads().min(12).min(mb_rows / 4).max(1);
+        let old_px = old.as_chunks::<4>().0;
+        let mut jobs: Vec<(usize, usize, usize, &mut [[u8; 4]])> = Vec::with_capacity(bands);
+        let mut rem = p.as_chunks_mut::<4>().0;
+        for t in 0..bands {
+            let mb_y0 = t * mb_rows / bands;
+            let mb_y1 = (t + 1) * mb_rows / bands;
+            let y0 = mb_y0 * SIDE;
+            let y1 = (mb_y1 * SIDE).min(h);
+            let (slice, rest) = rem.split_at_mut((y1 - y0) * w);
+            rem = rest;
+            jobs.push((mb_y0, mb_y1, y0, slice));
+        }
+        crate::parallel::for_each_mut(&mut jobs, |_, (mb_y0, mb_y1, y0, out_band)| {
+            let top_y0 = y0.saturating_sub(up_pad);
+            let mut ring_buf = vec![0u8; ring_rows * w * 4];
+            let mut stripe = Stripe::new_band(&mut ring_buf, w, h, *y0, top_y0, down_pad);
+            let mut above_sub: Vec<[Vector; 2]> = if *mb_y0 > 0 {
+                let prev_row = (*mb_y0 - 1) * cols;
+                (0..cols)
+                    .map(|mbx| bot_sub_of(&blocks[prev_row + mbx]))
+                    .collect()
+            } else {
+                vec![[[0, 0]; 2]; cols]
+            };
+            for mby in *mb_y0..*mb_y1 {
+                let y = mby * SIDE;
+                stripe.save(y, old_px);
+                let mut left_sub = [[0i32; 2]; 2];
+                for (mbx, x) in (0..w).step_by(SIDE).enumerate() {
+                    let mb = &blocks[mby * cols + mbx];
+                    let (new_left_sub, new_bot_sub) = reconstruct_mb(
+                        &stripe,
+                        out_band,
+                        info,
+                        x,
+                        y,
+                        obmc_on,
+                        mb.split,
+                        mb.mv,
+                        left_sub,
+                        above_sub[mbx],
+                    );
+                    above_sub[mbx] = new_bot_sub;
+                    left_sub = new_left_sub;
+                }
+            }
+        });
+        return Ok(p);
+    }
     let sbytes = stripe_bytes(w, h);
     let mut scratch = vec![0u8; sbytes];
     let mut stripe = Stripe::new(&mut scratch, w, h);
@@ -1284,8 +1534,7 @@ mod tests {
                 let mut writer = super::super::coder::Writer::new();
                 write(&mut writer, info, &blocks, 0, obmc_on);
                 let encoded = writer.finish();
-                let mut slice = &encoded[..];
-                let mut reader = Reader::new(&mut slice).unwrap();
+                let mut reader = Reader::new(&encoded).unwrap();
                 let mut decoded = source.clone();
                 let mut scratch = Vec::new();
                 read(&mut reader, info, &mut decoded, &mut scratch).unwrap();

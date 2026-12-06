@@ -71,8 +71,8 @@ describe('@quajs/qualix header, WASM decoder, web player, and Quack pipeline', (
       expect(info.color).toBe('srgb8')
       expect(info.quantization).toBe('lossless')
 
-      // Reject older bitstream version markers strictly (no backward compat)
-      for (const oldVer of [1, 2, 3, 4, 5, 6, 8]) {
+      // Reject older/other bitstream version markers strictly (no backward compat)
+      for (const oldVer of [1, 2, 3, 4, 5, 6, 7, 9]) {
         const fakeOld = qlxBytes.slice()
         fakeOld[3] = oldVer
         expect(isQuaLix(fakeOld)).toBe(false)

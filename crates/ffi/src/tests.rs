@@ -15,11 +15,11 @@ unsafe extern "C" fn short_read(ctx: *mut c_void, off: u64, dst: *mut u8, size: 
 
 #[test]
 fn streaming_c_abi_borrows_or_owns_one_surface_and_handles_short_reads() {
-    let mut bytes = b"QLX\x07\x20\x00\x01\x00".to_vec();
+    let mut bytes = b"QLX\x08\x20\x00\x01\x00".to_vec();
     for n in [2u32, 1, 60, 1, 1, 1] {
         bytes.extend(n.to_le_bytes());
     }
-    bytes.extend([7, 0, 0, 0, 0, 0, 0x11, 9, 8, 7, 6]); // fill two pixels
+    bytes.extend([8, 0, 0, 0, 0, 0, 0, 0x11, 9, 8, 7, 6]); // fill two pixels
     bytes.extend(32u64.to_le_bytes());
     let context = ptr::from_mut(&mut bytes).cast();
     let mut host = [0u8; 8];

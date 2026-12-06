@@ -294,7 +294,7 @@ def measure(work, raw, info, family, level):
         extra["keyframes"] = keyframes(clip, frames, fps)
     else:
         with clip.open("rb") as f:
-            if f.read(4) != b"QLX\x07":
+            if f.read(4) != b"QLX\x08":
                 raise ValueError("the study requires a QLX bitstream with the standard signature")
     decoded = work / "decoded.rgba"
     # Time the same decode process that produces the bytes subsequently scored.
