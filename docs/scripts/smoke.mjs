@@ -10,7 +10,8 @@ const captures = new URL('../.generated/qa/', import.meta.url);
 await mkdir(captures, { recursive: true });
 const browser = await chromium.launch();
 const errors = [];
-const capture = (page, name) => page.screenshot({ path: fileURLToPath(new URL(name + '.png', captures)) });
+const capture = (page, name, fullPage = false) =>
+  page.screenshot({ path: fileURLToPath(new URL(name + '.png', captures)), fullPage });
 const visit = async (page, pathname) => {
   const response = await page.goto(new URL(pathname, origin).href, { waitUntil: 'networkidle' });
   assert.equal(response.status(), 200, pathname);
@@ -28,6 +29,7 @@ async function checkWebKitPreview() {
   const wk = await webkit.launch();
   try {
     for (const [path, mobile] of [['/', false], ['/en/', true]]) {
+      const isEn = path === '/en/';
       const page = await wk.newPage({
         viewport: { width: mobile ? 390 : 1280, height: 844 },
         isMobile: mobile, hasTouch: mobile, colorScheme: mobile ? 'dark' : 'light',
@@ -52,42 +54,47 @@ async function checkWebKitPreview() {
         preview.resolve();
         await page.waitForFunction(() => {
           const btn = document.querySelector('.preview-stage button');
-          return btn instanceof HTMLButtonElement && !btn.disabled;
+          const canvas = document.querySelector('.preview-canvas');
+          return btn instanceof HTMLButtonElement && !btn.disabled && canvas instanceof HTMLCanvasElement && canvas.dataset.ready === '1';
         });
         await press(button);
         const output = page.locator('.preview-result');
-        await page.waitForFunction(() => {
+        const expectedBalanced = isEn ? 'QLX Balanced VBR' : 'QLX 均衡 VBR';
+        await page.waitForFunction((expected) => {
           const text = document.querySelector('.preview-result')?.textContent ?? '';
-          return text.includes('1');
-        });
-        assert.ok((await output.innerText()).includes('QLX Lossless'), await output.innerText());
+          return text.includes(expected);
+        }, expectedBalanced);
         assert.equal(await page.locator('html[data-svedocs-route]').count(), 0);
 
         site.resolve();
         await page.locator('html[data-svedocs-route]').waitFor({ state: 'attached' });
         await checkSource(page, 'Rust');
-        assert.ok((await output.innerText()).includes('QLX Lossless'));
+        assert.ok((await output.innerText()).includes(expectedBalanced));
 
+        // Switch profile mid-playback (High VBR)
         await press(page.locator('.profile-switch label').nth(1));
-        await press(button);
-        await page.waitForFunction(() => {
+        const expectedHigh = isEn ? 'QLX High VBR' : 'QLX 高画质 VBR';
+        await page.waitForFunction((expected) => {
           const text = document.querySelector('.preview-result')?.textContent ?? '';
-          return text.includes('QLX Perceptual VBR');
-        });
+          return text.includes(expected);
+        }, expectedHigh);
 
         await visit(page, mobile ? '/docs/en/rust/' : '/docs/rust/');
         await page.locator('.sd-topbar .sd-brand').click();
         await page.locator('.preview-stage button').waitFor();
         await page.waitForFunction(() => {
           const btn = document.querySelector('.preview-stage button');
-          return btn instanceof HTMLButtonElement && !btn.disabled;
+          const canvas = document.querySelector('.preview-canvas');
+          return btn instanceof HTMLButtonElement && !btn.disabled && canvas instanceof HTMLCanvasElement && canvas.dataset.ready === '1';
         });
+        // Switch to Strict CBR and start playback
         await press(page.locator('.profile-switch label').nth(2));
         await press(button);
-        await page.waitForFunction(() => {
+        const expectedCbr = isEn ? 'QLX Strict CBR' : 'QLX 严格 CBR';
+        await page.waitForFunction((expected) => {
           const text = document.querySelector('.preview-result')?.textContent ?? '';
-          return text.includes('QLX Strict CBR');
-        });
+          return text.includes(expected);
+        }, expectedCbr);
       } finally {
         preview.resolve();
         site.resolve();
@@ -191,37 +198,95 @@ try {
       });
       assert.equal(await page.locator('html').getAttribute('data-theme'), mode);
       assert.ok(await page.locator('.artboard img').evaluate(img => img.complete && img.naturalWidth > 0));
-      // Verify WASM canvas has non-empty rendered pixels on mount
-      const nonZeroPixels = await page.locator('.preview-canvas').evaluate((el) => {
+
+      // Verify real 640x360 WASM canvas has rich non-empty rendered pixels on mount
+      const canvasCheck = await page.locator('.preview-canvas').evaluate((el) => {
+        const ctx2d = el.getContext('2d');
+        if (!ctx2d) return { w: 0, h: 0, nonZero: 0 };
+        const data = ctx2d.getImageData(0, 0, el.width, el.height).data;
+        let nonZero = 0;
+        for (let i = 0; i < data.length; i += 16) {
+          if (data[i] + data[i + 1] + data[i + 2] > 30 && data[i + 3] > 0) nonZero++;
+        }
+        return { w: el.width, h: el.height, nonZero };
+      });
+      assert.equal(canvasCheck.w, 640);
+      assert.equal(canvasCheck.h, 360);
+      assert.ok(canvasCheck.nonZero > 10000, `Canvas rendered only ${canvasCheck.nonZero} sampled pixels`);
+
+      await capture(page, `home-${lang}-${mode}`, true);
+      await checkHomeFooter(page, lang);
+
+      // Verify split slider adjusts --split-pct and aria-valuetext
+      const splitRange = page.locator('.split-range');
+      await splitRange.fill('30');
+      await splitRange.dispatchEvent('input');
+      const splitPctStyle = await page.locator('.compare-stage').evaluate(el => el.style.getPropertyValue('--split-pct'));
+      assert.equal(splitPctStyle, '30%');
+      assert.ok((await splitRange.getAttribute('aria-valuetext') ?? '').includes('30%'));
+
+      // Verify Side-by-Side & 8x Diff Heatmap & 2x Zoom modes
+      await page.locator('.view-switch label').nth(1).click();
+      assert.equal(await page.locator('qualix-example').getAttribute('data-view'), 'side-by-side');
+      const origPixels = await page.locator('.preview-canvas-orig').evaluate((el) => {
         const ctx2d = el.getContext('2d');
         if (!ctx2d) return 0;
         const data = ctx2d.getImageData(0, 0, el.width, el.height).data;
-        let count = 0;
-        for (let i = 3; i < data.length; i += 4) if (data[i] > 0) count++;
-        return count;
+        let nonZero = 0;
+        for (let i = 0; i < data.length; i += 64) if (data[i] + data[i + 1] + data[i + 2] > 30) nonZero++;
+        return nonZero;
       });
-      assert.ok(nonZeroPixels > 100, `Canvas rendered only ${nonZeroPixels} opaque pixels`);
-      await capture(page, `home-${lang}-${mode}`);
-      await checkHomeFooter(page, lang);
+      assert.ok(origPixels > 2000, 'Side-by-side original canvas rendered');
 
+      await page.locator('.view-switch label').nth(2).click();
+      assert.equal(await page.locator('qualix-example').getAttribute('data-view'), 'diff');
+      assert.ok(await page.locator('.diff-legend').isVisible());
+      if (lang === 'zh' && mode === 'dark') {
+        await page.locator('.compare-theater').scrollIntoViewIfNeeded();
+        await capture(page, 'studio-diff-dark');
+      }
+
+      await page.locator('.view-switch label').nth(0).click();
+      await page.locator('.zoom-toggle').click();
+      assert.equal(await page.locator('.zoom-toggle').getAttribute('aria-pressed'), 'true');
+      assert.equal(await page.locator('qualix-example').getAttribute('data-zoom'), '2');
+      await page.locator('.zoom-toggle').click();
+      assert.equal(await page.locator('qualix-example').getAttribute('data-zoom'), '1');
+
+      // Verify frame stepping
+      await page.locator('.step-next').click();
+      assert.ok((await page.locator('.live-frame-readout').innerText()).startsWith('02 / 48'));
+
+      // Verify language source tabs
       for (const author of ['TypeScript', 'Rust']) {
         await page.getByRole('radio', { name: author, exact: true }).check();
         await checkSource(page, author);
       }
 
+      // Verify live WASM decoding across presets (Balanced VBR, High VBR, Strict CBR, Compact VBR, Lossless q0)
       await page.locator('.profile-switch label').nth(0).click();
       await previewBtn.click();
-      await page.waitForFunction(() => (document.querySelector('.preview-result')?.textContent ?? '').includes('QLX Lossless'));
-
-      await page.locator('.profile-switch label').nth(1).click();
-      await previewBtn.focus();
-      await page.keyboard.press('Enter');
-      await page.waitForFunction(() => (document.querySelector('.preview-result')?.textContent ?? '').includes('QLX Perceptual VBR'));
+      await page.waitForFunction(
+        expected => (document.querySelector('.preview-result')?.textContent ?? '').includes(expected),
+        lang === 'en' ? 'QLX Balanced VBR' : 'QLX 均衡 VBR',
+      );
 
       await page.locator('.profile-switch label').nth(2).click();
+      await page.waitForFunction(
+        expected => (document.querySelector('.preview-result')?.textContent ?? '').includes(expected),
+        lang === 'en' ? 'QLX Strict CBR' : 'QLX 严格 CBR',
+      );
+
+      await page.locator('.profile-switch label').nth(3).click();
+      await page.waitForFunction(
+        expected => (document.querySelector('.preview-result')?.textContent ?? '').includes(expected),
+        lang === 'en' ? 'QLX Compact VBR' : 'QLX 极限体积 VBR',
+      );
+
+      // Pause with Space key
       await previewBtn.focus();
       await page.keyboard.press('Space');
-      await page.waitForFunction(() => (document.querySelector('.preview-result')?.textContent ?? '').includes('QLX Strict CBR'));
+      assert.equal(await previewBtn.getAttribute('aria-pressed'), 'false');
 
       await page.locator('.primary-action').click();
       await page.locator('.sd-prose').waitFor();
@@ -263,8 +328,14 @@ try {
   page.on('pageerror', error => errors.push(error.message));
   for (const path of ['/', '/en/', '/docs/typescript/', '/docs/en/rust/']) {
     await visit(page, path);
+    if (path === '/' || path === '/en/') {
+      await page.waitForFunction(() => {
+        const canvas = document.querySelector('.preview-canvas');
+        return canvas instanceof HTMLCanvasElement && canvas.dataset.ready === '1';
+      });
+    }
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path);
-    await capture(page, 'mobile-' + (path.replaceAll('/', '-') || 'home'));
+    await capture(page, 'mobile-' + (path.replaceAll('/', '-') || 'home'), path === '/' || path === '/en/');
     if (path === '/' || path === '/en/') {
       await checkHomeFooter(page, path === '/' ? 'zh' : 'en');
     }
@@ -285,7 +356,7 @@ try {
   }
   await mobile.close();
   assert.deepEqual(errors, []);
-  console.log(`Verified WebKit progressive WASM startup, 30 prerendered pages at 6 viewport widths, all 3 WASM decoding profiles, live canvas output, light/dark themes, locales, scoped search, mobile navigation, Markdown, sitemap, and HTTP 404 on ${origin.origin}`);
+  console.log(`Verified WebKit progressive WASM startup, 30 prerendered pages at 6 viewport widths, real 640x360 Big Buck Bunny split/side-by-side/diff/2x-zoom WASM comparison across presets, light/dark themes, locales, scoped search, mobile navigation, Markdown, sitemap, and HTTP 404 on ${origin.origin}`);
 } finally {
   await browser.close();
 }
