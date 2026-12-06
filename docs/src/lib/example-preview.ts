@@ -40,7 +40,11 @@ const DIFF_LUT = (() => {
   return lut;
 })();
 
-async function fetchStream(url: string, onProgress?: (pct: number) => void): Promise<Uint8Array> {
+async function fetchStream(
+  url: string,
+  onProgress?: (pct: number) => void,
+  priority: 'high' | 'low' = 'high',
+): Promise<Uint8Array> {
   const cached = streamCache.get(url);
   if (cached) {
     onProgress?.(100);
@@ -56,7 +60,7 @@ async function fetchStream(url: string, onProgress?: (pct: number) => void): Pro
       promise: Promise.resolve(new Uint8Array(0)),
     };
     current.promise = (async () => {
-      const res = await fetch(url);
+      const res = await fetch(url, { priority } as RequestInit);
       if (!res.ok) throw new Error(`HTTP ${res.status} loading ${url}`);
       const total = Number(res.headers.get('content-length') || 0);
       if (!res.body || !total) {
@@ -453,16 +457,20 @@ class QuaLixExample extends HTMLElement {
       }
     };
 
-    const ensureOriginalClip = (): Promise<QuaLixClipHandle | undefined> => {
+    const ensureOriginalClip = (priority: 'high' | 'low' = 'low'): Promise<QuaLixClipHandle | undefined> => {
       if (origClip) return Promise.resolve(origClip);
       if (origLoadingPromise) return origLoadingPromise;
       if (!originalQlxUrl) return Promise.resolve(undefined);
       origLoadingPromise = (async () => {
         try {
           syncBadges(0);
-          const bytes = await fetchStream(originalQlxUrl, (pct) => {
-            if (!destroyed) syncBadges(pct);
-          });
+          const bytes = await fetchStream(
+            originalQlxUrl,
+            (pct) => {
+              if (!destroyed) syncBadges(pct);
+            },
+            priority,
+          );
           if (destroyed) return undefined;
           const handle = await openQuaLix(bytes);
           if (destroyed) {
@@ -505,16 +513,16 @@ class QuaLixExample extends HTMLElement {
           decodeCurrentFrame(0);
           announceStatus(recordActivation);
         }
-        const handle = await ensureOriginalClip();
+        const handle = await ensureOriginalClip('high');
         if (destroyed || token !== loadToken || !handle) return;
-        decodeCurrentFrame(frameIndex);
+        decodeCurrentFrame(this.playing ? currentFrame : frameIndex);
         announceStatus(recordActivation);
         return;
       }
 
       const { src } = getProfileMeta(profile);
       if (!src) return;
-      const bytes = await fetchStream(src);
+      const bytes = await fetchStream(src, undefined, 'high');
       if (destroyed || token !== loadToken) return;
       const nextClip = await openQuaLix(bytes);
       if (destroyed || token !== loadToken) {
@@ -523,7 +531,7 @@ class QuaLixExample extends HTMLElement {
       }
       closeProcClip();
       procClip = nextClip;
-      decodeCurrentFrame(frameIndex);
+      decodeCurrentFrame(this.playing ? currentFrame : frameIndex);
       announceStatus(recordActivation);
     };
 
