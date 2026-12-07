@@ -1,6 +1,6 @@
 {
   "name": "@quajs/qualix",
-  "version": "0.1.0",
+  "version": "0.1.1-rc.0",
   "type": "module",
   "description": "Game video codec with lossless RGBA, perceptual VBR, strict CBR, HDR10, WebAssembly runtime, and Quack pipeline",
   "license": "Apache-2.0",
